@@ -1,0 +1,334 @@
+/* Escuadron 1947 - estado y logica
+   Variables de estado, arranque de nivel, menus y bucle de actualizacion.
+   Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico. */
+
+/* ---------- estado ---------- */
+let hi = 0, hiDirty = 0, hiT = 0;
+try {
+  hi=+localStorage.getItem('esc1947hi')||0}
+catch(e) {}
+let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, rolls = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, islT = 0, clT = 0;
+let COAST = null, DECO = [], bombs = 1, menuI = 0, menuScr = 'main', optFrom = 'main', base = 0, lvScore = 0, lvScores = [], tally = null, dk = null, canInstall = false;
+let pl = {x: W/2, y: H-40, inv: 0, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, flash: 0}, pb = [], eb = [], en = [], fx = [], it = [], gr = [], cl = [], groups = {}, SEA = seaTile(LV[0]), ISL = [];
+function startLevel(i) {
+  lvl = i;
+  const L = LV[i], r = rng(i*99+5);
+  SEA = seaTile(L);
+  ISL = [0, 1, 2, 3].map(() => island(60+r()*70|0, 44+r()*50|0, r, i));
+  COAST = null;
+  DECO = L.terr == 'reef' ? [{c: [0, 1, 2, 3, 4].map(() => reef(40+r()*60|0, 30+r()*40|0, r)), rate: 1}, {c: ISL, rate: .22}]: L.terr == 'isl' ? [{c: ISL, rate: 1.1}]:
+  L.terr == 'coast' ? (COAST = coast(), [{c: ISL.slice(0, 2), rate: .25, x0: 160}]): L.terr == 'storm' ? [{c: ISL, rate: .2}]: [{c: [0, 1, 2].map(() => oil(50+r()*50|0, 30+r()*30|0, r)), rate: .8}, {c: ISL, rate: .12}];
+  en = [];
+  eb = [];
+  pb = [];
+  it = [];
+  boss = null;
+  lvT = 0;
+  spawnT = 3;
+  warn = 0;
+  rolls = 3;
+  gr = [];
+  groups = {};
+  for(const d of DECO) {
+    d.t = 1+rnd()*3;
+    for(let k = 0;k<2;k++) {
+      const c = d.c[rnd()*d.c.length|0], x0 = d.x0||-20;
+      gr.push({c, x: x0+rnd()*(W+20-x0)-c.width/2|0, y: rnd()*H-c.height/2|0})}
+  }
+  banner = {a: 'NIVEL '+(i+1), b: L.n, t: 3.2};
+  setSong(i<2 ? 0: 1);
+  pl.inv = 2;
+  lvScore = 0;
+  score = base;
+  tally = null;
+  pIdx = 0}
+function newGame() {
+  bombs = 1;
+  base = 0;
+  lvScores = [];
+  lives = 2;
+  pw = 1;
+  nextX = 30000;
+  pl = {x: W/2, y: H-40, inv: 2, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0};
+  startLevel(0);
+  st = 'play'}
+function addScore(v) {
+  lvScore += v;
+  score = base+lvScore;
+  if(score >= nextX) {
+    lives++;
+    nextX += 40000;
+    popup(pl.x, pl.y-20, '1UP', '#9ccc65');
+    sfx('pow')}
+  if(score>hi) {
+    hi = score;
+    hiDirty = 1}
+}
+/* ---------- efectos ---------- */
+function boom(X, Y, s = 1) {
+  shake = Math.max(shake, s*2.5);
+  sfx(s>1 ? 'big': 'boom');
+  for(let i = 0;i<2+s;i++)fx.push({k: 'fb', x: X+(rnd()-.5)*8*s, y: Y+(rnd()-.5)*8*s, t: -i*.06, m: .42+.15*s, r: 6*s+rnd()*4});
+  fx.push({k: 'ring', x: X, y: Y, t: 0, m: .3*s, r: 9*s});
+  for(let i = 0;i<8*s;i++) {
+    const a = rnd()*6.28, v = 25+rnd()*70*s;
+    fx.push({k: 'p', x: X, y: Y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, t: 0, m: .3+rnd()*.4*s, z: 1+rnd()*2*s})}
+  for(let i = 0;i<3*s;i++)fx.push({k: 'sm', x: X+(rnd()-.5)*10*s, y: Y+(rnd()-.5)*10*s, vx: (rnd()-.5)*10, vy: -10-rnd()*15, t: -.15-rnd()*.2, m: 1+rnd()*.6, z: 3+rnd()*3*s, f: 0})}
+function spark(X, Y) {
+  fx.push({k: 'p', x: X, y: Y, vx: (rnd()-.5)*60, vy: -20-rnd()*40, t: 0, m: .15, z: 2})}
+function popup(X, Y, s, c) {
+  fx.push({k: 'txt', x: X, y: Y, s, c, t: 0, m: 1})}
+const pcol = u => u<.15 ? '#ffffff': u<.35 ? '#ffe478': u<.6 ? '#f77622': u<.8 ? '#a22633': '#55566a';
+/* ---------- fondo ---------- */
+function bgUpd(dt) {
+  const L = LV[lvl];
+  scroll += SC*dt;
+  for(const o of gr)o.y += SC*dt;
+  keep(gr, o => o.y<H+4);
+  for(const d of DECO) {
+    d.t -= dt;
+    if(d.t <= 0) {
+      const c = d.c[rnd()*d.c.length|0], x0 = d.x0||-20;
+      gr.push({c, x: x0+rnd()*(W+20-x0)-c.width/2|0, y: -c.height});
+      d.t = (3+rnd()*5)/d.rate}
+  }
+  for(const o of cl)o.y += o.v*dt;
+  keep(cl, o => o.y<H+10);
+  clT -= dt;
+  if(clT <= 0) {
+    const c = CLD[rnd()*CLD.length|0];
+    cl.push({c, x: rnd()*(W+20)-c.width/2|0, y: -c.height, v: 55+rnd()*30, hi: rnd()<.25});
+    clT = 1.5+rnd()*2.5}
+  if(L.rain&&rnd()<dt*.18)flashT = .18;
+  flashT -= dt}
+/* ---------- update ---------- */
+const keep = (a, p) => {
+  let j = 0;
+  for(let i = 0;i<a.length;i++) {
+    const v = a[i];
+    if(p(v))a[j++] = v}
+  a.length = j;
+  return a}
+;
+function update(dt) {
+  music();
+  shake = Math.max(0, shake-dt*12);
+  if(hiDirty) {
+    hiT -= dt;
+    if(hiT <= 0) {
+      hiT = 2;
+      hiDirty = 0;
+      saveHi()}
+  }
+  if(st == 'title') {
+    bgUpd(dt);
+    if(KP.Enter||KP.Space||KP.KeyZ) {
+      st = 'menu';
+      menuScr = 'main';
+      menuI = 0;
+      sfx('ok');
+      if(!song)setSong(0)}
+    return}
+  if(st == 'menu') {
+    bgUpd(dt);
+    menuUpd();
+    return}
+  if(st == 'pause') {
+    if(KP.KeyP&&menuScr == 'pause')st = 'play';
+    else menuUpd();
+    return}
+  if(st == 'over'||st == 'win') {
+    bgUpd(dt);
+    fxUpd(dt);
+    if(st == 'win'&&rnd()<dt*3)boom(20+rnd()*(W-40), 40+rnd()*160, 1);
+    if(KP.Enter) {
+      sfx('ok');
+      if(st == 'over') {
+        lives = 2;
+        pw = 1;
+        pl.dead = 0;
+        startLevel(lvl);
+        st = 'play'} else {
+        st = 'title';
+        setSong(0)}
+    }
+    if(KP.Escape) {
+      st = 'menu';
+      menuScr = 'main';
+      menuI = 0;
+      setSong(0)}
+    return}
+  if(KP.KeyP||KP.Escape) {
+    pause();
+    return}
+  const L = LV[lvl];
+  lvT += dt;
+  bgUpd(dt);
+  if(banner&&(banner.t -= dt) <= 0)banner = null;
+  if(st == 'play'&&!boss&&pIdx<PT.length&&lvT >= PT[pIdx]&&warn <= 0) {
+    pIdx++;
+    redGroup(rnd()<.5 ? 1: -1, 80+lvl*8)}
+  if(st == 'play'&&!boss) {
+    if(warn>0) {
+      warn -= dt;
+      if(warn <= 0) {
+        warn = 0;
+        boss = makeBoss(L.boss);
+        setSong(2)}
+    } else
+    if(lvT<L.len) {
+      spawnT -= dt;
+      if(spawnT <= 0) {
+        wave();
+        spawnT = Math.max(.8, 2.1-lvl*.3)*(.7+rnd()*.6)}
+    } else
+    if(warn <= 0&&(!en.some(e=>!e.D.ground)||lvT>L.len+6)) {
+      warn = 3;
+      sfx('warn')}
+  }
+  if(st == 'clear'&&tally) {
+    tally.t += dt;
+    if(tally.t>.6&&tally.t<4.2&&(tally.tk -= dt) <= 0) {
+      tally.tk = .06;
+      sfx('tick')}
+    if(tally.t>4.5&&(KP.Enter||KP.Space||KP.KeyZ))clearT = 0;
+    clearT -= dt;
+    if(clearT <= 0) {
+      lvScore += tally.boss+tally.roll;
+      lvScores[lvl] = lvScore;
+      base += lvScore;
+      score = base;
+      if(score>hi) {
+        hi = score;
+        try {
+          localStorage.setItem('esc1947hi', hi)}
+        catch(e) {}}
+      if(lvl<4) {
+        startLevel(lvl+1);
+        st = 'play'} else {
+        st = 'win';
+        banner = null;
+        tally = null}
+    }
+  }
+  plUpd(dt);
+  for(const e of en) {
+    e.t += dt;
+    if(e.t<0)continue;
+    const ox = e.x, oy = e.y;
+    PATHS[e.p](e);
+    if(!e.D.norot&&e.t>.03) {
+      const vx = e.x-ox, vy = e.y-oy;
+      if(vx||vy)e.rot = Math.atan2(vy, vx)-Math.PI/2}
+    e.fl -= dt;
+    if(e.y>4&&e.y<H)e.sh -= dt;
+    if(e.sh <= 0&&e.y>8&&e.y<H*.72&&pl.dead <= 0&&st == 'play') {
+      shoot(e);
+      e.sh = e.D.shi/(1+lvl*.15)*(.7+rnd()*.6)}
+    if(e.t>1&&(e.y-(e.D.ground ? e.spr.height/2: 0)>H+20||e.y<-60||e.x<-50||e.x>W+50))e.gone = 1}
+  if(boss)bossUpd(boss, dt);
+  for(const b of pb) {
+    if(b.ms) {
+      b.lf -= dt;
+      let tg = null, bd = 1e9;
+      for(const e of en)if(e.t >= 0&&e.hp>0&&e.y>0&&e.y<H) {
+        const d = (e.x-b.x) ** 2+(e.y-b.y) ** 2;
+        if(d<bd) {
+          bd = d;
+          tg = e}
+      }
+      if(boss&&boss.on&&!boss.dying) {
+        const d = (boss.x-b.x) ** 2+(boss.y-b.y) ** 2;
+        if(d<bd)tg = boss}
+      const sp = Math.min(290, Math.hypot(b.vx, b.vy)+320*dt);
+      let a = Math.atan2(b.vy, b.vx);
+      if(tg&&b.lf<2.05) {
+        let da = Math.atan2(tg.y-b.y, tg.x-b.x)-a;
+        while(da>Math.PI)da -= 6.2832;
+        while(da<-Math.PI)da += 6.2832;
+        a += clamp(da, -7*dt, 7*dt)}
+      b.vx = Math.cos(a)*sp;
+      b.vy = Math.sin(a)*sp;
+      if(rnd()<.6)fx.push({k: 'sm', x: b.x, y: b.y, vx: 0, vy: 10, t: 0, m: .35, z: 1.6, f: 1})}
+    b.x += b.vx*dt;
+    b.y += b.vy*dt;
+    if(b.y<-10||b.y>H+10||b.x<-10||b.x>W+10||b.lf<0) {
+      b.gone = 1;
+      continue}
+    for(const e of en) {
+      if(e.t<0||e.hp <= 0)continue;
+      if(Math.abs(b.x-e.x)<e.D.r+2&&Math.abs(b.y-e.y)<(e.D.rh||e.D.r)+3) {
+        e.hp -= b.d;
+        e.fl = .06;
+        b.gone = 1;
+        sfx('hit');
+        if(e.hp <= 0)kill(e);
+        break}
+    }
+    if(!b.gone&&boss&&!boss.dying&&Math.abs(b.x-boss.x)<boss.w*.42&&Math.abs(b.y-boss.y)<boss.h*.4) {
+      b.gone = 1;
+      spark(b.x, b.y);
+      if(boss.on) {
+        boss.hp -= b.d;
+        if(boss.fl<-.08)boss.fl = .04;
+        if(boss.hp <= 0)killBoss()}
+    }
+  }
+  keep(pb, b=>!b.gone);
+  keep(en, e=>!e.gone&&e.hp>0);
+  for(const b of eb) {
+    b.x += b.vx*dt;
+    b.y += b.vy*dt;
+    if(b.x<-8||b.x>W+8||b.y<-8||b.y>H+8)b.gone = 1;
+    else if(vuln()&&Math.hypot(b.x-pl.x, b.y-pl.y)<4.5) {
+      b.gone = 1;
+      die()}
+  }
+  keep(eb, b=>!b.gone);
+  if(vuln()) {
+    for(const e of en)if(e.t >= 0&&!e.D.ground&&Math.hypot(e.x-pl.x, e.y-pl.y)<e.D.r+3) {
+      e.hp = 0;
+      kill(e);
+      die();
+      break}
+    if(boss&&!boss.sea&&!boss.dying&&pl.dead <= 0&&Math.abs(pl.x-boss.x)<boss.w*.35&&Math.abs(pl.y-boss.y)<boss.h*.3)die()}
+  for(const o of it) {
+    o.t += dt;
+    o.y += 28*dt;
+    o.x += Math.sin(o.t*3)*20*dt;
+    if(pl.dead <= 0&&Math.hypot(o.x-pl.x, o.y-pl.y)<13) {
+      o.gone = 1;
+      sfx('pow');
+      if(o.k == 'P') {
+        if(pw<pcap()) {
+          pw++;
+          popup(o.x, o.y, pw == 5 ? 'MISILES': pw == pcap() ? 'POW MAX': 'POW UP', '#feae34')} else {
+          addScore(2000);
+          popup(o.x, o.y, '2000', '#feae34')}
+      } else
+      if(o.k == 'B') {
+        if(bombs<3) {
+          bombs++;
+          popup(o.x, o.y, 'BOMBA', '#7ff0ff')} else {
+          addScore(2000);
+          popup(o.x, o.y, '2000', '#7ff0ff')}
+      } else {
+        addScore(1000);
+        popup(o.x, o.y, '1000', '#ffe478')}
+    }
+    if(o.y>H+10)o.gone = 1}
+  keep(it, o=>!o.gone);
+  fxUpd(dt)}
+function fxUpd(dt) {
+  for(const f of fx) {
+    f.t += dt;
+    if(f.k == 'tr') {
+      f.y += f.vy*dt;
+      continue}
+    if(f.k == 'p'||f.k == 'sm') {
+      f.x += f.vx*dt;
+      f.y += f.vy*dt;
+      f.vx *= .94;
+      f.vy *= .94} else
+    if(f.k == 'txt')f.y -= 20*dt}
+  keep(fx, f => f.t<f.m)}

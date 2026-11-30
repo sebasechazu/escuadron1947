@@ -1,0 +1,167 @@
+/* Escuadron 1947 - HUD y menus
+   Marcador, paneles de pausa/victoria y pantallas de menu.
+   Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico. */
+
+const pad = v => String(Math.floor(v)).padStart(7, '0');
+function panel(X, Y, w, h) {
+  x.fillStyle = 'rgba(8,10,26,.88)';
+  x.fillRect(X, Y, w, h);
+  x.strokeStyle = '#feae34';
+  x.lineWidth = 1;
+  x.strokeRect(X+.5, Y+.5, w-1, h-1);
+  x.strokeStyle = '#a22633';
+  x.strokeRect(X+2.5, Y+2.5, w-5, h-5)}
+function hud() {
+  touchUI();
+  x.fillStyle = 'rgba(8,10,26,.5)';
+  x.fillRect(0, 0, W, 26);
+  x.fillStyle = 'rgba(254,174,52,.45)';
+  x.fillRect(0, 26, W, 1);
+  x.fillStyle = 'rgba(8,10,26,.42)';
+  x.fillRect(0, H-19, W, 19);
+  tx('NIVEL '+(lvl+1), 6, 11, '#e43b44', 8, 'left');
+  tx(pad(lvScore), 6, 21, '#fff', 8, 'left');
+  tx('TOTAL', W/2, 11, '#9ccc65');
+  tx(pad(score), W/2, 21);
+  tx('HI', W-6, 11, '#feae34', 8, 'right');
+  tx(pad(hi), W-6, 21, '#fff', 8, 'right');
+  if(st == 'clear'&&tally) {
+    const t = tally.t, cnt = (v, a) => v*Math.min(1, Math.max(0, (t-a)/.7));
+    panel(20, H/2-70, W-40, 132);
+    tx(lvl<4 ? 'NIVEL '+(lvl+1)+' COMPLETADO': 'JEFE FINAL DERRIBADO', W/2, H/2-50, '#feae34', 8);
+    const rows = [['PUNTOS NIVEL', tally.pts, .4], ['JEFE', tally.boss, 1.2], ['RIZOS x'+tally.rn, tally.roll, 2]];
+    rows.forEach((r, i) => {
+      if(t>r[2]) {
+        tx(r[0], 32, H/2-26+i*16, '#b8c4e0', 8, 'left');
+        tx(pad(cnt(r[1], r[2])), W-32, H/2-26+i*16, '#fff', 8, 'right')}
+    }
+    );
+    if(t>2.9) {
+      x.fillStyle = '#feae34';
+      x.fillRect(32, H/2+20, W-64, 1);
+      const tot = base+tally.pts+tally.boss+tally.roll;
+      tx('TOTAL', 32, H/2+36, '#9ccc65', 8, 'left');
+      tx(pad(base+cnt(tot-base, 2.9)), W-32, H/2+36, '#9ccc65', 8, 'right')}
+    if(t>4.5&&Math.floor(T*2)%2)tx('ENTER', W/2, H/2+54, '#fff', 8)}
+  for(let i = 0;i<Math.min(lives, 6);i++)dimg(MINI, 5+i*11, H-11);
+  for(let i = 0;i<rolls;i++) {
+    x.fillStyle = '#14101e';
+    x.fillRect(W-14-i*11, H-13, 10, 10);
+    x.fillStyle = '#3fa9e0';
+    x.fillRect(W-13-i*11, H-12, 8, 8);
+    tx('R', W-9-i*11, H-4, '#fff', 8)}
+  for(let i = 0;i<bombs;i++) {
+    x.fillStyle = '#14101e';
+    x.fillRect(W-14-i*11, H-25, 10, 10);
+    x.fillStyle = '#e43b44';
+    x.fillRect(W-13-i*11, H-24, 8, 8);
+    tx('B', W-9-i*11, H-16, '#fff', 8)} {
+    const n = pcap(), x0 = W/2-n*3.5;
+    for(let i = 0;i<n;i++) {
+      x.fillStyle = '#14101e';
+      x.fillRect(x0+i*7-.5, H-8.5, 6, 5);
+      x.fillStyle = i<pw ? (i >= 4 ? '#7ff0ff': '#feae34'): '#2b3048';
+      x.fillRect(x0+i*7, H-8, 5, 4)}
+  }
+  if(boss) {
+    x.fillStyle = '#14101e';
+    x.fillRect(30, 28, W-60, 6);
+    x.fillStyle = '#a22633';
+    x.fillRect(31, 29, W-62, 4);
+    x.fillStyle = '#e43b44';
+    x.fillRect(31, 29, (W-62)*Math.max(0, boss.hp/boss.max), 4);
+    x.fillStyle = 'rgba(8,10,26,.7)';
+    x.fillRect(W/2-BN[boss.k].length*4-4, 36, BN[boss.k].length*8+8, 11);
+    tx(BN[boss.k], W/2, 45, '#ffe478', 8)}
+  if(warn>0&&Math.floor(T*4)%2) {
+    x.fillStyle = 'rgba(162,38,51,.75)';
+    x.fillRect(0, H/2-26, W, 44);
+    tx('ALERTA', W/2, H/2-6, '#fff', 16);
+    tx('SE ACERCA '+BN[LV[lvl].boss], W/2, H/2+10, '#ffe478', 8)}
+  if(banner&&st != 'pause') {
+    x.fillStyle = 'rgba(10,12,28,.7)';
+    x.fillRect(0, H/2-34, W, 54);
+    tx(banner.a, W/2, H/2-10, '#feae34', banner.a.length>12 ? 10: 16);
+    if(banner.b)tx(banner.b, W/2, H/2+8, '#fff', 8)}
+}
+function logo(y) {
+  const s = ['ESCUADRON', '1947'];
+  for(const [i, c] of ['#a22633', '#f77622', '#feae34'].entries()) {
+    x.font = '14px "Press Start 2P",monospace';
+    x.textAlign = 'center';
+    x.fillStyle = c;
+    x.fillText(s[0], W/2+2-i, y+2-i);
+    x.font = '34px "Press Start 2P",monospace';
+    x.fillText(s[1], W/2+3-i*1.5, y+44-i*1.5)}
+  x.fillStyle = '#fff';
+  x.font = '34px "Press Start 2P",monospace';
+  x.fillText(s[1], W/2, y+40)}
+function render() {
+  x.setTransform(QS, 0, 0, QS, 0, 0);
+  x.imageSmoothingEnabled = false;
+  world();
+  if(st == 'title') {
+    x.fillStyle = 'rgba(6,8,22,.45)';
+    x.fillRect(0, 0, W, H);
+    logo(70);
+    const b = Math.sin(T*2)*4;
+    x.imageSmoothingEnabled = true;
+    ds(PFS[3], W/2+14, 170+b+18, 0, 2.6, 2.6);
+    ds(PF[3], W/2, 170+b, 0, 2.6, 2.6);
+    x.imageSmoothingEnabled = false;
+    if(Math.floor(T*1.6)%2)tx(touchMode ? 'TOCA PARA JUGAR': 'PULSA ENTER', W/2, 250, '#fff', 8);
+    tx('HI-SCORE '+pad(hi), W/2, 20, '#feae34', 8);
+    tx('1947 ESCUADRON SOFT', W/2, 306, '#5a6488', 8);
+    return}
+  if(st == 'menu') {
+    x.fillStyle = 'rgba(6,8,22,.5)';
+    x.fillRect(0, 0, W, H);
+    logo(56);
+    drawMenu(150);
+    return}
+  hud();
+  if(st == 'pause') {
+    x.fillStyle = 'rgba(6,8,22,.6)';
+    x.fillRect(0, 0, W, H);
+    tx(menuScr == 'pause' ? 'PAUSA': '', W/2, 110, '#fff', 16);
+    drawMenu(140)}
+  if(st == 'over') {
+    x.fillStyle = 'rgba(6,8,22,.6)';
+    x.fillRect(0, 0, W, H);
+    tx('GAME OVER', W/2, H/2-10, '#e43b44', 16);
+    tx((touchMode ? 'TOCA': 'ENTER')+' CONTINUAR NV'+(lvl+1), W/2, H/2+14, '#fff', 8);
+    tx('ESC MENU', W/2, H/2+28, '#b8c4e0', 8)}
+  if(st == 'win') {
+    x.fillStyle = 'rgba(6,8,22,.45)';
+    x.fillRect(0, 0, W, H);
+    tx('MISION CUMPLIDA', W/2, 70, '#feae34', 12);
+    panel(24, 90, W-48, 140);
+    for(let i = 0;i<5;i++) {
+      tx('NIVEL '+(i+1), 36, 114+i*16, '#b8c4e0', 8, 'left');
+      tx(pad(lvScores[i]||0), W-36, 114+i*16, '#fff', 8, 'right')}
+    x.fillStyle = '#feae34';
+    x.fillRect(36, 192, W-72, 1);
+    tx('TOTAL', 36, 210, '#9ccc65', 8, 'left');
+    tx(pad(score), W-36, 210, '#9ccc65', 8, 'right');
+    tx('EL PACIFICO ES LIBRE', W/2, 256, '#9ccc65', 8);
+    if(Math.floor(T*2)%2)tx('ENTER', W/2, 276, '#fff', 8)}
+}
+function drawMenu(y0) {
+  const L = items();
+  if(menuScr == 'ctrl') {
+    panel(16, y0-14, W-32, 166);
+    (touchMode ? [['MOVER', 'ARRASTRAR'], ['DISPARAR', 'AUTOMATICO'], ['RIZO', 'BOTON AZUL'], ['BOMBA', 'BOTON ROJO'], ['PAUSA', 'BOTON II'], ['', ''], ['', '']]: [['MOVER', 'FLECHAS/WASD'], ['DISPARAR', 'Z / ESPACIO'], ['RIZO', 'X'], ['BOMBA ESPECIAL', 'C'], ['PAUSA', 'P / ESC'], ['PANT. COMPLETA', 'F'], ['MUSICA', 'M']]).forEach((r, i) => {
+      tx(r[0], 28, y0+8+i*16, '#b8c4e0', 8, 'left');
+      tx(r[1], W-28, y0+8+i*16, '#fff', 8, 'right')}
+    );
+    tx('> VOLVER', W/2, y0+138, '#feae34', 8);
+    return}
+  const h = L.length*20+22;
+  panel(36, y0-14, W-72, h);
+  L.forEach((s, i) => {
+    const sel = i == menuI;
+    if(sel) {
+      dimg(MINI, 52, y0+i*20-1+(Math.floor(T*6)%2));
+    }
+    tx(s, W/2+6, y0+6+i*20, sel ? '#feae34': '#b8c4e0', 8)}
+)}

@@ -1,0 +1,19 @@
+@font-face{font-family:'Press Start 2P';src:url('../fonts/PressStart2P.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+/* VOICE: arcade de los 90, shoot'em up vertical de la 2ª guerra
+   IDEA: un gabinete arcade encendido en la oscuridad
+   PICTURE: el juego mismo, pixel art 32 bits escalado nítido
+   COLOUR and TYPE: noche azul, mar intenso, Press Start 2P
+   LAYOUT: pantalla vertical centrada, escala entera, pantalla completa con F */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#070912;color:#e8ecf5;font:10px/1.6 'Press Start 2P',ui-monospace,'DejaVu Sans Mono',monospace}
+#stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1b2547 0%,#0a0d1c 60%,#05060c 100%)}
+#stage:fullscreen{background:#000}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 3px #12172b,0 0 0 6px #2b3560,0 0 0 9px #12172b,0 24px 80px #000}
+#stage:fullscreen canvas{box-shadow:none}
+#bar{position:fixed;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:center;gap:14px;font-size:8px;color:#8fa0c8;flex-wrap:wrap;padding:0 8px}
+#stage:fullscreen #bar{display:none}
+#inst{font:inherit;font-size:8px;color:#14101e;background:#feae34;border:0;border-bottom:3px solid #f77622;padding:8px 12px;cursor:pointer;min-height:32px}
+#inst[hidden]{display:none}
+#fs{font:inherit;font-size:8px;color:#fff;background:#e43b44;border:0;border-bottom:3px solid #a22633;padding:8px 12px;cursor:pointer;min-height:32px}
+#fs:focus-visible{outline:2px solid #feae34;outline-offset:2px}

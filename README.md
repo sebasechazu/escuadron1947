@@ -3,8 +3,9 @@
 Shoot'em up vertical (shmup) estilo *1942*: un avión de la RAF contra cinco oleadas de cazas, con
 jefes por nivel. Pixel art de 32 bits (SNES / Neo Geo / PS1 temprana), renderizado en canvas 2D.
 
-Todo el juego vive en `public/index.html`: HTML + CSS + JS inline, sin build, sin dependencias
-de runtime. Se publica como estático en Firebase Hosting.
+Juego en HTML + CSS + JS plano, sin build y sin dependencias de runtime. `public/index.html`
+solo trae el markup y carga `public/css/style.css` más los scripts clásicos de `public/js/`.
+Se publica como estático en Firebase Hosting.
 
 ## Correr
 
@@ -36,7 +37,23 @@ El menu principal se recorre con `Enter` / `Espacio` / `Z` y las flechas.
 
 ```
 public/
-  index.html          # juego completo: markup + estilos + lógica (un solo archivo)
+  index.html          # markup + <link> al CSS + <script> a los JS (25 líneas)
+  css/
+    style.css         # estilos
+  js/
+    config.js         # constantes, niveles, utilidades y ajuste del canvas (fit/fullscreen)
+    sprites.js        # pixel-art: paleta, helpers de dibujo y sprites de jugador/enemigos
+    bosses.js         # sprites de los jefes
+    scenery.js        # fondos procedurales: mar, nubes, islas, arrecifes, costa
+    audio.js          # música y efectos (WebAudio)
+    input.js          # teclado y táctil
+    enemies.js        # enemigos, oleadas, trayectorias y jefes
+    player.js         # disparo, rizo, bomba especial y daño
+    game.js           # estado, arranque de nivel y bucle de actualización
+    menus.js          # navegación de menús y opciones
+    render.js         # dibujo del mundo
+    hud.js            # marcador y pantallas de menú
+    main.js           # bucle principal y arranque
   fonts/
     PressStart2P.woff2  # tipografía pixelada local (sin dependencia de Google Fonts)
 docs/
@@ -56,6 +73,8 @@ firebase.json         # hosting estático → public/
 
 ## Notas
 
+- Los scripts son clásicos (no módulos ES) y comparten el ámbito global del documento, así que el juego
+  funciona igual abriendo `public/index.html` por `file://` que servido por HTTP.
 - El hi-score y los ajustes de audio (música/efectos) se guardan en `localStorage`.
 - El canvas se escala a píxeles enteros usando `devicePixelRatio`, así que se ve nítido en HiDPI.
 - La tipografía se sirve localmente: si no hay red, el juego se ve igual.

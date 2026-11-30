@@ -1,7 +1,7 @@
 # Mejoras aplicadas — Escuadrón 1947
 
-Todas las mejoras están en `public/index.html` (sigue siendo un único archivo estático, sin build, sin dependencias
-de runtime) más un asset nuevo: `public/fonts/PressStart2P.woff2`.
+Todas las mejoras están en `public/` (HTML + CSS + JS estático, sin build, sin dependencias de runtime)
+más un asset nuevo: `public/fonts/PressStart2P.woff2`.
 
 ## Qué se implementó
 
@@ -52,9 +52,20 @@ de runtime) más un asset nuevo: `public/fonts/PressStart2P.woff2`.
   con `@font-face` + `font-display:swap`. **El enlace a Google Fonts se eliminó**: el juego ya no depende de
   ninguna red externa.
 
+### Estructura del código
+
+- `public/index.html` quedó con solo el markup (25 líneas), el `<link>` al CSS y los `<script>` a los JS.
+- Los ~2200 renglones de JS se reparten en `public/js/` por responsabilidad: `config`, `sprites`, `bosses`,
+  `scenery`, `audio`, `input`, `enemies`, `player`, `game`, `menus`, `render`, `hud` y `main`.
+- Son `<script>` clásicos en orden (no módulos ES) para que el juego siga funcionando con `file://`,
+  con `npx serve public` y en Firebase Hosting, sin build ni dependencias.
+- El código conserva su estilo original: una sentencia por línea, sin cambiar ninguna lógica.
+
 ## Verificación
 
 - `npx serve public` → el juego carga y corre sin errores de consola (`docs/img/despues-consola.txt`).
+- Con el código separado en `public/js/`: 0 errores de consola por HTTP y también abriendo `public/index.html`
+  por `file://`; en 375×812 y 411×850 no hay scroll y el canvas y los botones táctiles se ven completos.
 - Capturas antes/después en `docs/img/`: título, menú, gameplay, boss, clear, nivel 2 y móvil 375×812.
 - Flujo verificado con Playwright: título → menú → `COMENZAR` → nivel 1 → boss → `clear` → nivel 2.
 - `firebase.json` sigue siendo JSON válido y `public/` es autocontenido.

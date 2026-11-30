@@ -21,7 +21,7 @@ const hook = async (page) => {
     if (req.resourceType() !== 'document') return route.continue();
     const res = await route.fetch();
     let body = await res.text();
-    if (!body.includes('window.__dev')) body = body.replace('cv.focus();requestAnimationFrame(frame);', DEV + '\ncv.focus();requestAnimationFrame(frame);');
+    if (!body.includes('window.__dev')) body = body.replace('</body>', '<script>' + DEV + '</script></body>');
     await route.fulfill({ response: res, body, headers: { ...res.headers(), 'content-type': 'text/html; charset=utf-8' } });
   });
 };
