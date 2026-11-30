@@ -26,10 +26,10 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;box-s
 <div id="stage"><canvas id="g" tabindex="0" aria-label="Juego Escuadrón 1947"></canvas></div>
 <script>
 {
-const W=256,H=320,cv=document.getElementById('g'),x=cv.getContext('2d'),stage=document.getElementById('stage');
-let QS=2;cv.width=W*QS;cv.height=H*QS;x.imageSmoothingEnabled=false;
+const W=256,cv=document.getElementById('g'),x=cv.getContext('2d'),stage=document.getElementById('stage');
+let H=320,QS=2;cv.width=W*QS;cv.height=H*QS;x.imageSmoothingEnabled=false;
 function fit(){const fs=!!document.fullscreenElement,aw=innerWidth-(fs?0:16),ah=innerHeight-(fs?0:16),dpr=window.devicePixelRatio||1;
- const s=Math.min(aw/W,ah/H),q=Math.max(1,Math.floor(s*dpr));QS=q;cv.width=W*q;cv.height=H*q;x.imageSmoothingEnabled=false;
+ const q=Math.max(1,Math.floor(Math.min(aw/W,ah/320)*dpr));QS=q;H=Math.min(480,Math.max(320,Math.floor(ah*dpr/q)));cv.width=W*q;cv.height=H*q;x.imageSmoothingEnabled=false;
  cv.style.width=(W*q/dpr)+'px';cv.style.height=(H*q/dpr)+'px'}
 addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);fit();
 function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else{const p=stage.requestFullscreen();p&&p.catch(()=>{})}}catch(e){}}
@@ -373,7 +373,7 @@ function menuUpd(){const L=items();if(KP.ArrowUp||KP.KeyW){menuI=(menuI+L.length
  else if(KP.Escape||KP.Backspace)goBack()}
 
 /* ---------- tactil ---------- */
-const TB={roll:[26,H-44,15],bomb:[W-26,H-44,15],pause:[W-14,44,10]};
+const TB={get roll(){return[26,H-44,15]},get bomb(){return[W-26,H-44,15]},pause:[W-14,44,10]};
 const hitB=(b,X,Y)=>Math.hypot(X-b[0],Y-b[1])<b[2]+6;
 function lp(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
 function menuY0(){return st=='menu'?150:140}
