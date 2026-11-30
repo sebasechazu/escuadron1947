@@ -22,6 +22,7 @@ for(let i = 0;i<4;i++) {
   const c = CLD[i];
   cl.push({c, x: rnd()*W-30, y: rnd()*H, v: 60, hi: 0})}
 if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(() => {});
+setSong('title');          // el tema de puerto arranca en el titulo (suena al primer gesto)
 cv.focus();
 requestAnimationFrame(frame);
 (async() => {

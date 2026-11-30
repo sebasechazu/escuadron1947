@@ -49,7 +49,7 @@ cv.addEventListener('pointerdown', e => {
   const [X, Y] = lp(e);
   if(st == 'title') {
     KP.Enter = 1;
-    if(!song)setSong(0);
+    if(!song)setSong('title');
     return}
   if(st == 'menu'||st == 'pause') {
     if(menuScr == 'ctrl') {

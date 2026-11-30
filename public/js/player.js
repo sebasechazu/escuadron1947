@@ -50,6 +50,7 @@ function plUpd(dt) {
     if(pl.dead <= 0) {
       if(lives<0) {
         st = 'over';
+        setSong('over');
         return}
       pl.x = W/2;
       pl.y = H-40;

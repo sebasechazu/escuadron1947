@@ -193,7 +193,7 @@ function bossUpd(b, dt) {
       st = 'clear';
       clearT = 7;
       eb = [];
-      setSong(lvl);
+      setSong('clear');
       tally = {pts: lvScore, boss: 10000*(lvl+1), roll: rolls*2000, rn: rolls, t: 0, tk: 0}}
     return}
   if(!b.on) {

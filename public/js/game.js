@@ -127,7 +127,7 @@ function update(dt) {
       menuScr = 'main';
       menuI = 0;
       sfx('ok');
-      if(!song)setSong(0)}
+      if(!song)setSong('title')}
     return}
   if(st == 'menu') {
     bgUpd(dt);
@@ -150,13 +150,13 @@ function update(dt) {
         startLevel(lvl);
         st = 'play'} else {
         st = 'title';
-        setSong(0)}
+        setSong('title')}
     }
     if(KP.Escape) {
       st = 'menu';
       menuScr = 'main';
       menuI = 0;
-      setSong(0)}
+      setSong('title')}
     return}
   if(KP.KeyP||KP.Escape) {
     pause();
@@ -208,7 +208,8 @@ function update(dt) {
         st = 'play'} else {
         st = 'win';
         banner = null;
-        tally = null}
+        tally = null;
+        setSong('win')}
     }
   }
   plUpd(dt);

@@ -131,7 +131,7 @@ if (want('audio')) {
     if (AC && AC.state == 'suspended') await AC.resume();
     setSong(0);
     const an = AC.createAnalyser(); an.fftSize = 2048;
-    out.connect(an);
+    E.out.connect(an);
     const buf = new Float32Array(an.fftSize);
     let mx = 0;
     const t0 = performance.now();
@@ -144,7 +144,7 @@ if (want('audio')) {
     for (let L = 0; L < 5; L++) { startLevel(L); await new Promise(r => setTimeout(r, 600)); temas.push({nivel: L+1, tema: songI, nombre: song.n}); }
     setSong(5); await new Promise(r => setTimeout(r, 600));
     temas.push({nivel: 'jefe', tema: songI, nombre: song.n});
-    return {pico: mx, temas, comp: {umbral: comp.threshold.value, ratio: comp.ratio.value, knee: comp.knee.value}};
+    return {pico: mx, temas, comp: {umbral: E.comp.threshold.value, ratio: E.comp.ratio.value, knee: E.comp.knee.value}};
   });
   console.log('=== AUDIO ===');
   console.log(JSON.stringify(au, null, 1));

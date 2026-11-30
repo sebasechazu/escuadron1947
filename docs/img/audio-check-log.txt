@@ -1,0 +1,317 @@
+=== FLUO DE ESTADOS (C1/C3) ===
+{"paso":"carga (titulo)","st":"title","tema":"PUERTO EN CALMA","idx":"title","setSong":1}
+{"paso":"titulo -> menu","st":"menu","tema":"PUERTO EN CALMA","idx":"title","setSong":1}
+{"paso":"menu","st":"menu","tema":"PUERTO EN CALMA","idx":"title","setSong":1}
+{"paso":"menu -> jugar (N1)","st":"play","tema":"MAR DEL CORAL","idx":0,"setSong":2}
+{"paso":"N1 -> aviso de jefe","st":"play","tema":"MAR DEL CORAL","idx":0,"setSong":2}
+{"paso":"jefe (tema jefe)","st":"play","tema":"EL JEFE","idx":5,"setSong":3}
+{"paso":"jefe -> clear (tally)","st":"clear","tema":"TALLY","idx":"clear","setSong":4}
+{"paso":"clear -> N2","st":"play","tema":"ARCHIPIELAGO","idx":1,"setSong":5}
+{"paso":"jugar -> game over","st":"over","tema":"FIN DEL COMBATE","idx":"over","setSong":6}
+{"paso":"clear final -> win","st":"win","tema":"VICTORIA","idx":"win","setSong":7}
+{"paso":"vuelta al menu","st":"menu","tema":"PUERTO EN CALMA","idx":"title","setSong":8}
+=== CONSOLA ===
+ERRORES_CONSOLA=0
+=== TEMAS (C4/C5) ===
+[
+ {
+  "id": "nivel1",
+  "nombre": "MAR DEL CORAL",
+  "pico": 0.1885,
+  "rms": 0.02252,
+  "nan": 0,
+  "tonosUnicos": 26,
+  "eventos": 557,
+  "inst": {
+   "bass": 75,
+   "pad": 76,
+   "arp": 291,
+   "lead": 88,
+   "cnt": 27
+  },
+  "nodos": 3319,
+  "nodosPorSeg": 110.6,
+  "tonosCiclo": 30,
+  "compases": 44,
+  "cicloSeg": 70.4
+ },
+ {
+  "id": "nivel2",
+  "nombre": "ARCHIPIELAGO",
+  "pico": 0.1921,
+  "rms": 0.02161,
+  "nan": 0,
+  "tonosUnicos": 28,
+  "eventos": 474,
+  "inst": {
+   "bass": 66,
+   "pad": 68,
+   "arp": 248,
+   "lead": 66,
+   "cnt": 26
+  },
+  "nodos": 2544,
+  "nodosPorSeg": 84.8,
+  "tonosCiclo": 32,
+  "compases": 40,
+  "cicloSeg": 72.7
+ },
+ {
+  "id": "nivel3",
+  "nombre": "COSTA EN LLAMAS",
+  "pico": 0.2365,
+  "rms": 0.03164,
+  "nan": 0,
+  "tonosUnicos": 31,
+  "eventos": 688,
+  "inst": {
+   "bass": 162,
+   "pad": 84,
+   "arp": 314,
+   "lead": 95,
+   "cnt": 33
+  },
+  "nodos": 4414,
+  "nodosPorSeg": 147.1,
+  "tonosCiclo": 35,
+  "compases": 48,
+  "cicloSeg": 71.1
+ },
+ {
+  "id": "nivel4",
+  "nombre": "TORMENTA NOCTURNA",
+  "pico": 0.2021,
+  "rms": 0.01421,
+  "nan": 0,
+  "tonosUnicos": 22,
+  "eventos": 177,
+  "inst": {
+   "bass": 27,
+   "pad": 72,
+   "arp": 54,
+   "cnt": 24
+  },
+  "nodos": 1270,
+  "nodosPorSeg": 42.3,
+  "tonosCiclo": 24,
+  "compases": 44,
+  "cicloSeg": 73.3
+ },
+ {
+  "id": "nivel5",
+  "nombre": "LA GRAN FLOTA",
+  "pico": 0.2152,
+  "rms": 0.02986,
+  "nan": 0,
+  "tonosUnicos": 28,
+  "eventos": 631,
+  "inst": {
+   "bass": 85,
+   "pad": 88,
+   "arp": 329,
+   "lead": 100,
+   "cnt": 29
+  },
+  "nodos": 3479,
+  "nodosPorSeg": 116,
+  "tonosCiclo": 35,
+  "compases": 52,
+  "cicloSeg": 73.4
+ },
+ {
+  "id": "nivel6",
+  "nombre": "EL JEFE",
+  "pico": 0.2014,
+  "rms": 0.03206,
+  "nan": 0,
+  "tonosUnicos": 39,
+  "eventos": 780,
+  "inst": {
+   "bass": 143,
+   "pad": 88,
+   "arp": 341,
+   "lead": 176,
+   "cnt": 32
+  },
+  "nodos": 5165,
+  "nodosPorSeg": 172.2,
+  "tonosCiclo": 44,
+  "compases": 54,
+  "cicloSeg": 73.6
+ },
+ {
+  "id": "title",
+  "nombre": "PUERTO EN CALMA",
+  "pico": 0.1238,
+  "rms": 0.00992,
+  "nan": 0,
+  "tonosUnicos": 29,
+  "eventos": 233,
+  "inst": {
+   "bass": 21,
+   "pad": 44,
+   "arp": 163,
+   "bell": 5
+  },
+  "nodos": 843,
+  "nodosPorSeg": 28.1,
+  "tonosCiclo": 34,
+  "compases": 30,
+  "cicloSeg": 85.7
+ },
+ {
+  "id": "clear",
+  "nombre": "TALLY",
+  "pico": 0.1467,
+  "rms": 0.01437,
+  "nan": 0,
+  "tonosUnicos": 35,
+  "eventos": 324,
+  "inst": {
+   "pad": 52,
+   "arp": 188,
+   "lead": 50,
+   "bass": 34
+  },
+  "nodos": 1696,
+  "nodosPorSeg": 56.5,
+  "tonosCiclo": 42,
+  "compases": 32,
+  "cicloSeg": 76.8
+ },
+ {
+  "id": "over",
+  "nombre": "FIN DEL COMBATE",
+  "pico": 0.1427,
+  "rms": 0.00998,
+  "nan": 0,
+  "tonosUnicos": 17,
+  "eventos": 73,
+  "inst": {
+   "bass": 13,
+   "pad": 36,
+   "bell": 4,
+   "cnt": 20
+  },
+  "nodos": 514,
+  "nodosPorSeg": 17.1,
+  "tonosCiclo": 17,
+  "compases": 26,
+  "cicloSeg": 86.7
+ },
+ {
+  "id": "win",
+  "nombre": "VICTORIA",
+  "pico": 0.1766,
+  "rms": 0.01979,
+  "nan": 0,
+  "tonosUnicos": 37,
+  "eventos": 400,
+  "inst": {
+   "pad": 60,
+   "arp": 232,
+   "lead": 60,
+   "bell": 12,
+   "bass": 36
+  },
+  "nodos": 1890,
+  "nodosPorSeg": 63,
+  "tonosCiclo": 39,
+  "compases": 36,
+  "cicloSeg": 72
+ }
+]
+=== DIVERSIDAD TONAL ANTES vs DESPUES ===
+[
+ {
+  "tema": "MAR DEL CORAL",
+  "id": "nivel1",
+  "antes": 16,
+  "despues": 30,
+  "eventosAntes": 64,
+  "eventosDespues": 1307,
+  "tonosVentana30s": 26
+ },
+ {
+  "tema": "ARCHIPIELAGO",
+  "id": "nivel2",
+  "antes": 18,
+  "despues": 32,
+  "eventosAntes": 80,
+  "eventosDespues": 1149,
+  "tonosVentana30s": 28
+ },
+ {
+  "tema": "COSTA EN LLAMAS",
+  "id": "nivel3",
+  "antes": 16,
+  "despues": 35,
+  "eventosAntes": 92,
+  "eventosDespues": 1631,
+  "tonosVentana30s": 31
+ },
+ {
+  "tema": "TORMENTA NOCTURNA",
+  "id": "nivel4",
+  "antes": 16,
+  "despues": 24,
+  "eventosAntes": 28,
+  "eventosDespues": 432,
+  "tonosVentana30s": 22
+ },
+ {
+  "tema": "LA GRAN FLOTA",
+  "id": "nivel5",
+  "antes": 16,
+  "despues": 35,
+  "eventosAntes": 92,
+  "eventosDespues": 1544,
+  "tonosVentana30s": 28
+ },
+ {
+  "tema": "EL JEFE",
+  "id": "nivel6",
+  "antes": 16,
+  "despues": 44,
+  "eventosAntes": 96,
+  "eventosDespues": 1914,
+  "tonosVentana30s": 39
+ },
+ {
+  "tema": "PUERTO EN CALMA",
+  "id": "title",
+  "antes": 0,
+  "despues": 34,
+  "eventosAntes": 0,
+  "eventosDespues": 666,
+  "tonosVentana30s": 29
+ },
+ {
+  "tema": "TALLY",
+  "id": "clear",
+  "antes": 0,
+  "despues": 42,
+  "eventosAntes": 0,
+  "eventosDespues": 829,
+  "tonosVentana30s": 35
+ },
+ {
+  "tema": "FIN DEL COMBATE",
+  "id": "over",
+  "antes": 0,
+  "despues": 17,
+  "eventosAntes": 0,
+  "eventosDespues": 211,
+  "tonosVentana30s": 17
+ },
+ {
+  "tema": "VICTORIA",
+  "id": "win",
+  "antes": 0,
+  "despues": 39,
+  "eventosAntes": 0,
+  "eventosDespues": 960,
+  "tonosVentana30s": 37
+ }
+]
+SALIDA=C:\repositorios\escuadron1947\docs\img\audio-check.json

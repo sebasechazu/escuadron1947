@@ -133,7 +133,7 @@ Verificación (`tools/verificar.mjs --solo=spawn`): **0 posiciones sobre tierra*
 
 Capturas: `docs/img/barcos-agua.png`.
 
-### 3. Música: 6 temas 16/32 bits generados con WebAudio
+### 3. Música: motor WebAudio (versión previa a la ampliación de 10 temas)
 
 Motor nuevo en `public/js/audio.js` (sin dependencias ni archivos de audio):
 
@@ -209,3 +209,83 @@ barcos sobre tierra, pico del bus de audio, temas por nivel y errores de consola
 El script de captura inyecta un hook `window.__dev` en la página **solo en el navegador de prueba**
 (vía `page.route`), nunca en el archivo servido. Sirve para saltar a un nivel o matar al jefe
 sin jugar 60 s por nivel.
+## Música: 10 temas con estructura, armonía y timbre (estado actual)
+
+Motor en `public/js/audio.js` + partituras en `public/js/songs.js`. Sin dependencias, sin build, sin
+archivos de audio: todo se sintetiza con WebAudio. Hay 10 temas: título/menú, tally (pantalla de
+puntaje), game over, victoria final y los 6 de nivel (5 + jefe).
+
+### Estado del juego → tema
+
+| Estado | Tema | Llamada |
+|---|---|---|
+| `title` / `menu` (y submenú de opciones) | PUERTO EN CALMA | `setSong('title')` |
+| `play` nivel 1..5 | MAR DEL CORAL / ARCHIPIELAGO / COSTA EN LLAMAS / TORMENTA NOCTURNA / LA GRAN FLOTA | `setSong(i)` |
+| `play` jefe | EL JEFE | `setSong(5)` |
+| `clear` (tally entre niveles) | TALLY | `setSong('clear')` |
+| `over` | FIN DEL COMBATE | `setSong('over')` |
+| `win` | VICTORIA | `setSong('win')` |
+
+El tema de puerto sigue sonando mientras se navega título → menú → opciones. Al empezar a jugar, al
+pasar el nivel, al caer en game over y al ganar, el tema cambia con crossfade (0.22 s de bajada + 0.3 s
+de subida). En pausa o con la música muteada el tema queda **congelado en su posición** (no se
+generan nodos y no se pierde el sitio).
+
+### Tabla de temas
+
+| Tema (uso) | BPM | Tonalidad / modo | Progresiones (por sección) | Secciones | Instrumentos | Ciclo |
+|---|---|---|---|---|---|---|
+| PUERTO EN CALMA (título/menú) | 84 | A2 menor (0 2 3 5 7 8 10) | A: i7–VI7–III7–VII7 · B: i7–v7–VI7–VII7 · C: III7–VI7–ii7–V7 · D: i7–VI7–III7–VII7 | 4 (8+8+6+8) | pad cálido estéreo, arpegio de marimba/campanas, bajo suave, flauta lejana, cuerdas | 85.7 s (30 compases) |
+| TALLY (tally / clear) | 100 | C3 mayor con modal mixto | FANFARIA: I7–IV7–V7–I7 · A: I7–vi7–ii7–V7 · B: IV7–iii7–vi7–ii7 · C: I7–vi7–ii7–V7 | 4 (4+10+8+10) | fanfarria de entrada, pad, campanas, arpegio, bajo redondo, flauta | 76.8 s (32) |
+| FIN DEL COMBATE (game over) | 72 | G2 menor sobrio | STINGER: i7–i7–i7–V7 · A: i7–VI7–i7–V7 · B: i7–iv7–VI7–V7 · C: i7–VI7–V7–i7 | 4 (4+8+6+8) | pad grave, cuerdas lentas, campanas espaciadas, bajo pulsante, flauta | 86.7 s (26) |
+| VICTORIA (win) | 120 | A2 mayor con modal mixto | FANFARIA: I7–IV7–V7–I7 · A: I7–vi7–ii7–V7 · B: IV7–iii7–vi7–ii7 · C: I7–vi7–ii7–V7 | 4 (6+10+8+12) | metales, pad amplio, campanas, arpegio, bajo con octava, cuerdas | 72.0 s (36) |
+| MAR DEL CORAL (nivel 1) | 150 | A2 menor (0 2 3 5 7 8 10) | A: i7–VI7–III7–VII7 · B: i7–v7–VI7–VII7 · C: III7–VI7–ii7–V7 · D: i7–VI7–III7–V7 | 4 (12+12+8+12) | bajo saw+sub filtrado, pad detune estéreo, lead FM con delay, arpegio, campanas, batería de marcha | 70.4 s (44) |
+| ARCHIPIELAGO (nivel 2) | 132 | D3 dórico (0 2 3 5 7 9 10) | A: i7–ii7–V7–VII7 · B: i7–v7–VI7–VII7 · C: ii7–V7–i7–VI7 · D: i7–VII7–ii7–V7 | 4 (10+10+8+12) | pad tropical, arpegio de marimba, flauta pentatónica, cuerdas, percusión suave | 72.7 s (40) |
+| COSTA EN LLAMAS (nivel 3) | 162 | G2 frigia (0 1 3 5 7 8 10) | A: i7–v7–VI7–VII7 · B: i7–II7–v7–VI7 · C: i7–III7–VI7–V7 · D: i7–II7–v7–VII7 | 4 (12+12+12+12) | bajo agresivo con notas de paso, pad tenso, lead FM frigia, campanas, batería rápida | 71.1 s (48) |
+| TORMENTA NOCTURNA (nivel 4) | 144 | D2 menor oscura (0 2 3 5 7 8 10) | A: i7–iv7–VI7–VII7 · B: i7–II7–V7–i7 · C: VI7–VII7–i7–iv7 · D: i7–V7–i7–VII7 | 4 (12+10+10+12) | bajo drone, pad oscuro, flauta dispersa, cuerdas, campanas, percusión rala | 73.3 s (44) |
+| LA GRAN FLOTA (nivel 5) | 170 | A2 menor (0 2 3 5 7 8 10) | A: i7–VI7–III7–VII7 · B: i7–v7–VI7–V7 · C: III7–VI7–ii7–V7 · D: i7–VI7–III7–VII7 | 4 (14+14+10+14) | bajo octaval, pad heroico, lead de metales, campanas, arpegio, marcha acelerada | 73.4 s (52) |
+| EL JEFE (jefe) | 176 | A2 menor armónica (0 2 3 5 7 8 11) | A: i7–v7–VI7–V7 · B: i7–II7–v7–VII7 · C: i7–iv7–VI7–V7 · D: i7–VI7–V7–i7 | 4 (14+14+12+14) | bajo sincopado, pad oscuro, lead FM cromática, arpegio rapidísimo, campanas, batería heavier | 73.6 s (54) |
+
+### Mediciones (`node tools/audio-check.mjs`)
+
+Render offline de 30 s por tema con `OfflineAudioContext` (mismo bus, mismo limitador que en vivo) +
+recorrido del flujo de estados en Chromium.
+
+| Tema | Pico | RMS 30 s | NaN | Tonos únicos/ciclo | Tonos antes → después | Eventos/ciclo | Nodos/s |
+|---|---|---|---|---|---|---|---|
+| MAR DEL CORAL | 0.190 | 0.0224 | 0 | 30 | 16 → 30 | 64 → 1307 | 111 |
+| ARCHIPIELAGO | 0.195 | 0.0217 | 0 | 32 | 18 → 32 | 80 → 1149 | 85 |
+| COSTA EN LLAMAS | 0.237 | 0.0317 | 0 | 35 | 16 → 35 | 92 → 1631 | 147 |
+| TORMENTA NOCTURNA | 0.165 | 0.0142 | 0 | 24 | 16 → 24 | 28 → 432 | 42 |
+| LA GRAN FLOTA | 0.213 | 0.0300 | 0 | 35 | 16 → 35 | 92 → 1544 | 116 |
+| EL JEFE | 0.200 | 0.0321 | 0 | 44 | 16 → 44 | 96 → 1914 | 172 |
+| PUERTO EN CALMA | 0.124 | 0.0100 | 0 | 34 | (nuevo) | 0 → 666 | 28 |
+| TALLY | 0.151 | 0.0142 | 0 | 42 | (nuevo) | 0 → 829 | 57 |
+| FIN DEL COMBATE | 0.142 | 0.0097 | 0 | 17 | (nuevo) | 0 → 211 | 17 |
+| VICTORIA | 0.177 | 0.0197 | 0 | 39 | (nuevo) | 0 → 960 | 63 |
+
+- **Pico < 1 en los 10 temas** (máx. 0.237) y **sin NaN**: el compresor del master sigue siendo el
+  limitador; el loudness queda comparable entre temas (RMS 0.010–0.032).
+- **Diversidad tonal**: los 6 temas viejos usaban 16–18 tonos por ciclo de 4 compases; ahora usan
+  24–44 tonos por ciclo de 44–54 compases, con 5–20 veces más eventos sonoros.
+- **CPU**: 17–172 nodos WebAudio por segundo según el tema (el jefe es el más denso). Con la pestaña
+  oculta (`document.hidden`) no se genera ningún nodo; en pausa o mute el tema queda congelado.
+
+### Qué cambió respecto del motor anterior
+
+- **Estructura**: cada tema pasó de 1 loop de 4 compases a 4 secciones (A / B / puente / vuelta) con
+  26–54 compases por ciclo (70–87 s antes de repetir exactamente). Las secciones activan capas
+  distintas (intro ligera → full → breakdown) y rotan el patrón al volver al inicio.
+- **Armonía**: acordes con 7ª y 9ª (`i7`, `VI7`, `V7`, `II7`…), dominantes secundarias (`II7` → `V7`),
+  intercambio modal (`III7`, `VI7`, `VII7` en menor) y cadencias (V7 → i, bII, V7 → i).
+- **Capas nuevas**: contramelodía, campanas FM inarmónicas, cuerdas con vibrato, metales con envolvente de
+  filtro y flauta; paneo estéreo por instrumento y envíos a reverb/delay distintos por timbre.
+- **Bajo y percusión**: líneas de bajo con notas de paso y de escala, fills de redoble al final de cada
+  frase y variación dinámica por sección.
+
+### Se conserva
+
+Mute con `M` y opción de menú (`musOn`), ajustes persistentes en `localStorage['esc1947set']`, pausa
+(`st=='pause'` silencia y congela el tema), autoplay tras el primer gesto (`initAudio()`), compresor/
+limiter en el master y crossfade entre temas. Sigue funcionando por `file://` y con `npx serve public`
+(scripts clásicos, sin build).

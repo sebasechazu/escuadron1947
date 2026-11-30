@@ -64,6 +64,6 @@ function menuUpd() {
       en = [];
       eb = [];
       boss = null;
-      setSong(0)}
+      setSong('title')}
   } else
   if(KP.Escape||KP.Backspace)goBack()}
