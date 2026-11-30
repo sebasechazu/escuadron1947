@@ -176,6 +176,64 @@ out.connect(AC.destination);
   o en pausa no se crea ningún nodo. Pico medido con `AnalyserNode` sobre la salida del bus: **0.20** (≤ 1,
   sin clipping).
 
+## Botones táctiles grandes + mute de música en pantalla
+
+Probado en el celular: los botones de pausa, bomba y rizo se veían poco (radio 15/10 en
+coordenadas lógicas, etiquetas de 6 px, relleno al 22 % de opacidad) y no había forma de
+silenciar la música desde la pantalla.
+
+### Qué cambió
+
+- **Botones más grandes y legibles** (`public/js/input.js`): disco oscuro opaco con doble
+  borde (blanco + color de acento), icono vectorial dibujado a escala (flecha curva = rizo,
+  bomba con mecha, `II`/`▶` = pausa, altavoz = mute) y contador de usos (`x2`, `x0`) dentro
+  del disco. Radio lógico 20 (rizo/bomba) y 16 (pausa/mute), contra 15 y 10 antes.
+- **Zona táctil garantizada**: `hitB()` suma 6 px lógicos de margen y agranda el radio de
+  hit hasta 22 px CSS de radio (44 px de diámetro) aunque la pantalla escale poco.
+- **Sin choques con el HUD**: rizo y bomba van a las esquinas inferiores (borde inferior en
+  y=442; la banda del HUD empieza en y=461) y pausa/mute arriba a la derecha, bajo la barra
+  de scores (borde superior en y=48; la barra termina en y=26) y a la derecha del cartel del
+  jefe. Los cuatro botones quedan separados entre sí (zonas táctiles sin solaparse).
+- **Botón de mute de música** en todos los estados: altavoz con ondas si suena, altavoz
+  tachado en rojo si está silenciado, con borde verde/rojo. Va junto a la pausa en juego y
+  en pausa, y en la esquina superior izquierda en título/menú (no interfiere con la
+  navegación). También responde al mouse: el hit-test del mute se evalúa antes que el de la
+  pantalla. En pausa pasa a ser ▶ para reanudar.
+- **Mute solo de la música**: el motor ya tenía dos buses (`mBus → mGate → master` para música,
+  `sBus → master` para efectos). Se agregaron `musGate()` y `toggleMus()` en
+  `public/js/audio.js`: el mute baja la ganancia de `mGate` a 0 sin tocar el compresor/limiter
+  del master ni el bus de SFX. La tecla `M`, la opción `MUSICA` del menú y el botón usan la
+  misma función y el mismo `localStorage['esc1947set']`.
+- **`touchUI()` al final de `render()`**: antes se dibujaba dentro de `hud()` y los botones
+  quedaban tapados por el overlay de pausa (60 % de oscurecimiento). Ahora se dibujan al
+  final del frame, encima de todo.
+- En pausa los botones de rizo/bomba no se dibujan: se veían activos pero no hacían nada
+  (en pausa el juego no avanza).
+
+### Verificación (`node tools/tactil.mjs`)
+
+36 checks, 0 errores de consola, en 375×812 y 411×850 con emulación táctil.
+
+| Medida (px CSS reales) | 375×812 | 411×850 |
+|---|---|---|
+| Radio dibujado rizo / bomba | 20 | 30 |
+| Radio dibujado pausa / mute | 16 | 24 |
+| Zona táctil rizo / bomba | 52 | 78 |
+| Zona táctil pausa / mute | 44 | 66 |
+
+Lo que comprueba la prueba: la partida arranca con toques reales (título → menú → COMENZAR);
+tocar rizo baja `rolls` de 3 a 2 y activa `pl.roll`; tocar bomba baja `bombs` de 1 a 0 y activa
+`pl.sup`; tocar pausa pasa a `st=='pause'` y el mismo botón reanuda; tocar mute cambia
+`musOn`, lo guarda en `localStorage` y deja `mGate` en 0; la tecla `M` y el botón comparten
+estado; el mute sobrevive a la recarga; arrastrar en una zona libre mueve la nave
+(`pl` de 128,418 → 198,351) sin disparar ningún botón.
+
+Con el mute activo: `mGate` = 0, `sBus` = 1 (intacto), el bus de música queda en silencio
+(pico 0.0015) y los SFX siguen sonando (pico 0.0152 con `sfx('ok')`).
+
+Capturas: `docs/img/tactil-{375,411}-{titulo,juego,pausa,mute}.png`, más
+`tactil-consola.txt` (salida de la prueba) y `tactil-medidas.json` (medidas).
+
 ## Qué queda pendiente
 
 0. **Rizos (`rolls`) por nivel**: `startLevel()` los reinicia a 3, así que cambiar de nivel recarga rizos gratis.
@@ -191,7 +249,8 @@ out.connect(AC.destination);
 5. **Niveles 1 y 2 sin `ship`/`heavy`**: la variedad de enemigos del primer nivel es baja.
 6. **Sin `localStorage` para el progreso de campaign** (nivel alcanzado, no solo hi-score).
 7. **Tests**: no hay suite automatizada. `tools/verificar.mjs` cubre balance, spawns de barcos, pico de audio
-   y errores de consola; falta un assert del flujo título→jefe→clear y una regresión visual por nivel.
+   y errores de consola; `tools/tactil.mjs` cubre los botones táctiles (toque, arrastre, mute). Falta un assert
+   del flujo título→jefe→clear y una regresión visual por nivel.
 
 ## Cómo reproducir la verificación
 
@@ -199,6 +258,7 @@ out.connect(AC.destination);
 npx serve public -l 5055
 node tools/capturas.mjs --url=http://localhost:5055/ --out=docs/img --tag=despues
 node tools/verificar.mjs --url=http://localhost:5055/ --out=docs/img   # balance + spawns + audio + capturas
+node tools/tactil.mjs --url=http://localhost:5055/ --out=docs/img       # botones tactiles (emulacion tactil) + capturas
 node -e "JSON.parse(require('fs').readFileSync('firebase.json'))"
 ```
 

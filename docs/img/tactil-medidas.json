@@ -1,0 +1,130 @@
+{
+ "375": {
+  "roll": {
+   "logico": [
+    26,
+    422,
+    20
+   ],
+   "radioDibujoPx": 20,
+   "zonaTáctilPx": 52,
+   "centroPx": {
+    "x": 85.5,
+    "y": 588
+   }
+  },
+  "bomb": {
+   "logico": [
+    230,
+    422,
+    20
+   ],
+   "radioDibujoPx": 20,
+   "zonaTáctilPx": 52,
+   "centroPx": {
+    "x": 289.5,
+    "y": 588
+   }
+  },
+  "pause": {
+   "logico": [
+    235,
+    64,
+    16
+   ],
+   "radioDibujoPx": 16,
+   "zonaTáctilPx": 44,
+   "centroPx": {
+    "x": 294.5,
+    "y": 230
+   }
+  },
+  "mute": {
+   "logico": [
+    187,
+    64,
+    16
+   ],
+   "radioDibujoPx": 16,
+   "zonaTáctilPx": 44,
+   "centroPx": {
+    "x": 246.5,
+    "y": 230
+   }
+  },
+  "_k": 1,
+  "_canvas": {
+   "w": 256,
+   "h": 480,
+   "H": 480
+  },
+  "_hud": {
+   "bandaInferior": 461,
+   "barraSuperior": 26
+  }
+ },
+ "411": {
+  "roll": {
+   "logico": [
+    26,
+    422,
+    20
+   ],
+   "radioDibujoPx": 30,
+   "zonaTáctilPx": 78,
+   "centroPx": {
+    "x": 52.5,
+    "y": 698
+   }
+  },
+  "bomb": {
+   "logico": [
+    230,
+    422,
+    20
+   ],
+   "radioDibujoPx": 30,
+   "zonaTáctilPx": 78,
+   "centroPx": {
+    "x": 358.5,
+    "y": 698
+   }
+  },
+  "pause": {
+   "logico": [
+    235,
+    64,
+    16
+   ],
+   "radioDibujoPx": 24,
+   "zonaTáctilPx": 66,
+   "centroPx": {
+    "x": 366,
+    "y": 161
+   }
+  },
+  "mute": {
+   "logico": [
+    187,
+    64,
+    16
+   ],
+   "radioDibujoPx": 24,
+   "zonaTáctilPx": 66,
+   "centroPx": {
+    "x": 294,
+    "y": 161
+   }
+  },
+  "_k": 1.5,
+  "_canvas": {
+   "w": 384,
+   "h": 720,
+   "H": 480
+  },
+  "_hud": {
+   "bandaInferior": 461,
+   "barraSuperior": 26
+  }
+ }
+}

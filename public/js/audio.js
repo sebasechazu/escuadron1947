@@ -16,6 +16,15 @@ const saveSet = () => {
     localStorage.setItem('esc1947set', JSON.stringify({m: musOn, s: sfxOn}))}
   catch(e) {}}
 ;
+/* La musica tiene su propio bus (mBus -> mGate -> master): silenciarla no toca los SFX (sBus -> master). */
+const musGate = () => {
+  if(!E || !AC)return;
+  E.mGate.gain.setTargetAtTime(musOn && st != 'pause' && !document.hidden ? 1: 0, AC.currentTime, .03)};
+const toggleMus = () => {
+  musOn = !musOn;
+  saveSet();
+  musGate()};
+
 const saveHi = () => {
   try {
     localStorage.setItem('esc1947hi', hi)}
@@ -509,7 +518,7 @@ function music(dt = .016) {
   if(!AC || !E || !song)return;
   const now = AC.currentTime;
   if(document.hidden) {                       // sin pestana visible: no se generan nodos
-    E.mGate.gain.setTargetAtTime(0, now, .05);
+    musGate();
     return}
   if(xf > 0) {                               // crossfade corto entre temas
     xf -= dt/.22;
@@ -522,7 +531,7 @@ function music(dt = .016) {
     xf += dt/.3;
     if(xf >= 0)xf = 0}
   E.mBus.gain.value = xf > 0 ? xf : (xf < 0 ? 1+xf : 1);
-  E.mGate.gain.setTargetAtTime(musOn && st != 'pause' ? 1 : 0, now, .05);
+  musGate();
   const sp = song.sp;
   if(nextT < now)nextT = now+.05;
   if(!musOn || st == 'pause')return;    // en pausa/mute el tema queda congelado en su sitio

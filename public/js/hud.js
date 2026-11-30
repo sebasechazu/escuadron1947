@@ -12,7 +12,6 @@ function panel(X, Y, w, h) {
   x.strokeStyle = '#a22633';
   x.strokeRect(X+2.5, Y+2.5, w-5, h-5)}
 function hud() {
-  touchUI();
   x.fillStyle = 'rgba(8,10,26,.5)';
   x.fillRect(0, 0, W, 26);
   x.fillStyle = 'rgba(254,174,52,.45)';
@@ -112,12 +111,14 @@ function render() {
     if(Math.floor(T*1.6)%2)tx(touchMode ? 'TOCA PARA JUGAR': 'PULSA ENTER', W/2, 250, '#fff', 8);
     tx('HI-SCORE '+pad(hi), W/2, 20, '#feae34', 8);
     tx('1947 ESCUADRON SOFT', W/2, 306, '#5a6488', 8);
+    touchUI();
     return}
   if(st == 'menu') {
     x.fillStyle = 'rgba(6,8,22,.5)';
     x.fillRect(0, 0, W, H);
     logo(56);
     drawMenu(150);
+    touchUI();
     return}
   hud();
   if(st == 'pause') {
@@ -145,6 +146,7 @@ function render() {
     tx(pad(score), W-36, 210, '#9ccc65', 8, 'right');
     tx('EL PACIFICO ES LIBRE', W/2, 256, '#9ccc65', 8);
     if(Math.floor(T*2)%2)tx('ENTER', W/2, 276, '#fff', 8)}
+  touchUI();
 }
 function drawMenu(y0) {
   const L = items();

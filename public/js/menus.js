@@ -48,9 +48,7 @@ function menuUpd() {
       menuScr = 'opts';
       menuI = 0} else
     if(it == 'INSTALAR EN PC')install();
-    else if(it.startsWith('MUSICA')) {
-      musOn=!musOn;
-      saveSet()} else
+    else if(it.startsWith('MUSICA'))toggleMus(); else
     if(it.startsWith('EFECTOS')) {
       sfxOn=!sfxOn;
       saveSet()} else

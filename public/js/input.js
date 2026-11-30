@@ -12,9 +12,7 @@ addEventListener('keydown', e => {
   K[k] = 1;
   initAudio();
   if(k == 'KeyF')toggleFS();
-  if(k == 'KeyM') {
-    musOn=!musOn;
-    saveSet()}
+  if(k == 'KeyM')toggleMus()
 }
 );
 addEventListener('keyup', e => {
@@ -31,12 +29,19 @@ document.addEventListener('visibilitychange', () => {
 }
 );
 /* ---------- tactil ---------- */
+/* Botones en pantalla: b = [x, y, radio en unidades logicas].
+   hitB garantiza una zona tactil de al menos 44 px CSS de diametro (radio 22 px)
+   mas 6 px logicos de margen, en cualquier pantalla. */
+const tscl = () => (cv.clientWidth||W)/W;
+const hitB = (b, X, Y) => Math.hypot(X-b[0], Y-b[1]) < Math.max(b[2]+6, 22/tscl());
 const TB = {get roll() {
-    return[26, H-44, 15]}
+    return[26, H-58, 20]}
   , get bomb() {
-    return[W-26, H-44, 15]}
-  , pause: [W-14, 44, 10]};
-const hitB = (b, X, Y) => Math.hypot(X-b[0], Y-b[1])<b[2]+6;
+    return[W-26, H-58, 20]}
+  , get pause() {
+    return[W-21, 64, 16]}
+  , get mute() {                       // junto a la pausa en juego; esquina en title/menu
+    return st == 'play'||st == 'pause' ? [W-69, 64, 16]: [16, 44, 15]}};
 function lp(e) {
   const r = cv.getBoundingClientRect();
   return[(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*H]}
@@ -47,6 +52,12 @@ cv.addEventListener('pointerdown', e => {
   initAudio();
   if(e.pointerType != 'mouse')touchMode = true;
   const [X, Y] = lp(e);
+  if(hitB(TB.mute, X, Y)) {
+    toggleMus();
+    return}
+  if(st == 'pause'&&touchMode&&hitB(TB.pause, X, Y)) {
+    st = 'play';
+    return}
   if(st == 'title') {
     KP.Enter = 1;
     if(!song)setSong('title');
@@ -104,30 +115,106 @@ const tEnd = e => {
 cv.addEventListener('pointerup', tEnd);
 cv.addEventListener('pointercancel', tEnd);
 document.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
-function touchUI() {
-  if(!touchMode||st != 'play')return;
-  for(const [k, b, lab, col, n] of [['roll', TB.roll, 'RIZO', '#3fa9e0', rolls], ['bomb', TB.bomb, 'BOMBA', '#e43b44', bombs]]) {
-    x.globalAlpha = n>0?.55: .22;
-    x.fillStyle = '#0a0d1c';
-    x.beginPath();
-    x.arc(b[0], b[1], b[2], 0, 7);
-    x.fill();
-    x.strokeStyle = col;
-    x.lineWidth = 1.5;
-    x.beginPath();
-    x.arc(b[0], b[1], b[2]-1, 0, 7);
-    x.stroke();
-    x.globalAlpha = n>0 ? 1: .4;
-    tx(lab, b[0], b[1]+2, '#fff', lab.length>4 ? 6: 7);
-    tx('x'+n, b[0], b[1]+11, col, 6);
-    x.globalAlpha = 1}
-  const b = TB.pause;
-  x.globalAlpha = .55;
-  x.fillStyle = '#0a0d1c';
+/* ---------- dibujo de botones ---------- */
+function btnDisc(b, col, dim) {            // disco oscuro con doble borde (alto contraste)
+  x.globalAlpha = dim ? .45: 1;
+  x.fillStyle = 'rgba(8,11,26,.9)';
   x.beginPath();
   x.arc(b[0], b[1], b[2], 0, 7);
   x.fill();
-  x.globalAlpha = 1;
-  x.fillStyle = '#fff';
-  x.fillRect(b[0]-3.5, b[1]-4, 2.5, 8);
-  x.fillRect(b[0]+1, b[1]-4, 2.5, 8)}
+  x.strokeStyle = 'rgba(232,236,245,.85)';
+  x.lineWidth = 1;
+  x.beginPath();
+  x.arc(b[0], b[1], b[2]+.5, 0, 7);
+  x.stroke();
+  x.strokeStyle = col;
+  x.lineWidth = 2;
+  x.beginPath();
+  x.arc(b[0], b[1], b[2]-1.5, 0, 7);
+  x.stroke();
+  x.globalAlpha = 1}
+function icoRoll(X, Y, r, col) {          // flecha curva = rizo
+  x.strokeStyle = col;
+  x.lineWidth = 2.4;
+  x.lineCap = 'round';
+  x.beginPath();
+  x.arc(X, Y, r*.45, -1.1, 3.4);
+  x.stroke();
+  const a = 3.4, ax = X+Math.cos(a)*r*.45, ay = Y+Math.sin(a)*r*.45, dx = -Math.sin(a), dy = Math.cos(a);
+  x.fillStyle = col;
+  x.beginPath();
+  x.moveTo(ax+dx*r*.26, ay+dy*r*.26);
+  x.lineTo(ax-dy*r*.22, ay+dx*r*.22);
+  x.lineTo(ax+dy*r*.22, ay-dx*r*.22);
+  x.closePath();
+  x.fill();
+  x.lineCap = 'butt'}
+function icoBomb(X, Y, r, col) {          // bomba con mecha
+  x.fillStyle = col;
+  x.beginPath();
+  x.arc(X, Y, r*.36, 0, 7);
+  x.fill();
+  x.strokeStyle = '#ffe478';
+  x.lineWidth = 1.6;
+  x.lineCap = 'round';
+  x.beginPath();
+  x.moveTo(X+r*.14, Y-r*.3);
+  x.quadraticCurveTo(X+r*.38, Y-r*.62, X+r*.55, Y-r*.44);
+  x.stroke();
+  x.fillStyle = '#ffe478';
+  x.beginPath();
+  x.arc(X+r*.58, Y-r*.42, 1.8, 0, 7);
+  x.fill();
+  x.lineCap = 'butt'}
+function icoPause(X, Y, r, play) {        // II / > (reanudar)
+  x.fillStyle = '#e8ecf5';
+  if(play) {
+    x.beginPath();
+    x.moveTo(X-r*.2, Y-r*.34);
+    x.lineTo(X+r*.36, Y);
+    x.lineTo(X-r*.2, Y+r*.34);
+    x.closePath();
+    x.fill()} else {
+    x.fillRect(X-r*.26, Y-r*.34, r*.2, r*.68);
+    x.fillRect(X+r*.06, Y-r*.34, r*.2, r*.68)}}
+function icoMute(X, Y, r, muted) {        // altavoz (tachado si esta silenciado)
+  const s = r/16;
+  x.fillStyle = muted ? '#8f96a8': '#e8ecf5';
+  x.fillRect(X-6*s, Y-2.5*s, 2.5*s, 5*s);
+  x.beginPath();
+  x.moveTo(X-3.5*s, Y-2.5*s);
+  x.lineTo(X+.5*s, Y-5.5*s);
+  x.lineTo(X+.5*s, Y+5.5*s);
+  x.lineTo(X-3.5*s, Y+2.5*s);
+  x.closePath();
+  x.fill();
+  if(muted) {
+    x.strokeStyle = '#e43b44';
+    x.lineWidth = 1.8*s;
+    x.beginPath();
+    x.moveTo(X-6*s, Y-5*s);
+    x.lineTo(X+6*s, Y+5*s);
+    x.stroke()} else {
+    x.strokeStyle = '#e8ecf5';
+    x.lineWidth = 1.5*s;
+    for(const q of [3.4, 5.6]) {
+      x.beginPath();
+      x.arc(X+1*s, Y, q*s, -.85, .85);
+      x.stroke()}}}
+function touchUI() {
+  if(touchMode&&st == 'play') {
+    const r = TB.roll;
+    btnDisc(r, '#3fa9e0', rolls <= 0);
+    icoRoll(r[0], r[1]-4, r[2], '#7ff0ff');
+    tx('x'+rolls, r[0], r[1]+r[2]-6, rolls > 0 ? '#fff': '#8f96a8', 8);
+    const b = TB.bomb;
+    btnDisc(b, '#e43b44', bombs <= 0);
+    icoBomb(b[0], b[1]-3, b[2], '#ff8a90');
+    tx('x'+bombs, b[0], b[1]+b[2]-6, bombs > 0 ? '#fff': '#8f96a8', 8)}
+  if(touchMode&&(st == 'play'||st == 'pause')) {
+    const p = TB.pause;
+    btnDisc(p, '#feae34', false);
+    icoPause(p[0], p[1], p[2], st == 'pause')}
+  const m = TB.mute;
+  btnDisc(m, musOn ? '#5f9e3a': '#e43b44', false);
+  icoMute(m[0], m[1], m[2], !musOn)}
