@@ -1,0 +1,1 @@
+[info] mobile scroll {"sw":375,"cw":375,"sh":812,"ch":812}
