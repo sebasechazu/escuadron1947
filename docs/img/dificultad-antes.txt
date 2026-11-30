@@ -1,0 +1,22 @@
+=== DIFICULTAD ===
+| Nivel | enem/min | pico vivos | balas enemigas/s | balas jefe/s | HP jefe | tipos activos |
+|---|---|---|---|---|---|---|
+| 1 | 134.33 | 25 | 3.63 | 0.9 | 420 | boat+heavy+red+zero |
+| 2 | 150.3 | 25 | 5.04 | 5.4 | 700 | boat+heavy+red+zero |
+| 3 | 145.43 | 28 | 7.14 | 7.5 | 1050 | aa+boat+heavy+red+ship+zero |
+| 4 | 202.7 | 34 | 11.24 | 17.5 | 1500 | boat+heavy+night+red+ship |
+| 5 | 244.33 | 44 | 18.64 | 20.6 | 2700 | boat+carrier+heavy+red+ship+zero |
+
+| Nivel | enem/min x | pico x | balas x | jefe x |
+|---|---|---|---|---|
+| 1 | - | - | - | - |
+| 2 | 1.12 | 1 | 1.39 | 6 |
+| 3 | 0.97 | 1.12 | 1.42 | 1.39 |
+| 4 | 1.39 | 1.21 | 1.57 | 2.33 |
+| 5 | 1.21 | 1.29 | 1.66 | 1.18 |
+
+| Nivel | zero | night | red | heavy | boat | ship | aa | carrier |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | 2 | 3 | 18 | 6 | 20 | 8 | 80 |
+| 2 | 3 | 3 | 4 | 26 | 14 | 28 | 16 | 88 |
+| 3 | 4 | 4 | 5 | 34 | 22 | 36 | 24 | 96 |

@@ -1,0 +1,10 @@
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+OK    | fases de dano correctas (avion) | 0,1,2,3 | HP 18/18 11/11 7/7 2/2
+[log] [song] MAR DEL CORAL
+OK    | fases de dano correctas (barco) | 0,1,2,3 | HP 6/6 4/4 2/2 1/1
+[log] [song] MAR DEL CORAL
+OK    | fases de dano correctas (terrestre) | 0,1,2,3 | HP 8/8 5/5 3/3 1/1
+[log] [song] MAR DEL CORAL
+OK    | fases de dano correctas (cazador) | 0,2,2,2 | HP 2/2 1/1 1/1 1/1
+OK    | 0 canvas nuevos por frame en el render | {"canvases":0,"frames":150}

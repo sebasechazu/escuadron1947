@@ -74,15 +74,15 @@ function hud() {
     if(t>4.5&&Math.floor(T*2)%2)tx('ENTER', W/2, H/2+54, '#fff', 8)}
   hudBottom();
   if(boss) {
-    x.fillStyle = '#14101e';
-    x.fillRect(30, 28, W-60, 6);
+    x.fillStyle = '#14101e';            // barra entre los botones de mute (izq.) y pausa (der.)
+    x.fillRect(44, 40, W-88, 6);
     x.fillStyle = '#a22633';
-    x.fillRect(31, 29, W-62, 4);
+    x.fillRect(45, 41, W-90, 4);
     x.fillStyle = '#e43b44';
-    x.fillRect(31, 29, (W-62)*Math.max(0, boss.hp/boss.max), 4);
+    x.fillRect(45, 41, (W-90)*Math.max(0, boss.hp/boss.max), 4);
     x.fillStyle = 'rgba(8,10,26,.7)';
-    x.fillRect(W/2-BN[boss.k].length*4-4, 36, BN[boss.k].length*8+8, 11);
-    tx(BN[boss.k], W/2, 45, '#ffe478', 8)}
+    x.fillRect(W/2-BN[boss.k].length*4-4, 49, BN[boss.k].length*8+8, 11);
+    tx(BN[boss.k], W/2, 58, '#ffe478', 8)}
   if(warn>0&&Math.floor(T*4)%2) {
     x.fillStyle = 'rgba(162,38,51,.75)';
     x.fillRect(0, H/2-26, W, 44);

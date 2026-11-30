@@ -7,7 +7,8 @@ let hi = 0, hiDirty = 0, hiT = 0;
 try {
   hi=+localStorage.getItem('esc1947hi')||0}
 catch(e) {}
-let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, rolls = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, islT = 0, clT = 0;
+let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, rolls = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1;
+const GOF = 1.25;                           // duracion del vuelo de salida entre niveles (s)
 let COAST = null, DECO = [], bombs = 1, menuI = 0, menuScr = 'main', optFrom = 'main', base = 0, lvScore = 0, lvScores = [], tally = null, dk = null, canInstall = false;
 let pl = {x: W/2, y: H-40, inv: 0, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, flash: 0}, pb = [], eb = [], en = [], fx = [], it = [], gr = [], cl = [], groups = {}, SEA = seaTile(LV[0]), ISL = [];
 function startLevel(i) {
@@ -82,7 +83,7 @@ const pcol = u => u<.15 ? '#ffffff': u<.35 ? '#ffe478': u<.6 ? '#f77622': u<.8 ?
 /* ---------- fondo ---------- */
 function bgUpd(dt) {
   const L = LV[lvl];
-  scroll += SC*dt;
+  scroll += SC*dt*bgMul;
   for(const o of gr)o.y += SC*dt;
   keep(gr, o => o.y<H+4);
   for(const d of DECO) {
@@ -158,6 +159,25 @@ function update(dt) {
       menuI = 0;
       setSong('title')}
     return}
+  if(st == 'go') {                         // transicion entre niveles: el avion sale disparado hacia arriba
+    goT += dt;
+    bgMul = 1+Math.min(1, goT/.8)*3.2;      // parallax acelerado
+    bgUpd(dt);
+    fxUpd(dt);
+    const u = Math.min(1, goT/GOF);
+    pl.y -= (150+800*u*u)*dt;
+    pl.x += (W/2-pl.x)*Math.min(1, dt*3);
+    pl.bk = 0;
+    if(rnd()<.9)for(const s2 of [-1, 1])fx.push({k: 'tr', x: pl.x+s2*10.8, y: pl.y+12, vx: 0, vy: 110, t: 0, m: .55});
+    if(goT >= GOF) {
+      bgMul = 1;
+      flashT = .3;
+      startLevel(lvl+1);
+      st = 'play';
+      pl.x = W/2;
+      pl.y = H+36;
+      entryT = .95}
+    return}
   if(KP.KeyP||KP.Escape) {
     pause();
     return}
@@ -180,7 +200,7 @@ function update(dt) {
       spawnT -= dt;
       if(spawnT <= 0) {
         wave();
-        spawnT = Math.max(.8, 1.9-lvl*.28)*(.7+rnd()*.6)}
+        spawnT = Math.max(.75, 2.0-lvl*.24)*(.7+rnd()*.6)}
     } else
     if(warn <= 0&&(!en.some(e=>!e.D.ground)||lvT>L.len+6)) {
       warn = 3;
@@ -204,8 +224,12 @@ function update(dt) {
           localStorage.setItem('esc1947hi', hi)}
         catch(e) {}}
       if(lvl<4) {
-        startLevel(lvl+1);
-        st = 'play'} else {
+        st = 'go';
+        goT = 0;
+        en = [];
+        eb = [];
+        sfx('whoosh');
+        return} else {
         st = 'win';
         banner = null;
         tally = null;

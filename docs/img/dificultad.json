@@ -1,0 +1,172 @@
+[
+ {
+  "nivel": 1,
+  "len": 60,
+  "spawns": 134,
+  "porMin": 134.33,
+  "pico": 25,
+  "balasPorSeg": 3.63,
+  "jefePorSeg": 0.9,
+  "tipos": [
+   "boat",
+   "heavy",
+   "red",
+   "zero"
+  ],
+  "detalle": {
+   "zero": 101,
+   "red": 30,
+   "heavy": 1,
+   "boat": 2
+  },
+  "hp": {
+   "zero": 2,
+   "night": 2,
+   "red": 3,
+   "heavy": 18,
+   "boat": 6,
+   "ship": 20,
+   "aa": 8,
+   "carrier": 80
+  },
+  "jefeHp": 420
+ },
+ {
+  "nivel": 2,
+  "len": 66,
+  "spawns": 165,
+  "porMin": 150.3,
+  "pico": 25,
+  "balasPorSeg": 5.04,
+  "jefePorSeg": 5.4,
+  "tipos": [
+   "boat",
+   "heavy",
+   "red",
+   "zero"
+  ],
+  "detalle": {
+   "red": 30,
+   "zero": 134,
+   "boat": 8,
+   "heavy": 3
+  },
+  "hp": {
+   "zero": 3,
+   "night": 3,
+   "red": 4,
+   "heavy": 26,
+   "boat": 14,
+   "ship": 28,
+   "aa": 16,
+   "carrier": 88
+  },
+  "jefeHp": 700
+ },
+ {
+  "nivel": 3,
+  "len": 70,
+  "spawns": 170,
+  "porMin": 145.43,
+  "pico": 28,
+  "balasPorSeg": 7.14,
+  "jefePorSeg": 7.5,
+  "tipos": [
+   "aa",
+   "boat",
+   "heavy",
+   "red",
+   "ship",
+   "zero"
+  ],
+  "detalle": {
+   "aa": 20,
+   "ship": 6,
+   "zero": 99,
+   "red": 25,
+   "boat": 7,
+   "heavy": 5
+  },
+  "hp": {
+   "zero": 4,
+   "night": 4,
+   "red": 5,
+   "heavy": 34,
+   "boat": 22,
+   "ship": 36,
+   "aa": 24,
+   "carrier": 96
+  },
+  "jefeHp": 1050
+ },
+ {
+  "nivel": 4,
+  "len": 74,
+  "spawns": 250,
+  "porMin": 202.7,
+  "pico": 34,
+  "balasPorSeg": 11.24,
+  "jefePorSeg": 17.5,
+  "tipos": [
+   "boat",
+   "heavy",
+   "night",
+   "red",
+   "ship"
+  ],
+  "detalle": {
+   "boat": 6,
+   "night": 159,
+   "ship": 26,
+   "red": 40,
+   "heavy": 7
+  },
+  "hp": {
+   "zero": 5,
+   "night": 5,
+   "red": 6,
+   "heavy": 42,
+   "boat": 30,
+   "ship": 44,
+   "aa": 32,
+   "carrier": 104
+  },
+  "jefeHp": 1500
+ },
+ {
+  "nivel": 5,
+  "len": 78,
+  "spawns": 318,
+  "porMin": 244.33,
+  "pico": 44,
+  "balasPorSeg": 18.64,
+  "jefePorSeg": 20.6,
+  "tipos": [
+   "boat",
+   "carrier",
+   "heavy",
+   "red",
+   "ship",
+   "zero"
+  ],
+  "detalle": {
+   "ship": 46,
+   "boat": 11,
+   "zero": 181,
+   "red": 55,
+   "heavy": 5,
+   "carrier": 6
+  },
+  "hp": {
+   "zero": 6,
+   "night": 6,
+   "red": 7,
+   "heavy": 50,
+   "boat": 38,
+   "ship": 52,
+   "aa": 40,
+   "carrier": 112
+  },
+  "jefeHp": 2700
+ }
+]

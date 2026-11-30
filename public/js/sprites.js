@@ -341,6 +341,68 @@ function orb(c1, c2) {
   c.h2 = 1;
   return c}
 const EBS = [orb('#f77622', '#ffe478'), orb('#b55088', '#ffb0ea')];
+/* ---------- fases de dano: 4 sprites por tipo (intacto, leve, medio, critico) ---------- */
+function dmgVar(base, fase) {
+  const w = base.width, h = base.height;
+  const c = mk(w, h), g = c.getContext('2d');
+  g.drawImage(base, 0, 0);
+  const d = base.getContext('2d').getImageData(0, 0, w, h).data;
+  const r = rng(fase*977 + w*31 + h*7 + 5);
+  const k = Math.max(1, Math.round(Math.min(w, h)/16));    // escala del dano segun el tamano del sprite
+  g.globalCompositeOperation = 'source-atop';
+  const pick = () => {                                    // punto sobre el sprite (nunca al aire)
+    for(let i = 0;i < 80;i++) {
+      const X = (r()*(w-2))|0, Y = (r()*(h-2))|0;
+      if(d[(Y*w+X)*4+3] > 40)return [X & ~1, Y & ~1]}
+    return null};
+  const blot = (X, Y, s, col, a) => {
+    if(a !== undefined)g.globalAlpha = a;
+    g.fillStyle = col;
+    g.fillRect(X, Y, s, s);
+    g.globalAlpha = 1};
+  for(let i = 0;i < 3 + fase*3;i++) {                    // abolladuras / agujeros
+    const p = pick();
+    if(!p)break;
+    blot(p[0], p[1], k*(1+(r()*2|0)), fase ? '#2a2028': '#4a4a58');
+    if(fase)blot(p[0]+k, p[1]+k, k, '#6a3218');
+    else blot(p[0]+k, p[1], k, '#ffe478')}
+  if(fase >= 1)for(let i = 0;i < 1 + fase*2;i++) {       // humo
+    const p = pick();
+    if(!p)break;
+    blot(p[0], p[1], k*(2+(r()*2|0)), fase == 1 ? '#6a6a78':'#4a4a56', .55)}
+  if(fase >= 2) {                                        // motor encendido: pixel opaco mas bajo del centro
+    let bx = null, bd = 1e9;
+    for(let i = 0;i < 400;i++) {
+      const X = (r()*(w-2))|0, Y = (r()*(h-2))|0;
+      if(d[(Y*w+X)*4+3] < 40)continue;
+      const dd = Math.abs(Y-(h-3))+Math.abs(X-w/2);
+      if(dd < bd) { bd = dd; bx = [X & ~1, Y & ~1]}}
+    if(bx) {
+      blot(bx[0], bx[1], k, '#f77622');
+      blot(bx[0]+k, bx[1], k, '#ffe478');
+      blot(bx[0], bx[1]+k, k, '#e43b44')}
+    for(let i = 0;i < 2+fase;i++) {                         // fuego en el resto del casco
+      const p = pick();
+      if(!p)break;
+      blot(p[0], p[1], k, '#f77622');
+      blot(p[0]+k, p[1], k, '#ffe478');
+      blot(p[0], p[1]+k, k, '#e43b44')}}
+  if(fase == 2) {                                        // partes faltantes
+    g.globalCompositeOperation = 'destination-out';
+    for(let i = 0;i < 3;i++) {
+      const p = pick();
+      if(!p)break;
+      g.fillRect(p[0], p[1], k*(1+(r()*3|0)), k*(1+(r()*3|0)))}
+    g.globalCompositeOperation = 'source-over'}
+  c.h2 = base.h2;
+  c.sc = base.sc;
+  return c}
+function dmgSprites(spr) {                               // cache: se generan una vez, nunca por frame
+  const v = [spr.hd];
+  for(let f = 1;f < 4;f++)v.push(dmgVar(spr.hd, f));
+  spr.dmg = v;
+  return spr}
+for(const s of [ZERO, RED, NIGHT, MED, DEST, BOAT, AAS, CARR]) dmgSprites(s);
 const EXP = [0, 1, 2, 3].map(i => S(draw(22, 22, g => {
   for(let j = 0;j<22;j++)for(let k = 0;k<22;k++) {
     const dx = k-10.5, dy = j-10.5, d = Math.sqrt(dx*dx+dy*dy), an = Math.atan2(dy, dx), n = Math.sin(an*7+i*2.1)*.9+Math.sin(an*13-i)*.5, rr = (2.6+i*4.4)*(1+n*.2);

@@ -75,8 +75,12 @@ function drawSea() {
       x.globalAlpha = 1}
   }
 }
+const dmgFase = (hp, max) => {                    // 4 fases segun % de vida: >76 intacto, >51 leve, >26 medio, resto critico
+  if(max <= 1)return 0;                          // 1 HP: nada que mostrar
+  const u = hp/max;
+  return u > .76 ? 0: u > .51 ? 1: u > .26 ? 2: 3};
 function drawEnemy(e) {
-  const D = e.D, s = e.fl>0 ? e.spr.f: e.spr.hd;
+  const D = e.D, s = e.fl>0 ? e.spr.f: e.spr.dmg[dmgFase(e.hp, e.max)];
   if(D.props) {
     x.save();
     x.translate(hp2(e.x), hp2(e.y));
@@ -86,7 +90,7 @@ function drawEnemy(e) {
     for(const q of D.props)prop(q[0], q[1], .5);
     x.restore()} else
   ds(s, e.x, e.y, e.rot);
-  if(D.tur)for(const q of D.tur)turret(e.x+q[0], e.y+q[1])}
+  if(e.turN)for(let i = 0;i<e.turN;i++){const q = D.tur[i]; turret(e.x+q[0], e.y+q[1])}}
 function prop(X, Y, k = 1) {
   x.save();
   x.translate(X, Y);
@@ -146,7 +150,7 @@ function drawBoss(b) {
   x.translate(hp2(b.x), hp2(b.y));
   x.rotate(r);
   x.scale(s, s);
-  x.drawImage(b.spr.hd, -ww, -hh, ww*2, hh*2);
+  x.drawImage(b.spr.dmg[dmgFase(b.hp, b.max)], -ww, -hh, ww*2, hh*2);
   if(b.fl>0) {
     x.globalAlpha = .55;
     x.drawImage(b.spr.f, -ww, -hh, ww*2, hh*2)}
@@ -185,6 +189,7 @@ function world() {
   if(boss&&!boss.sea&&!boss.dying)ds(boss.spr.s, boss.x+18, boss.y+26);
   const showP = st != 'title'&&pl.dead <= 0&&!(pl.inv>0&&Math.floor(T*20)%2);
   let ps = supScale(), pc = 1;
+  if(st == 'go')ps = 1+Math.min(1, goT/GOF)*.55;      // el avion crece al acelerar
   if(pl.roll>0) {
     const u = 1-pl.roll;
     ps = 1+Math.sin(u*Math.PI)*.6;
@@ -317,6 +322,14 @@ function world() {
       x.arc(f.x, f.y, f.r*(.3+u*1.4), 0, 7);
       x.stroke()} else
     tx(f.s, f.x, f.y, f.c, 8)}
+  if(st == 'go') {                                  // lineas de velocidad del despegue
+    const u = Math.min(1, goT/GOF);
+    x.globalAlpha = Math.min(.5, u*.65);
+    x.fillStyle = '#fff';
+    for(let i = 0;i < 28;i++) {
+      const X = (i*97+13)%W, Y = (i*53+T*760)%(H+80)-40, l = 8+(i%4)*7;
+      x.fillRect(X, Y, 1, l*(1+u))}
+    x.globalAlpha = 1}
   if(flashT>0) {
     x.fillStyle = 'rgba(255,255,255,'+Math.min(.6, flashT*3)+')';
     x.fillRect(0, 0, W, H)}

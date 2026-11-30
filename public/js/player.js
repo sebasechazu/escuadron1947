@@ -56,6 +56,13 @@ function plUpd(dt) {
       pl.y = H-40;
       pl.inv = 2.5}
     return}
+  if(entryT > 0) {                        // entrada al nivel: el avion baja desde abajo
+    entryT -= dt;
+    pl.y = Math.max(H-40, pl.y-100*dt);
+    pl.x += (W/2-pl.x)*Math.min(1, dt*4);
+    pl.inv = Math.max(pl.inv, .5);
+    pl.bk = 0;
+    return}
   let dx = (K.ArrowRight||K.KeyD ? 1: 0)-(K.ArrowLeft||K.KeyA ? 1: 0), dy = (K.ArrowDown||K.KeyS ? 1: 0)-(K.ArrowUp||K.KeyW ? 1: 0);
   if(dx&&dy) {
     dx *= .707;

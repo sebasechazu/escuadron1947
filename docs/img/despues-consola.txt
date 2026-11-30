@@ -1,1 +1,8 @@
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] TALLY
+[log] [song] PUERTO EN CALMA
+[log] [song] ARCHIPIELAGO
+[warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[log] [song] MAR DEL CORAL
 [info] mobile scroll {"sw":375,"cw":375,"sh":812,"ch":812}

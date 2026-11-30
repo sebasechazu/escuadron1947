@@ -39,10 +39,10 @@ const TB = {get roll() {
     return[26, H-58, 17]}
   , get bomb() {
     return[W-26, H-58, 17]}
-  , get pause() {
-    return[W-21, 64, 13]}
-  , get mute() {                       // junto a la pausa en juego; esquina en title/menu
-    return st == 'play'||st == 'pause' ? [W-69, 64, 13]: [16, 44, 13]}};
+  , get pause() {                      // derecha, justo bajo la franja del HUD
+    return[W-19, 40, 13]}
+  , get mute() {                       // izquierda, misma altura que la pausa (fijo en todas las pantallas)
+    return[19, 40, 13]}};
 function lp(e) {
   const r = cv.getBoundingClientRect();
   return[(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*H]}

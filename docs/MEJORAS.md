@@ -286,6 +286,131 @@ y los indicadores de abajo (vidas, bomba, rizo, power) eran tan chicos que no se
 `LEVIATAN`), 62 checks, 0 errores de consola, `FALLOS=0`. Salidas en `docs/img/hud-*.png`
 y `docs/img/hud-medidas.json`. `node tools/tactil.mjs` sigue con `FALLOS=0`.
 
+
+## Feedback: botones fijos, curva de dificultad, fases de daño y transición de nivel
+
+Cuatro cambios de feedback pedidos por el dueño (2026-11-30). Todo sigue siendo HTML/CSS/JS plano,
+sin build ni dependencias: se verificaron con `npx serve public` + Playwright.
+
+### 1. Botones de mute y pausa en posición fija
+
+Antes el mute saltaba de lugar (esquina superior izquierda en título/menú, junto a la pausa en juego).
+Ahora **mute a la izquierda (x=19) y pausa a la derecha (x=W-19), los dos en y=40**, justo debajo de la
+franja del HUD superior (que termina en y=26) y con el mismo margen que los puntajes.
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/input.js` | `TB.pause` = `[W-19, 40, 13]` y `TB.mute` = `[19, 40, 13]` en **todos** los estados (ya no depende de `st`) |
+| `public/js/hud.js` | La barra de vida del jefe baja a y=40 y se angosta a x=44..212 (antes y=28, x=30..226); el nombre del jefe pasa a y=49..60 |
+
+La barra del jefe antes empezaba en x=30 y el botón de mute terminaba en x=29: rozaban. Con la barra entre
+x=44 y x=212 los botones (mute 6..32, pausa 224..250) quedan **sin solaparse** con la barra ni con el
+nombre (que va centrado, 78..178). Radio dibujado 13 (16→24 px CSS), zona táctil garantizada de 44 px
+(40 px para la pausa) por `hitB()`; translucidez y opacidades sin cambios.
+
+Capturas: `docs/img/tactil-411-{titulo,juego,pausa,mute}.png` (posición idéntica en las cuatro) y
+`docs/img/hud-411-jefefinal.png` (jefe en pantalla con la barra de vida libre).
+`node tools/tactil.mjs` → **FALLOS=0** con las comprobaciones nuevas de posición fija, lado y no-solape.
+
+### 2. Curva de dificultad por nivel (el salto N2→N3)
+
+**Diagnóstico.** Se agregó la sección `--solo=dificultad` a `tools/verificar.mjs`: simula el juego real
+(Chromium + el motor del juego) con RNG con semilla, mide por nivel los enemigos spawneados por minuto, el
+pico de enemigos vivos simultáneos, las balas enemigas por segundo, las balas del jefe por segundo y los
+tipos activos. Se promedian 3 semillas por nivel.
+
+**Antes** (`docs/img/dificultad-antes.txt`):
+
+| Nivel | enem/min | pico vivos | balas enemigas/s | balas jefe/s | HP jefe | tipos activos |
+|---|---|---|---|---|---|---|
+| 1 | 134.3 | 25 | 3.63 | 0.9 | 420 | zero, red, heavy, boat |
+| 2 | 150.3 | 25 | 5.04 | **5.4 (×6.0)** | 700 | zero, red, heavy, boat |
+| 3 | **145.4 (×0.97, baja)** | 28 | 7.14 | 7.5 | 1050 | **+ship, +aa (2 tipos de golpe)** |
+| 4 | 202.7 | 34 | **11.24 (×1.57)** | **17.5 (×2.33)** | 1500 | +night |
+| 5 | 244.3 | 44 | **18.64 (×1.66)** | 20.6 | 2700 | +carrier |
+
+Salto N2→N3 confirmado: el nivel 3 metía **dos tipos nuevos juntos** (destructor + antiaéreo), la densidad
+bajaba de golpe (×0.97) y al nivel 4 las balas se disparaban ×1.57 y las del jefe ×2.33. El HP de lancha
+(6→14) y antiaéreo (8→16) también se doblaba de un nivel al otro.
+
+**Qué cambió**
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/config.js` | Mezclas de oleada por nivel reescritas (pesos que suben de a poco) + `HM = [1, 1.35, 1.8, 2.35, 3]` (multiplicador de HP, pasos de 1.35×) |
+| `public/js/game.js` | Intervalo de oleada `max(.75, 2.0-lvl*.24)` (antes `max(.8, 1.9-lvl*.28)`) |
+| `public/js/enemies.js` | HP = `round(D.hp*HM[lvl])` (antes `+lvl*8`/`+lvl`); caza nocturna desde N2 (`zt = lvl ? 'night' : 'zero'`); **un tipo nuevo por nivel**; antiaéreo 1 por oleada y `shi` 3; portaaviones `shi` 2.4; `BK` (escala de tiempos del jefe) + tope de ráfagas |
+| `public/js/enemies.js` | El destructor aparece con 1 torre hasta N3 y con 2 desde N4 |
+
+**Después** (`docs/img/dificultad-despues.txt`):
+
+| Nivel | enem/min | pico vivos | balas enemigas/s | balas jefe/s | HP jefe | tipos activos |
+|---|---|---|---|---|---|---|
+| 1 | 126 | 20 | 3.52 | 2.70 | 420 | zero, red, heavy, boat |
+| 2 | 152.1 | 21 | 4.88 | 3.53 | 590 | **+night** |
+| 3 | 163.4 | 28 | 5.77 | 4.33 | 830 | **+aa** (antiaéreo) |
+| 4 | 193.0 | 30 | 7.57 | 5.37 | 1160 | **+ship** (destructor) |
+| 5 | 231.5 | 36 | 9.92 | 6.37 | 1620 | **+carrier** (portaaviones) |
+
+| Nivel | enem/min × | pico × | balas × | jefe × |
+|---|---|---|---|---|
+| 2 | 1.21 | 1.05 | 1.39 | 1.31 |
+| 3 | 1.07 | 1.33 | 1.18 | 1.23 |
+| 4 | 1.18 | 1.07 | 1.31 | 1.24 |
+| 5 | 1.20 | 1.20 | 1.31 | 1.19 |
+
+**Ningún salto supera 1.39×** (antes había 1.57×, 1.66×, 2.33× y 6.0×) y todas las métricas crecen de forma
+monótona. Los tipos entran **de a uno por nivel**: N2 caza nocturna, N3 antiaéreo terrestre, N4 destructor,
+N5 portaaviones. El HP por tipo también es parejo (caza 2→3→4→5→6, pesado 18→24→32→42→54, lancha 6→8→11→14→18,
+antiaéreo 8→11→14→19→24, portaaviones 80→108→144→188→240, jefe 420→590→830→1160→1620) y la cadencia de
+balas del jefe se escalona con `BK` (×1.31 por nivel) en vez de saltar de 0.9 a 5.4 balas/s.
+
+**Nota**: el tope de power del jugador sigue siendo `PCAP = [2,3,5,6,7]`; el salto de DPS del jugador en N3
+(viene de `fire()`, no de los enemigos) se dejó como estaba para no tocar la mecánica de los misiles.
+
+### 3. Cuatro fases de daño visual en los enemigos
+
+Cada enemigo tiene **4 sprites** (intacto, leve, medio, crítico) generados **una sola vez** al cargar con el
+mismo pipeline pixel-art: se copia el sprite base y se le|superponen abolladuras, humo, fuego y agujeros
+(`destination-out` para las partes faltantes), recortados con `source-atop` para que el daño solo caiga
+sobre la silueta.
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/sprites.js` | `dmgVar(base, fase)` + `dmgSprites(spr)`: 3 variantes por sprite, cacheadas en `spr.dmg`; se generan para ZERO, RED, NIGHT, MED, DEST, BOAT, AAS y CARR |
+| `public/js/bosses.js` | Las mismas 4 fases para los 5 jefes |
+| `public/js/render.js` | `dmgFase(hp, max)` elige la fase en el draw: >76 % intacto, >51 % leve, >26 % medio, resto crítico |
+| `public/js/enemies.js` | `e.max` guarda el HP inicial de cada enemigo |
+
+Reglas: con **1 HP** el enemigo no cambia de fase (no hay nada que mostrar); con **2 HP** usa las fases 1 y 3
+(intacto y crítico). Ningún canvas se crea por frame: los sprites se generan al cargar.
+
+Verificación (`node tools/dano.mjs` → FALLOS=0): capturas `docs/img/dano-avion.png`,
+`docs/img/dano-barco.png`, `docs/img/dano-terrestre.png` (las 4 fases lado a lado) y `docs/img/dano-cazador.png`
+(el caza de 2 HP, fases 1 y 3). Medición: **0 canvas nuevos en 150 frames** de render.
+
+### 4. Transición al terminar el nivel
+
+Al confirmar el tally, el avión **acelera y sale volando hacia arriba** (1.25 s) con estela de motor, líneas
+de velocidad, leve agrandamiento y parallax de fondo acelerado; después un flash corto y el avión **entra
+desde abajo** al nivel siguiente con su banner.
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/game.js` | Estado nuevo `'go'` (`GOF = 1.25`): acelera hacia arriba, estela, `bgMul` hasta ×4.2, flash y `startLevel(lvl+1)`; el tally pasa a `'go'` en vez de cambiar de nivel de golpe |
+| `public/js/player.js` | `entryT`: entrada desde abajo (`pl.y = H+36` → `H-40`) con invulnerabilidad |
+| `public/js/render.js` | Líneas de velocidad y escala del avión durante el despegue |
+| `public/js/audio.js` | SFX `'whoosh'`: barrido de ruido con filtro bandpass ascendente en el bus de SFX |
+
+El crossfade de música se conserva: el tema TALLY sigue sonando durante el vuelo y `startLevel()` cambia al
+tema del nivel con el crossfade de siempre. El último nivel sigue yendo a la pantalla de victoria.
+No se interrumpe con `P`/`Esc` ni con toques (mientras dura la transición el estado es `'go'`, que ningún
+botón ni tecla modifica) y no se duplica: la transición arranca una sola vez desde el bloque `'clear'`.
+
+Verificación (`node tools/transicion.mjs` → FALLOS=0): capturas `docs/img/transicion-1-acelera.png`,
+`2-estela.png`, `3-salida.png`, `4-entrada.png`, `5-nivel.png`; log de estados
+`clear > go > play` con **go ×1** y **play ×1** tras 5 pulsaciones de Enter seguidas, sin errores de consola.
+
 ## Qué queda pendiente
 
 0. **Rizos (`rolls`) por nivel**: `startLevel()` los reinicia a 3, así que cambiar de nivel recarga rizos gratis.
@@ -311,6 +436,9 @@ npx serve public -l 5055
 node tools/capturas.mjs --url=http://localhost:5055/ --out=docs/img --tag=despues
 node tools/verificar.mjs --url=http://localhost:5055/ --out=docs/img   # balance + spawns + audio + capturas
 node tools/tactil.mjs --url=http://localhost:5055/ --out=docs/img       # botones tactiles (emulacion tactil) + capturas
+node tools/dano.mjs --url=http://localhost:5055/ --out=docs/img          # 4 fases de dano + 0 canvas por frame
+node tools/transicion.mjs --url=http://localhost:5055/ --out=docs/img  # secuencia clear -> go -> play
+node tools/verificar.mjs --url=http://localhost:5055/ --out=docs/img --solo=dificultad   # curva de dificultad por nivel
 node -e "JSON.parse(require('fs').readFileSync('firebase.json'))"
 ```
 

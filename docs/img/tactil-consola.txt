@@ -5,7 +5,11 @@ OK    | zona tactil >= 44 px (rizo, bomba, mute)
 OK    | zona tactil pausa >= 40 px
 OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=439 bomb=439 vs HUD 453
 OK    | pausa/mute no chocan con el HUD superior
-OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.77
+OK    | mute a la izquierda y pausa a la derecha | mute x=19 | pausa x=237
+OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
+OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
+OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
+OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.75
 OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.35
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
@@ -24,7 +28,11 @@ OK    | zona tactil >= 44 px (rizo, bomba, mute)
 OK    | zona tactil pausa >= 40 px
 OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=439 bomb=439 vs HUD 453
 OK    | pausa/mute no chocan con el HUD superior
-OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.73
+OK    | mute a la izquierda y pausa a la derecha | mute x=19 | pausa x=237
+OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
+OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
+OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
+OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.72
 OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.32
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
@@ -39,5 +47,5 @@ OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
 OK    | con mute la ganancia del bus de musica es 0 | mGate=0
 OK    | el bus de SFX queda intacto con el mute | sBus=1
-OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015506220981478691
-OK    | sin mute se escucha la musica | pico con musica=0.09403038769960403 vs mute=0.001580510288476944
+OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.01542772725224495
+OK    | sin mute se escucha la musica | pico con musica=0.09271904826164246 vs mute=0.001714871497824788

@@ -28,28 +28,28 @@
   },
   "pause": {
    "logico": [
-    235,
-    64,
+    237,
+    40,
     13
    ],
    "radioDibujoPx": 13,
    "zonaTáctilPx": 44,
    "centroPx": {
-    "x": 294.5,
-    "y": 230
+    "x": 296.5,
+    "y": 206
    }
   },
   "mute": {
    "logico": [
-    187,
-    64,
+    19,
+    40,
     13
    ],
    "radioDibujoPx": 13,
    "zonaTáctilPx": 44,
    "centroPx": {
-    "x": 246.5,
-    "y": 230
+    "x": 78.5,
+    "y": 206
    }
   },
   "_k": 1,
@@ -92,28 +92,28 @@
   },
   "pause": {
    "logico": [
-    235,
-    64,
+    237,
+    40,
     13
    ],
    "radioDibujoPx": 19.5,
    "zonaTáctilPx": 57,
    "centroPx": {
-    "x": 366,
-    "y": 161
+    "x": 369,
+    "y": 125
    }
   },
   "mute": {
    "logico": [
-    187,
-    64,
+    19,
+    40,
     13
    ],
    "radioDibujoPx": 19.5,
    "zonaTáctilPx": 57,
    "centroPx": {
-    "x": 294,
-    "y": 161
+    "x": 42,
+    "y": 125
    }
   },
   "_k": 1.5,

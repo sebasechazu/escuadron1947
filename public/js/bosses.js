@@ -62,3 +62,4 @@ function wing(w, h, c1, c2, c3, acc, engs) {
 ))}
 const BS1 = plane(60, 44, [12], P.g, P.k, P.h, P.y), BS2 = plane(80, 56, [9, 22], P.s, P.t, P.c, P.r), BS3 = plane(104, 68, [8, 20, 32], '#b0703e', '#6e3a22', '#e6a874', P.c, 1);
 const BS4 = wing(124, 62, '#5a5a70', '#34385a', '#9a9ab4', P.q, [22, 40]), BS5 = wing(184, 100, '#8a2b3a', '#4a1a2a', '#d06060', P.y, [18, 36, 54, 72]);
+for(const s of [BS1, BS2, BS3, BS4, BS5]) dmgSprites(s);   // 4 fases de dano por jefe

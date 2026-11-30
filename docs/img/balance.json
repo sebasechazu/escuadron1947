@@ -21,9 +21,9 @@
  {
   "L": 1,
   "cap": 3,
-  "porOleada": 3.96,
+  "porOleada": 4.02,
   "intervalo": 1.62,
-  "porSegundo": 2.45,
+  "porSegundo": 2.48,
   "dps1": 18.3,
   "dpsCap": 29.4,
   "dpsFilaCap": 11,
@@ -32,17 +32,17 @@
   "tipos": {
    "zero": 3,
    "red": 4,
-   "heavy": 26,
-   "boat": 14,
-   "ship": 28
+   "heavy": 24,
+   "boat": 8,
+   "ship": 27
   }
  },
  {
   "L": 2,
   "cap": 5,
-  "porOleada": 3.39,
+  "porOleada": 3.93,
   "intervalo": 1.34,
-  "porSegundo": 2.53,
+  "porSegundo": 2.93,
   "dps1": 18.1,
   "dpsCap": 51,
   "dpsFilaCap": 14,
@@ -51,17 +51,17 @@
   "tipos": {
    "zero": 4,
    "red": 5,
-   "heavy": 34,
-   "boat": 22,
+   "heavy": 32,
+   "boat": 11,
    "ship": 36
   }
  },
  {
   "L": 3,
   "cap": 6,
-  "porOleada": 3.51,
+  "porOleada": 3.96,
   "intervalo": 1.06,
-  "porSegundo": 3.31,
+  "porSegundo": 3.74,
   "dps1": 18,
   "dpsCap": 50.5,
   "dpsFilaCap": 14,
@@ -69,29 +69,29 @@
   "disparos10s": 100,
   "tipos": {
    "zero": 5,
-   "red": 6,
+   "red": 7,
    "heavy": 42,
-   "boat": 30,
-   "ship": 44
+   "boat": 14,
+   "ship": 47
   }
  },
  {
   "L": 4,
   "cap": 7,
-  "porOleada": 3.33,
+  "porOleada": 3.91,
   "intervalo": 0.8,
-  "porSegundo": 4.17,
+  "porSegundo": 4.89,
   "dps1": 18,
-  "dpsCap": 60.6,
+  "dpsCap": 60.5,
   "dpsFilaCap": 18.2,
   "limpiarFila": 0.79,
   "disparos10s": 100,
   "tipos": {
    "zero": 6,
-   "red": 7,
-   "heavy": 50,
-   "boat": 38,
-   "ship": 52
+   "red": 9,
+   "heavy": 54,
+   "boat": 18,
+   "ship": 60
   }
  }
 ]

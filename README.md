@@ -56,7 +56,7 @@ No hay que reinstalarla ni hacer hard refresh: cada versión publicada se toma s
 | Disparar | `Z` / `Espacio` / `J` | Automático |
 | Rizo (roll) | `X` / `K` | Botón azul, flecha curva (inf. izq.) |
 | Bomba especial | `C` / `L` | Botón rojo, bomba (inf. der.) |
-| Pausa | `P` / `Esc` | Botón **II** (arriba der.) / **▶** para reanudar |
+| Pausa | `P` / `Esc` | Botón **II** (arriba der., fijo) / **▶** para reanudar |
 | Silenciar música | `M` | Botón altavoz (arriba der. junto a la pausa) o `OPCIONES` |
 | Pantalla completa | `F` | — |
 
@@ -71,14 +71,17 @@ dispositivo (`q / devicePixelRatio` px por unidad lógica):
 |---|---|---|---|
 | Rizo (azul) | 20 → 30 px | 52 → 78 px | esquina inferior izquierda |
 | Bomba (roja) | 20 → 30 px | 52 → 78 px | esquina inferior derecha |
-| Pausa (ámbar) | 16 → 24 px | 44 → 66 px | arriba a la derecha |
-| Mute (altavoz) | 16 → 24 px | 44 → 66 px | junto a la pausa (en juego) / esquina sup. izq. (título y menú) |
+| Pausa (ámbar) | 16 → 24 px | 44 → 66 px | arriba a la derecha (x=237, y=40), fijo |
+| Mute (altavoz) | 16 → 24 px | 44 → 66 px | arriba a la izquierda (x=19, y=40), fijo en todas las pantallas |
 
 La zona táctil nunca baja de 44 px de diámetro (40 px para la pausa): el hit-test suma
 6 px lógicos de margen y, si la pantalla escala poco, agranda el radio hasta llegar al
-mínimo. El botón de mute está disponible en todos los estados (juego, pausa, título y
-menú), funciona con el dedo y con el mouse, y comparte estado con la tecla `M` y con la
-opción `MUSICA`: silencia **solo la música**, los efectos suenan igual.
+mínimo. Mute y pausa están en **posición fija** en todas las pantallas (mute a la izquierda,
+pausa a la derecha, los dos justo debajo de la franja del HUD superior), sin tapar la
+barra de vida del jefe. El botón de mute está disponible en todos los estados (juego,
+pausa, título y menú), funciona con el dedo y con el mouse, y comparte estado con la
+tecla `M` y con la opción `MUSICA`: silencia **solo la música**,
+los efectos suenan igual.
 
 ## Estructura
 
@@ -114,6 +117,8 @@ docs/
 tools/
   capturas.mjs        # smoke test visual con Playwright (no lo usa el juego)
   tactil.mjs          # prueba de los botones tactiles con Playwright (emulacion tactil)
+  dano.mjs            # capturas de las 4 fases de dano + 0 canvas nuevos por frame
+  transicion.mjs      # secuencia de la transicion entre niveles + log de estados
   verificar.mjs       # simulacion de balance, assert de spawns, pico de audio y capturas
   version.mjs         # hashea public/ y escribe VERSION + assets en public/sw.js (antes de cada deploy)
   iconos.mjs          # genera public/icons/ con el sprite del avión del juego

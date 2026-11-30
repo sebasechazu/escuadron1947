@@ -163,7 +163,25 @@ function sfx(k) {
     break;
     case'die': nz(1.2, .45, n, 600);
     tone(420, .8, 'sawtooth', .12, n, .1);
-    break}}
+    break
+    case'whoosh': {                     // paso de nivel: barrido de aire ascendente
+      const s = E.ctx.createBufferSource(), f = E.ctx.createBiquadFilter(), g = E.ctx.createGain();
+      E.n += 3;
+      s.buffer = E.nz;
+      s.loop = true;
+      f.type = 'bandpass';
+      f.Q.value = 1.1;
+      f.frequency.setValueAtTime(280, n);
+      f.frequency.exponentialRampToValueAtTime(4200, n+.45);
+      g.gain.setValueAtTime(.001, n);
+      g.gain.exponentialRampToValueAtTime(.26, n+.1);
+      g.gain.exponentialRampToValueAtTime(.001, n+.62);
+      s.connect(f);
+      f.connect(g);
+      g.connect(E.sBus);
+      s.start(n);
+      s.stop(n+.64);
+      break}}}
 
 /* ---------- instrumentos (16/32 bits) ---------- */
 function vBass(e, f, t, dur, v) {                       // bajo con cuerpo (saw + sub + filtro)

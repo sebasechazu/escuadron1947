@@ -57,6 +57,7 @@ for (const V of VIEWPORTS) {
   await page.goto(URL_, {waitUntil: 'load'});
   await page.waitForTimeout(1200);
   await page.screenshot({path: path.join(OUT, 'tactil-' + V.n + '-titulo.png')});
+  const posTitulo = await page.evaluate(() => ({mute: TB.mute.slice(), pause: TB.pause.slice()}));
 
   /* --- arranca la partida con toques reales: title -> menu -> COMENZAR --- */
   await tapLog(page, 128, 160);
@@ -87,6 +88,12 @@ for (const V of VIEWPORTS) {
   ok(b[1]+b[2] < med._hud.bandaInferior && bo[1]+bo[2] < med._hud.bandaInferior, 'rizo/bomba no chocan con el HUD inferior',
     'borde inf roll=' + (b[1]+b[2]) + ' bomb=' + (bo[1]+bo[2]) + ' vs HUD ' + med._hud.bandaInferior);
   ok(med.pause.logico[1]-med.pause.logico[2] > med._hud.barraSuperior, 'pausa/mute no chocan con el HUD superior');
+  const mb = med.mute.logico, mp = med.pause.logico;
+  ok(mb[0] < 40 && mp[0] > 216, 'mute a la izquierda y pausa a la derecha', 'mute x=' + mb[0] + ' | pausa x=' + mp[0]);
+  ok(mb[1] === 40 && mp[1] === 40, 'ambos justos debajo de la franja del HUD (y=40)', 'mute y=' + mb[1] + ' pausa y=' + mp[1]);
+  ok(mb[0]+mb[2] < 44 && mp[0]-mp[2] > 212, 'no tapan la barra de vida del jefe (x 44..212)', 'mute borde=' + (mb[0]+mb[2]) + ' pausa borde=' + (mp[0]-mp[2]));
+  ok(posTitulo.mute[0] === mb[0] && posTitulo.mute[1] === mb[1] && posTitulo.pause[0] === mp[0] && posTitulo.pause[1] === mp[1],
+    'posicion fija en todas las pantallas (titulo == juego)', JSON.stringify(posTitulo) + ' vs ' + JSON.stringify({mute: mb, pause: mp}));
 
   /* --- RIZO --- */
   const r0 = await page.evaluate(() => rolls);

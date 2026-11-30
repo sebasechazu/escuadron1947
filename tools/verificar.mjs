@@ -30,6 +30,14 @@ const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, d
 const page = await ctx.newPage();
 page.on('console', m => logs.push('[' + m.type() + '] ' + m.text()));
 page.on('pageerror', e => logs.push('[pageerror] ' + (e && e.message)));
+await ctx.addInitScript(() => {                     // RNG con semilla: simulaciones reproducibles
+  window.__rs = 1;
+  Math.random = () => {
+    let t = window.__rs += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296};
+});
 await page.goto(URL_, { waitUntil: 'load' });
 await page.waitForTimeout(900);
 
@@ -85,6 +93,84 @@ if (want('balance')) {
   console.log('=== BALANCE ===');
   console.log(md(rows));
   fs.writeFileSync(path.join(OUT, 'balance.json'), JSON.stringify(bal, null, 1));
+}
+
+/* ---------- 1b. curva de dificultad por nivel ---------- */
+if (want('dificultad')) {
+  const p2 = await ctx.newPage();                  // pagina limpia: la simulacion no hereda estado de otras secciones
+  await p2.goto(URL_, { waitUntil: 'load' });
+  await p2.waitForTimeout(700);
+  const difRuns = [];
+  for (let sb = 0; sb < 3; sb++) difRuns.push(await p2.evaluate((sb) => {
+    const res = [];
+    const oUpd = window.update;
+    window.update = () => {};                          // el bucle rAF no simula en paralelo
+    const dt = 1/60;
+    for (let L = 0; L < 5; L++) {
+      window.__rs = 7919*(L+1)+13+sb*104729;
+      const Lv = LV[L];
+      startLevel(L);
+      st = 'play';
+      en = []; eb = []; pb = []; it = []; fx = []; boss = null;
+      freeze = 0; warn = 0; lvT = 0; spawnT = 3; banner = null;
+      pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
+      pw = 1; lives = 3; rolls = 3; bombs = 1;
+      const oAdd = window.add, oShot = window.eShot;
+      let spawned = 0, bullets = 0, peak = 0;
+      const tipos = {};
+      window.add = function(...a) { spawned++; const e = oAdd.apply(this, a); tipos[e.type] = (tipos[e.type]||0)+1; return e; };
+      window.eShot = function(...a) { bullets++; return oShot.apply(this, a); };
+      for (let i = 0; i < Math.round(Lv.len/dt); i++) { oUpd(dt); if (en.length > peak) peak = en.length; }
+      window.add = oAdd; window.eShot = oShot;
+      const hp = {};
+      for (const t of ['zero', 'night', 'red', 'heavy', 'boat', 'ship', 'aa', 'carrier']) {
+        const e = add(t, 'down', {sx: -999});
+        hp[t] = e.hp;
+        en = [];
+      }
+      // jefe: 30 s con la vida al maximo (fase 1 sostenida)
+      window.__rs = 7919*(L+1)+13+sb*104729;
+      startLevel(L); st = 'play';
+      en = []; eb = []; pb = []; it = []; fx = []; warn = 0; pIdx = 9; lvT = 0;
+      pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
+      boss = makeBoss(LV[L].boss); boss.on = 1; boss.y = boss.ty;
+      let jb = 0;
+      const oShot2 = window.eShot;
+      window.eShot = function(...a) { jb++; return oShot2.apply(this, a); };
+      for (let i = 0; i < 30*60; i++) { boss.hp = boss.max; oUpd(dt); }
+      window.eShot = oShot2;
+      res.push({nivel: L+1, len: Lv.len, spawns: spawned, porMin: +(spawned/Lv.len*60).toFixed(1),
+        pico: peak, balasPorSeg: +(bullets/Lv.len).toFixed(2), jefePorSeg: +(jb/30).toFixed(2),
+        tipos: Object.keys(tipos).sort(), detalle: tipos, hp, jefeHp: boss.max});
+      en = []; boss = null;
+    }
+    window.update = oUpd;
+    return res;
+  }, sb*104729));
+  const dif = difRuns[0].map((n, i) => {          // promedio de 3 semillas: numeros estables
+    const m = f => +(difRuns.reduce((a, r) => a + f(r[i]), 0)/difRuns.length).toFixed(2);
+    return {...n, spawns: Math.round(m(r => r.spawns)), porMin: m(r => r.porMin), pico: Math.round(m(r => r.pico)),
+      balasPorSeg: m(r => r.balasPorSeg), jefePorSeg: m(r => r.jefePorSeg),
+      tipos: [...new Set(difRuns.flatMap(r => r[i].tipos))].sort()};
+  });
+  await p2.close();
+  const rows = [['Nivel', 'enem/min', 'pico vivos', 'balas enemigas/s', 'balas jefe/s', 'HP jefe', 'tipos activos']];
+  for (const n of dif)
+    rows.push([n.nivel, n.porMin, n.pico, n.balasPorSeg, n.jefePorSeg, n.jefeHp, n.tipos.join('+')]);
+  console.log('=== DIFICULTAD ===');
+  console.log(md(rows));
+  const ratios = [['Nivel', 'enem/min x', 'pico x', 'balas x', 'jefe x']];
+  for (let i = 0; i < dif.length; i++) {
+    const p = dif[i-1], c = dif[i];
+    ratios.push([c.nivel, p ? +(c.porMin/p.porMin).toFixed(2) : '-', p ? +(c.pico/p.pico).toFixed(2) : '-',
+      p ? +(c.balasPorSeg/p.balasPorSeg).toFixed(2) : '-', p ? +(c.jefePorSeg/p.jefePorSeg).toFixed(2) : '-']);
+  }
+  console.log(md(ratios));
+  const hpRows = [['Nivel', 'zero', 'night', 'red', 'heavy', 'boat', 'ship', 'aa', 'carrier']];
+  for (const n of dif)
+    hpRows.push([n.nivel, n.hp.zero, n.hp.night, n.hp.red, n.hp.heavy, n.hp.boat, n.hp.ship, n.hp.aa, n.hp.carrier]);
+  console.log(md(hpRows));
+  fs.writeFileSync(path.join(OUT, 'dificultad.json'), JSON.stringify(dif, null, 1));
 }
 
 /* ---------- 2. spawns de barcos sobre tierra ---------- */
