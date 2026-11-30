@@ -1,0 +1,131 @@
+{
+ "base": "http://localhost:5055/",
+ "c1": {
+  "estado": "activated",
+  "scope": "http://localhost:5055/",
+  "controller": true,
+  "installing": false,
+  "waiting": false,
+  "consola": []
+ },
+ "c2": {
+  "installabilityErrors": {
+   "installabilityErrors": []
+  },
+  "manifest": {
+   "url": "http://localhost:5055/manifest.webmanifest",
+   "errors": [],
+   "parsed": {
+    "icons": []
+   }
+  },
+  "manifestJson": {
+   "name": "Escuadrón 1947",
+   "short_name": "Escuadrón",
+   "description": "Shoot'em up vertical: un avión de la RAF contra cinco oleadas de cazas y jefes por nivel.",
+   "lang": "es",
+   "dir": "ltr",
+   "id": "./",
+   "start_url": "./",
+   "scope": "./",
+   "display": "fullscreen",
+   "display_override": [
+    "fullscreen",
+    "standalone",
+    "minimal-ui"
+   ],
+   "orientation": "portrait",
+   "background_color": "#070912",
+   "theme_color": "#070912",
+   "categories": [
+    "games",
+    "entertainment"
+   ],
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png",
+     "purpose": "any"
+    },
+    {
+     "src": "icons/icon-512.png",
+     "sizes": "512x512",
+     "type": "image/png",
+     "purpose": "any"
+    },
+    {
+     "src": "icons/icon-maskable-512.png",
+     "sizes": "512x512",
+     "type": "image/png",
+     "purpose": "maskable"
+    }
+   ]
+  },
+  "iconos": [
+   {
+    "src": "icons/icon-192.png",
+    "status": 200,
+    "type": "image/png",
+    "bytes": 49231,
+    "w": 192,
+    "h": 192,
+    "sizes": "192x192",
+    "purpose": "any"
+   },
+   {
+    "src": "icons/icon-512.png",
+    "status": 200,
+    "type": "image/png",
+    "bytes": 285548,
+    "w": 512,
+    "h": 512,
+    "sizes": "512x512",
+    "purpose": "any"
+   },
+   {
+    "src": "icons/icon-maskable-512.png",
+    "status": 200,
+    "type": "image/png",
+    "bytes": 255354,
+    "w": 512,
+    "h": 512,
+    "sizes": "512x512",
+    "purpose": "maskable"
+   }
+  ]
+ },
+ "c3": {
+  "canvas": "256x480",
+  "pintados": 1267,
+  "estado": "title",
+  "fuente": "ok",
+  "consola": []
+ },
+ "c4": {
+  "versionAntes": "0137a62ae32b",
+  "versionDespues": "ca466f6ad523",
+  "aviso": "NUEVA VERSIONTOCA PARA ACTUALIZAR",
+  "recargaDurantePartida": false,
+  "recargaAlPausar": true,
+  "recargasTotales": 1,
+  "bucle": false,
+  "caches": [
+   "esc1947-ca466f6ad523"
+  ],
+  "estadoTrasRecarga": {
+   "registrado": true,
+   "estado": "title"
+  },
+  "consola": []
+ },
+ "errores": [],
+ "file": {
+  "protocolo": "file:",
+  "estado": "title",
+  "sw": false,
+  "consola": []
+ }
+}
+--- consola del navegador ---
+

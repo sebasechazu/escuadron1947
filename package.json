@@ -1,0 +1,13 @@
+{
+  "name": "escuadron1947",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Escuadron 1947 - shoot'em up vertical en HTML/CSS/JS plano, instalable como PWA",
+  "scripts": {
+    "serve": "npx serve public",
+    "version": "node tools/version.mjs",
+    "iconos": "node tools/iconos.mjs",
+    "pwa": "node tools/pwa-verificar.mjs",
+    "deploy": "npm run version && firebase deploy --only hosting"
+  }
+}
