@@ -75,7 +75,7 @@ for (const V of VIEWPORTS) {
         centroPx: {x: +(r.left + b[0]*k).toFixed(1), y: +(r.top + b[1]*k).toFixed(1)}}}
     m._k = +k.toFixed(3);
     m._canvas = {w: +r.width.toFixed(1), h: +r.height.toFixed(1), H};
-    m._hud = {bandaInferior: H-19, barraSuperior: 26};
+    m._hud = {bandaInferior: H-(typeof HB != 'undefined' ? HB: 19), barraSuperior: 26};
     return m});
   resumen[V.n] = med;
   console.log('canvas ' + med._canvas.w + 'x' + med._canvas.h + ' css | 1 unidad logica = ' + med._k + ' px css | H=' + med._canvas.H);

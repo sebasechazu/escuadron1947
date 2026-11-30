@@ -234,6 +234,58 @@ Con el mute activo: `mGate` = 0, `sBus` = 1 (intacto), el bus de música queda e
 Capturas: `docs/img/tactil-{375,411}-{titulo,juego,pausa,mute}.png`, más
 `tactil-consola.txt` (salida de la prueba) y `tactil-medidas.json` (medidas).
 
+## HUD inferior grande + botones táctiles translúcidos
+
+Feedback del dueño tras probar en el celular: los botones de pausa/mute tapaban al jefe final
+y los indicadores de abajo (vidas, bomba, rizo, power) eran tan chicos que no se leían.
+
+### Qué cambió
+
+- **Botones táctiles translúcidos** (`public/js/input.js`): el disco pasó de opaco
+  (`rgba(8,11,26,.9)`, borde `.85`, icono al 100 %) a semitransparente. Opacidades en uso:
+
+  | Estado | Relleno | Borde | Icono |
+  |---|---|---|---|
+  | Jugando | 40 % | 66 % | 70 % |
+  | Pulsado | 62 % | 95 % | 100 % |
+  | En pausa / menú | 52 % | 80 % | 88 % |
+  | Sin recursos (rizo/bomba agotado) | 24 % | 40 % | 45 % |
+
+  El jefe final (LEVIATAN) y la nave se ven a través de los botones (capturas
+  `docs/img/hud-411-jefefinal.png` y `hud-375-nivel2.png`).
+- **Feedback de pulsación**: `tBtn` marca el botón tocado; al presionarlo el disco pasa a
+  62 % de relleno y el icono al 100 %, y al soltar vuelve a su estado (verificado sobre el
+  pixel real del disco: 152 → 113 → 151).
+- **Botones un poco más chicos pero igual de pulsables**: radio dibujado 20 → 17 (rizo/bomba) y
+  16 → 13 (pausa/mute). La zona táctil no baja de 44 px CSS: `hitB()` sigue garantizando
+  22 px CSS de radio extra (46 px a 375×812, 69 px a 411×850, 44/57 px pausa/mute).
+- **Franja inferior del HUD de 19 a 27 px lógicos** (`public/js/hud.js`), con iconos y
+  números grandes:
+
+  | Indicador | Antes (px lógicos) | Ahora (px lógicos) | 375×812 (px CSS) | 411×850 | Escritorio |
+  |---|---|---|---|---|---|
+  | Vida (mini-avión) | 10×6 (tinta ~8×4) | 20×13 (tinta ~16×8) | 16×8 | 24×11 | 32×16 |
+  | Rizo (icono) | caja 10×10 con letra R | ~17×16 vectorial | 18,5×16,5 | 28,5×25 | 37×33 |
+  | Bomba (icono) | caja 10×10 con letra B | ~17×15 vectorial | 17,5×15 | 26×23 | 35×30 |
+  | Power (barra) | segmentos 5×4 | 52×11 (relleno 9) + nivel `P3` | 50×11 | 75×16,5 | 96×22 |
+  | Contadores `xN` | 8 px | 8 px (ahora con icono al lado) | 14×7 | 21,5×10,5 | 28×14 |
+
+- **Disposición** (una sola fila, 256 px de ancho): vidas a la izquierda (hasta 3 mini-aviones;
+  con más de 3 vidas, 2 mini-aviones + `xN`), barra de power centrada con el nivel actual
+  (`P3`, en cian a partir de 5), rizo y bomba a la derecha con icono grande y contador `xN`.
+  Los contadores de bomba/rizo quedan **siempre** en el HUD: en escritorio no hay botones
+  táctiles que los muestren, y los de los botones son sólo la versión diminuta al alcance del
+  pulgar (mismo valor, no información contradictoria).
+- **Sin solapes**: la franja arranca en `H-27`; los botones de rizo/bomba terminan en `H-41`
+  y la nave en su posición inicial (`y=H-40`) termina en `H-27`, justo donde empieza la
+  franja. Ningún indicador del HUD pisa la nave ni los botones (verificado por píxel).
+
+### Verificación (`node tools/hud.mjs`)
+
+6 capturas (411×850, 375×812 y 1280×800, cada una con jefe `GIGANTE GRIS` y con el jefe final
+`LEVIATAN`), 62 checks, 0 errores de consola, `FALLOS=0`. Salidas en `docs/img/hud-*.png`
+y `docs/img/hud-medidas.json`. `node tools/tactil.mjs` sigue con `FALLOS=0`.
+
 ## Qué queda pendiente
 
 0. **Rizos (`rolls`) por nivel**: `startLevel()` los reinicia a 3, así que cambiar de nivel recarga rizos gratis.

@@ -3,10 +3,10 @@
 OK    | partida arrancada con toques | st=play
 OK    | zona tactil >= 44 px (rizo, bomba, mute)
 OK    | zona tactil pausa >= 40 px
-OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=442 bomb=442 vs HUD 461
+OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=439 bomb=439 vs HUD 453
 OK    | pausa/mute no chocan con el HUD superior
-OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.75
-OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.33
+OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.77
+OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.35
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
 OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
@@ -22,10 +22,10 @@ OK    | el mute persiste tras recargar | musOn=true
 OK    | partida arrancada con toques | st=play
 OK    | zona tactil >= 44 px (rizo, bomba, mute)
 OK    | zona tactil pausa >= 40 px
-OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=442 bomb=442 vs HUD 461
+OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=439 bomb=439 vs HUD 453
 OK    | pausa/mute no chocan con el HUD superior
 OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.73
-OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.3
+OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.32
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
 OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
@@ -39,5 +39,5 @@ OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
 OK    | con mute la ganancia del bus de musica es 0 | mGate=0
 OK    | el bus de SFX queda intacto con el mute | sBus=1
-OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015234939754009247
-OK    | sin mute se escucha la musica | pico con musica=0.09463551640510559 vs mute=0.0015178972389549017
+OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015506220981478691
+OK    | sin mute se escucha la musica | pico con musica=0.09403038769960403 vs mute=0.001580510288476944

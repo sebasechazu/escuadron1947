@@ -11,6 +11,36 @@ function panel(X, Y, w, h) {
   x.strokeRect(X+.5, Y+.5, w-1, h-1);
   x.strokeStyle = '#a22633';
   x.strokeRect(X+2.5, Y+2.5, w-5, h-5)}
+/* ---------- franja inferior del HUD ---------- */
+const HB = 27;                            // alto de la franja inferior (px logicos)
+const HIC = 17;                           // radio de los iconos de rizo/bomba
+function hudBottom() {
+  const CY = H-14;                        // centro de la fila de indicadores
+  x.fillStyle = 'rgba(8,10,26,.42)';
+  x.fillRect(0, H-HB, W, HB);
+  x.fillStyle = 'rgba(254,174,52,.28)';
+  x.fillRect(0, H-HB, W, 1);
+  // vidas: mini-aviones de 20x13 (antes 10x6); con mas de 3 vidas va el numero
+  if(lives > 3) {
+    x.drawImage(MINI.hd, 4, CY-6, 20, 13);
+    x.drawImage(MINI.hd, 26, CY-6, 20, 13);
+    tx('x'+Math.min(lives, 99), 48, CY+3, '#9ccc65', 8, 'left')}
+  else
+  for(let i = 0;i<lives;i++)x.drawImage(MINI.hd, 4+i*22, CY-6, 20, 13);
+  // power: barra segmentada (52 px) + nivel actual
+  const n = pcap(), seg = Math.floor((52-(n-1))/n);
+  for(let i = 0;i<n;i++) {
+    x.fillStyle = '#14101e';
+    x.fillRect(88+i*(seg+1), CY-5, seg, 11);
+    x.fillStyle = i<pw ? (i >= 4 ? '#7ff0ff': '#feae34'): '#2b3048';
+    x.fillRect(89+i*(seg+1), CY-4, seg-2, 9)}
+  tx('P'+pw, 144, CY+3, pw >= 5 ? '#7ff0ff': '#feae34', 8, 'left');
+  // rizo y bomba: iconos grandes con contador
+  icoRoll(176, CY, HIC, '#7ff0ff');
+  tx('x'+rolls, 188, CY+3, rolls > 0 ? '#fff': '#8f96a8', 8, 'left');
+  tx('x'+bombs, 214, CY+3, bombs > 0 ? '#fff': '#8f96a8', 8, 'left');
+  icoBomb(240, CY, HIC, '#ff8a90');
+}
 function hud() {
   x.fillStyle = 'rgba(8,10,26,.5)';
   x.fillRect(0, 0, W, 26);
@@ -42,26 +72,7 @@ function hud() {
       tx('TOTAL', 32, H/2+36, '#9ccc65', 8, 'left');
       tx(pad(base+cnt(tot-base, 2.9)), W-32, H/2+36, '#9ccc65', 8, 'right')}
     if(t>4.5&&Math.floor(T*2)%2)tx('ENTER', W/2, H/2+54, '#fff', 8)}
-  for(let i = 0;i<Math.min(lives, 6);i++)dimg(MINI, 5+i*11, H-11);
-  for(let i = 0;i<rolls;i++) {
-    x.fillStyle = '#14101e';
-    x.fillRect(W-14-i*11, H-13, 10, 10);
-    x.fillStyle = '#3fa9e0';
-    x.fillRect(W-13-i*11, H-12, 8, 8);
-    tx('R', W-9-i*11, H-4, '#fff', 8)}
-  for(let i = 0;i<bombs;i++) {
-    x.fillStyle = '#14101e';
-    x.fillRect(W-14-i*11, H-25, 10, 10);
-    x.fillStyle = '#e43b44';
-    x.fillRect(W-13-i*11, H-24, 8, 8);
-    tx('B', W-9-i*11, H-16, '#fff', 8)} {
-    const n = pcap(), x0 = W/2-n*3.5;
-    for(let i = 0;i<n;i++) {
-      x.fillStyle = '#14101e';
-      x.fillRect(x0+i*7-.5, H-8.5, 6, 5);
-      x.fillStyle = i<pw ? (i >= 4 ? '#7ff0ff': '#feae34'): '#2b3048';
-      x.fillRect(x0+i*7, H-8, 5, 4)}
-  }
+  hudBottom();
   if(boss) {
     x.fillStyle = '#14101e';
     x.fillRect(30, 28, W-60, 6);

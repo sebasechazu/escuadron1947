@@ -34,14 +34,15 @@ document.addEventListener('visibilitychange', () => {
    mas 6 px logicos de margen, en cualquier pantalla. */
 const tscl = () => (cv.clientWidth||W)/W;
 const hitB = (b, X, Y) => Math.hypot(X-b[0], Y-b[1]) < Math.max(b[2]+6, 22/tscl());
+let tBtn = null;                       // boton tactil pulsado (feedback de pulsacion)
 const TB = {get roll() {
-    return[26, H-58, 20]}
+    return[26, H-58, 17]}
   , get bomb() {
-    return[W-26, H-58, 20]}
+    return[W-26, H-58, 17]}
   , get pause() {
-    return[W-21, 64, 16]}
+    return[W-21, 64, 13]}
   , get mute() {                       // junto a la pausa en juego; esquina en title/menu
-    return st == 'play'||st == 'pause' ? [W-69, 64, 16]: [16, 44, 15]}};
+    return st == 'play'||st == 'pause' ? [W-69, 64, 13]: [16, 44, 13]}};
 function lp(e) {
   const r = cv.getBoundingClientRect();
   return[(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*H]}
@@ -52,10 +53,13 @@ cv.addEventListener('pointerdown', e => {
   initAudio();
   if(e.pointerType != 'mouse')touchMode = true;
   const [X, Y] = lp(e);
+  tBtn = null;
   if(hitB(TB.mute, X, Y)) {
+    tBtn = 'mute';
     toggleMus();
     return}
   if(st == 'pause'&&touchMode&&hitB(TB.pause, X, Y)) {
+    tBtn = 'pause';
     st = 'play';
     return}
   if(st == 'title') {
@@ -80,12 +84,15 @@ cv.addEventListener('pointerdown', e => {
   if(st == 'play') {
     if(touchMode) {
       if(hitB(TB.pause, X, Y)) {
+        tBtn = 'pause';
         pause();
         return}
       if(hitB(TB.roll, X, Y)) {
+        tBtn = 'roll';
         KP.KeyX = 1;
         return}
       if(hitB(TB.bomb, X, Y)) {
+        tBtn = 'bomb';
         KP.KeyC = 1;
         return}
     }
@@ -110,23 +117,29 @@ cv.addEventListener('pointermove', e => {
 }
 );
 const tEnd = e => {
-  if(tp&&e.pointerId === tp.id)tp = null}
-;
+  if(tp&&e.pointerId === tp.id)tp = null};
+addEventListener('pointerup', () => {tBtn = null});
+addEventListener('pointercancel', () => {tBtn = null});
 cv.addEventListener('pointerup', tEnd);
 cv.addEventListener('pointercancel', tEnd);
 document.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
 /* ---------- dibujo de botones ---------- */
-function btnDisc(b, col, dim) {            // disco oscuro con doble borde (alto contraste)
-  x.globalAlpha = dim ? .45: 1;
-  x.fillStyle = 'rgba(8,11,26,.9)';
+const btnA = (name, dis) => {              // opacidad del boton segun estado
+  if(tBtn == name)return {f: .62, r: .95, i: 1};        // pulsado: mas opaco
+  if(dis)return {f: .24, r: .40, i: .45};               // sin recursos: apagado
+  return st == 'play' ? {f: .40, r: .66, i: .70}: {f: .52, r: .80, i: .88}};
+function btnDisc(b, col, o) {              // disco translucido (relleno ~40 %, borde ~66 %)
+  x.globalAlpha = 1;
+  x.fillStyle = 'rgba(8,11,26,'+o.f+')';
   x.beginPath();
   x.arc(b[0], b[1], b[2], 0, 7);
   x.fill();
-  x.strokeStyle = 'rgba(232,236,245,.85)';
+  x.strokeStyle = 'rgba(232,236,245,'+o.r+')';
   x.lineWidth = 1;
   x.beginPath();
   x.arc(b[0], b[1], b[2]+.5, 0, 7);
   x.stroke();
+  x.globalAlpha = Math.min(1, o.r+.15);
   x.strokeStyle = col;
   x.lineWidth = 2;
   x.beginPath();
@@ -203,18 +216,26 @@ function icoMute(X, Y, r, muted) {        // altavoz (tachado si esta silenciado
       x.stroke()}}}
 function touchUI() {
   if(touchMode&&st == 'play') {
-    const r = TB.roll;
-    btnDisc(r, '#3fa9e0', rolls <= 0);
-    icoRoll(r[0], r[1]-4, r[2], '#7ff0ff');
+    const r = TB.roll, o = btnA('roll', rolls <= 0);
+    btnDisc(r, '#3fa9e0', o);
+    x.globalAlpha = o.i;
+    icoRoll(r[0], r[1]-6, r[2], '#7ff0ff');
     tx('x'+rolls, r[0], r[1]+r[2]-6, rolls > 0 ? '#fff': '#8f96a8', 8);
-    const b = TB.bomb;
-    btnDisc(b, '#e43b44', bombs <= 0);
-    icoBomb(b[0], b[1]-3, b[2], '#ff8a90');
-    tx('x'+bombs, b[0], b[1]+b[2]-6, bombs > 0 ? '#fff': '#8f96a8', 8)}
+    x.globalAlpha = 1;
+    const b = TB.bomb, o2 = btnA('bomb', bombs <= 0);
+    btnDisc(b, '#e43b44', o2);
+    x.globalAlpha = o2.i;
+    icoBomb(b[0], b[1]-5, b[2], '#ff8a90');
+    tx('x'+bombs, b[0], b[1]+b[2]-6, bombs > 0 ? '#fff': '#8f96a8', 8);
+    x.globalAlpha = 1}
   if(touchMode&&(st == 'play'||st == 'pause')) {
-    const p = TB.pause;
-    btnDisc(p, '#feae34', false);
-    icoPause(p[0], p[1], p[2], st == 'pause')}
-  const m = TB.mute;
-  btnDisc(m, musOn ? '#5f9e3a': '#e43b44', false);
-  icoMute(m[0], m[1], m[2], !musOn)}
+    const p = TB.pause, o = btnA('pause', false);
+    btnDisc(p, '#feae34', o);
+    x.globalAlpha = o.i;
+    icoPause(p[0], p[1], p[2], st == 'pause');
+    x.globalAlpha = 1}
+  const m = TB.mute, o = btnA('mute', false);
+  btnDisc(m, musOn ? '#5f9e3a': '#e43b44', o);
+  x.globalAlpha = o.i;
+  icoMute(m[0], m[1], m[2], !musOn);
+  x.globalAlpha = 1}
