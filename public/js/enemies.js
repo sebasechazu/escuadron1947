@@ -3,11 +3,11 @@
    Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico. */
 
 /* ---------- enemigos ---------- */
-const ET = {zero: {spr: ZERO, hp: 1, r: 6, sc: 100, shi: 3.2, props: [[0, 5]]}, night: {spr: NIGHT, hp: 1, r: 6, sc: 150, shi: 2.8, props: [[0, 5]]}, red: {spr: RED, hp: 2, r: 6, sc: 200, shi: 2.4, props: [[0, 5]]},
-  heavy: {spr: MED, hp: 14, r: 11, sc: 800, shi: 1.3, norot: 1, props: [[-6.5, 5], [6.5, 5]]}, ship: {spr: DEST, hp: 16, r: 8, rh: 24, sc: 1000, shi: 1.7, norot: 1, ground: 1, tur: [[0, -12], [0, 14]], wk: 26},
-  boat: {spr: BOAT, hp: 5, r: 5, rh: 14, sc: 300, shi: 2.3, norot: 1, ground: 1, tur: [[0, -4]], wk: 15},
-  carrier: {spr: CARR, hp: 70, r: 21, rh: 58, sc: 5000, shi: 1.5, norot: 1, ground: 1, tur: [[-15, -44], [-15, 34], [13, -36], [13, 42]], wk: 62},
-  aa: {spr: AAS, hp: 7, r: 7, sc: 400, shi: 2, norot: 1, ground: 1, tur: [[0, 0]]}};
+const ET = {zero: {spr: ZERO, hp: 2, r: 6, sc: 100, shi: 3.2, props: [[0, 5]]}, night: {spr: NIGHT, hp: 2, r: 6, sc: 150, shi: 2.8, props: [[0, 5]]}, red: {spr: RED, hp: 3, r: 6, sc: 200, shi: 2.4, props: [[0, 5]]},
+  heavy: {spr: MED, hp: 18, r: 11, sc: 800, shi: 1.3, norot: 1, props: [[-6.5, 5], [6.5, 5]]}, ship: {spr: DEST, hp: 20, r: 8, rh: 24, sc: 1000, shi: 1.7, norot: 1, ground: 1, tur: [[0, -12], [0, 14]], wk: 26},
+  boat: {spr: BOAT, hp: 6, r: 5, rh: 14, sc: 300, shi: 2.3, norot: 1, ground: 1, tur: [[0, -4]], wk: 15},
+  carrier: {spr: CARR, hp: 80, r: 21, rh: 58, sc: 5000, shi: 1.5, norot: 1, ground: 1, tur: [[-15, -44], [-15, 34], [13, -36], [13, 42]], wk: 62},
+  aa: {spr: AAS, hp: 8, r: 7, sc: 400, shi: 2, norot: 1, ground: 1, tur: [[0, 0]]}};
 const shoreAt = y => {
   if(!COAST)return -99;
   const off = scroll%CH;
@@ -42,11 +42,14 @@ const PATHS = {
   ,
   ship: e => {
     e.x = e.sx;
-    e.y=-e.spr.height/2-2+e.t*(SC-6)}
+    e.y=-e.spr.height/2-2+e.t*(SC-6);
+    avoidLand(e, 0)}
   ,
   boat: e => {
-    e.x = e.sx+e.dir*Math.sin(e.t*.6)*16;
-    e.y=-18+e.t*(SC-14)}
+    const off = e.dir*Math.sin(e.t*.6)*16;
+    e.x = e.sx+off;
+    e.y=-18+e.t*(SC-14);
+    avoidLand(e, off)}
   ,
   land: e => {
     if(e.lx == null) {
@@ -55,8 +58,29 @@ const PATHS = {
     e.x = e.lx;
     e.y=-20+e.t*SC}
 };
+/* los barcos navegan solo sobre agua: si el casco toca tierra, corrige de rumbo */
+function avoidLand(e, off) {
+  if(e.t <= 0)return;
+  const h = e.spr.height/2;
+  if(e.y+h <= 0)return;
+  const pts = [e.y-h*.4, e.y, e.y+h*.4];
+  if(!pts.some(y => landAt(e.x, y)))return;
+  for(let d = 2; d <= 70; d += 2)for(const s of [d, -d]) {
+    const x = e.sx+s;
+    if(x < 6 || x > W-6)continue;
+    if(!pts.some(y => landAt(x, y)) && !pts.some(y => landAt(x, y+10))) {
+      e.sx = x-off;
+      e.x = e.sx+off;
+      return}}
+  e.gone = 1}
+const waterX = (m = 20) => {
+  for(let i = 0; i < 30; i++) {
+    const x = m+rnd()*(W-2*m);
+    if(!landAt(x, 8) && !landAt(x, 24) && !landAt(x, -6))return x}
+  for(let x = m; x <= W-m; x += 2)if(!landAt(x, 8))return x;
+  return W/2};
 function add(type, p, o, delay = 0, g = 0) {
-  const D = ET[type], e = Object.assign({type, D, spr: D.spr, hp: D.hp>4 ? D.hp+lvl*5: D.hp+Math.floor(lvl*.6), p, t: -delay, x: -99, y: -99, rot: 0, fl: 0, sh: D.ground ? D.shi*(.4+rnd()*.6): .35+rnd()*.8, g, sp: 80, dir: 1}, o);
+  const D = ET[type], e = Object.assign({type, D, spr: D.spr, hp: D.hp>4 ? D.hp+lvl*8: D.hp+lvl, p, t: -delay, x: -99, y: -99, rot: 0, fl: 0, sh: D.ground ? D.shi*(.4+rnd()*.6): .35+rnd()*.8, g, sp: 80, dir: 1}, o);
   en.push(e);
   return e}
 function wave() {
@@ -82,12 +106,12 @@ function wave() {
   if(k == 'red')redGroup(dir, sp);
   else if(k == 'heavy')add('heavy', 'heavy', {sx});
   else if(k == 'boat') {
-    const n = 2+(rnd()*2|0), bx = safeX(30);
+    const n = 2+(rnd()*2|0), bx = waterX(30);
     for(let i = 0;i<n;i++)add('boat', 'boat', {sx: clamp(bx+(i-(n-1)/2)*24, 16, W-16), dir}, i*.6)} else
   if(k == 'ship') {
-    const n = rnd()<.3+lvl*.1 ? 2: 1, bx = safeX(24);
+    const n = rnd()<.3+lvl*.1 ? 2: 1, bx = waterX(24);
     for(let i = 0;i<n;i++)add('ship', 'ship', {sx: bx}, i*2.4)} else
-  if(k == 'carrier')add('carrier', 'ship', {sx: safeX(36)});
+  if(k == 'carrier')add('carrier', 'ship', {sx: waterX(36)});
   else if(k == 'aa') {
     if(COAST&&shoreAt(-20)>50)for(let i = 0;i<2;i++)add('aa', 'land', {}, i*1.3)}
 }
@@ -119,8 +143,8 @@ function kill(e) {
   if(e.type == 'carrier')for(let i = 0;i<4;i++)boom(e.x+(rnd()-.5)*30, e.y+(rnd()-.5)*90, 1);
   if(e.g&&groups[e.g]&&++groups[e.g].k >= groups[e.g].n-1&&!groups[e.g].done) {
     groups[e.g].done = 1;
-    drop(e.x, e.y, 'P')} else
-  if(e.type == 'heavy')drop(e.x, e.y, bombs == 0&&rnd()<.5 ? 'B': pw<pcap()&&rnd()<.6 ? 'P': rnd()<.4 ? 'B': 'M');
+    drop(e.x, e.y, (lvl || rnd()<.45) ? 'P': 'M')} else
+  if(e.type == 'heavy')drop(e.x, e.y, bombs == 0&&rnd()<.5 ? 'B': pw<pcap()&&rnd()<(lvl ? .6: .3) ? 'P': rnd()<.4 ? 'B': 'M');
   else if(e.type == 'ship')drop(e.x, e.y, rnd()<.3 ? 'B': 'M');
   else if(e.type == 'carrier') {
     drop(e.x-8, e.y, 'B');
@@ -169,7 +193,7 @@ function bossUpd(b, dt) {
       st = 'clear';
       clearT = 7;
       eb = [];
-      setSong(lvl<2 ? 0: 1);
+      setSong(lvl);
       tally = {pts: lvScore, boss: 10000*(lvl+1), roll: rolls*2000, rn: rolls, t: 0, tk: 0}}
     return}
   if(!b.on) {

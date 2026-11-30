@@ -20,6 +20,25 @@ function bmp(w, h, pix, post) {
     post(g)}
   c.h2 = 1;
   return{width: w, height: h, hd: c}}
+/* mascara de tierra de las islas: solo los pixels opacos (arena/vegetacion) */
+function landMask(c) {
+  const w = c.width, h = c.height, cw = c.hd.width, ch = c.hd.height;
+  const d = c.hd.getContext('2d').getImageData(0, 0, cw, ch).data;
+  const m = new Uint8Array(w*h);
+  for(let j = 0;j<h;j++)for(let i = 0;i<w;i++)if(d[((j*2)*cw+i*2)*4+3] > 200)m[j*w+i] = 1;
+  return {w, h, m}}
+/* true si el punto esta sobre tierra (isla o costa) */
+function landAt(X, Y) {
+  if(COAST) {
+    const s = shoreAt(Y);
+    if(s > -90 && X < s-6)return true}
+  for(const o of gr) {
+    const c = o.c;
+    if(!c.land)continue;
+    const ix = Math.round(X)-Math.round(o.x), iy = Math.round(Y)-Math.round(o.y);
+    if(ix < 0 || iy < 0 || ix >= c.land.w || iy >= c.land.h)continue;
+    if(c.land.m[iy*c.land.w+ix])return true}
+  return false}
 function field(w, h, n, r) {
   const cs = [];
   for(let i = 0;i<n;i++) {
@@ -45,7 +64,7 @@ function cloud(w, h, r) {
 const SAND = [RGB('#f2dfa6'), RGB('#c9a86a')], SHAL = RGB('#b4eef2');
 function island(w, h, r, li) {
   const f = field(w, h, 9, r), G = (li == 2 ? ['#6b7a3a', '#9aaa52', '#3e4c22']: li == 3 ? ['#24403a', '#3e6656', '#122420']: ['#3f8a3a', '#72c252', '#245a2a']).map(RGB);
-  return bmp(w, h, (i, j) => {
+  const c = bmp(w, h, (i, j) => {
     const v = f(i, j);
     if(v <= 0)return;
     if(v<2.5) {
@@ -86,7 +105,9 @@ function island(w, h, r, li) {
         g.fillRect(px-.5, py-.5, 1, 1)}
     }
   }
-  : null)}
+  : null);
+  c.land = landMask(c);
+  return c}
 function reef(w, h, r) {
   const f = field(w, h, 7, r);
   return bmp(w, h, (i, j) => {

@@ -1,9 +1,9 @@
 /* Escuadron 1947 - audio
-   Musica sintetizada y efectos de sonido (WebAudio).
-   Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico. */
+   Musica sintetizada (WebAudio) y efectos de sonido.
+   Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico.
+   Bus maestro: musica/sfx -> compresor (limiter) -> salida. Sin picos ni clipping. */
 
-/* ---------- audio ---------- */
-let AC = null, master, NZ, musOn = true, sfxOn = true, song = null, nextT = 0, step = 0, shotN = 0;
+let AC = null, NZ = null, master, comp, out, mBus, mGate, sBus, dly, rev, musOn = true, sfxOn = true, song = null, songI = 0, nextSong = null, nextT = 0, step = 0, shotN = 0, xf = 0;
 try {
   const p = JSON.parse(localStorage.getItem('esc1947set')||'null');
   if(p) {
@@ -21,6 +21,8 @@ const saveHi = () => {
     localStorage.setItem('esc1947hi', hi)}
   catch(e) {}}
 ;
+
+/* ---------- bus ---------- */
 function initAudio() {
   if(AC) {
     AC.state == 'suspended'&&AC.resume();
@@ -29,13 +31,54 @@ function initAudio() {
     AC = new(window.AudioContext||window.webkitAudioContext)();
     master = AC.createGain();
     master.gain.value = .22;
-    master.connect(AC.destination);
+    comp = AC.createDynamicsCompressor();   // limiter: evita picos/clipping
+    comp.threshold.value = -12;
+    comp.knee.value = 10;
+    comp.ratio.value = 8;
+    comp.attack.value = .003;
+    comp.release.value = .15;
+    out = AC.createGain();
+    out.gain.value = .9;
+    master.connect(comp);
+    comp.connect(out);
+    out.connect(AC.destination);
+    mBus = AC.createGain();                // musica (crossfade)
+    mGate = AC.createGain();               // musica (mute/pausa)
+    mBus.gain.value = 1;
+    mGate.gain.value = 1;
+    mBus.connect(mGate);
+    mGate.connect(master);
+    sBus = AC.createGain();                // efectos
+    sBus.gain.value = 1;
+    sBus.connect(master);
+    dly = AC.createDelay(1);               // delay con feedback para la melodía
+    dly.delayTime.value = .19;
+    const dfl = AC.createBiquadFilter();
+    dfl.type = 'lowpass';
+    dfl.frequency.value = 2600;
+    const dlb = AC.createGain();
+    dlb.gain.value = .34;
+    dly.connect(dfl);
+    dfl.connect(dlb);
+    dlb.connect(dly);
+    dly.connect(master);
+    rev = AC.createConvolver();            // reverb por convolución (impulso generado)
+    rev.buffer = impulse();
+    rev.connect(master);
     NZ = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const d = NZ.getChannelData(0);
     for(let i = 0;i<d.length;i++)d[i] = Math.random()*2-1}
   catch(e) {
     AC = null}
 }
+function impulse() {
+  const n = Math.floor(AC.sampleRate*1.4), b = AC.createBuffer(2, n, AC.sampleRate);
+  for(let c = 0;c<2;c++) {
+    const d = b.getChannelData(c);
+    for(let i = 0;i<n;i++)d[i] = (Math.random()*2-1)*Math.pow(1-i/n, 2.6)}
+  return b}
+
+/* ---------- efectos ---------- */
 function tone(f, d, type, v, t, slide) {
   if(!AC)return;
   const o = AC.createOscillator(), g = AC.createGain();
@@ -45,7 +88,7 @@ function tone(f, d, type, v, t, slide) {
   g.gain.setValueAtTime(v, t);
   g.gain.exponentialRampToValueAtTime(.0008, t+d);
   o.connect(g);
-  g.connect(master);
+  g.connect(sBus);
   o.start(t);
   o.stop(t+d+.02)}
 function nz(d, v, t, fq) {
@@ -58,7 +101,7 @@ function nz(d, v, t, fq) {
   g.gain.exponentialRampToValueAtTime(.0008, t+d);
   s.connect(f);
   f.connect(g);
-  g.connect(master);
+  g.connect(sBus);
   s.start(t);
   s.stop(t+d)}
 function sfx(k) {
@@ -95,26 +138,203 @@ function sfx(k) {
     tone(420, .8, 'sawtooth', .12, n, .1);
     break}
 }
-const _ = null, SONGS = [
-  {root: 57, bpm: 148, bass: [0, _, 0, 12, 0, _, 0, 12, 5, _, 5, 17, 7, _, 7, 19], lead: [12, _, _, 15, _, 17, _, 19, _, _, 17, _, 15, _, 12, _], l2: [19, _, _, 17, _, 15, _, 17, _, _, 12, _, 14, _, 15, _]},
-  {root: 55, bpm: 156, bass: [0, 0, 12, 0, 3, 3, 15, 3, 5, 5, 17, 5, -2, -2, 10, -2], lead: [12, _, 10, 12, _, 15, _, 12, 17, _, 15, _, 12, 10, 7, _], l2: [7, _, 10, _, 12, _, 15, 17, 19, _, 17, 15, 12, _, 10, _]},
-  {root: 52, bpm: 170, bass: [0, 0, 0, 12, 0, 0, 1, 13, 0, 0, 0, 12, -1, -1, 11, -1], lead: [12, 13, 12, _, 19, _, 18, _, 12, 13, 12, _, 24, _, 23, _], l2: [12, _, 15, _, 18, _, 15, _, 13, _, 16, _, 19, _, 22, _]}];
+
+/* ---------- instrumentos (16/32 bits) ---------- */
 const mf = m => 440*2 ** ((m-69)/12);
+function vBass(f, t, dur, v) {                       // bajo con cuerpo (saw + sub + filtro)
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = 'sawtooth';
+  o.frequency.value = f;
+  o2.type = 'sine';
+  o2.frequency.value = f/2;
+  fl.type = 'lowpass';
+  fl.Q.value = 6;
+  fl.frequency.setValueAtTime(Math.min(2600, f*8), t);
+  fl.frequency.exponentialRampToValueAtTime(Math.max(90, f*1.7), t+dur*.9);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t+.014);
+  g.gain.exponentialRampToValueAtTime(v*.5, t+dur*.4);
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(fl);
+  o2.connect(fl);
+  fl.connect(g);
+  g.connect(mBus);
+  o.start(t);
+  o2.start(t);
+  o.stop(t+dur+.05);
+  o2.stop(t+dur+.05)}
+function vPad(fs, t, dur, v) {                        // pad con ataque lento, detune y reverb
+  const g = AC.createGain(), fl = AC.createBiquadFilter();
+  fl.type = 'lowpass';
+  fl.frequency.value = 1500;
+  fl.Q.value = .8;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t+dur*.35);
+  g.gain.setValueAtTime(v*.85, t+dur*.75);
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  fl.connect(g);
+  g.connect(mBus);
+  const rs = AC.createGain();
+  rs.gain.value = .55;
+  g.connect(rs);
+  rs.connect(rev);
+  for(const f of fs) for(const dt of [-7, 7]) {
+    const o = AC.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.value = f;
+    o.detune.value = dt;
+    o.connect(fl);
+    o.start(t);
+    o.stop(t+dur+.12)}}
+function vLead(f, t, dur, v, echo) {                    // lead FM con vibrato
+  const o = AC.createOscillator(), m = AC.createOscillator(), mg = AC.createGain(), g = AC.createGain();
+  o.type = 'square';
+  o.frequency.value = f;
+  m.type = 'sine';
+  m.frequency.value = f*2;
+  mg.gain.value = f*.8;
+  m.connect(mg);
+  mg.connect(o.frequency);
+  const l = AC.createOscillator(), lg = AC.createGain();
+  l.frequency.value = 5.6;
+  lg.gain.value = 9;
+  l.connect(lg);
+  lg.connect(o.detune);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t+.022);
+  g.gain.exponentialRampToValueAtTime(v*.65, t+dur*.55);
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g);
+  g.connect(mBus);
+  if(echo) {
+    const ds = AC.createGain();
+    ds.gain.value = .3;
+    g.connect(ds);
+    ds.connect(dly)}
+  o.start(t);
+  m.start(t);
+  l.start(t);
+  o.stop(t+dur+.06);
+  m.stop(t+dur+.06);
+  l.stop(t+dur+.06)}
+function vPluck(f, t, v) {                            // arpegio corto (tipo marimba)
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'triangle';
+  o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(v, t+.006);
+  g.gain.exponentialRampToValueAtTime(.0001, t+.24);
+  o.connect(g);
+  g.connect(mBus);
+  o.start(t);
+  o.stop(t+.3)}
+function vKick(t, v) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(145, t);
+  o.frequency.exponentialRampToValueAtTime(44, t+.11);
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t+.19);
+  o.connect(g);
+  g.connect(mBus);
+  o.start(t);
+  o.stop(t+.22)}
+function vSnare(t, v) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NZ;
+  s.loop = true;
+  f.type = 'bandpass';
+  f.frequency.value = 1900;
+  f.Q.value = .9;
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t+.14);
+  s.connect(f);
+  f.connect(g);
+  g.connect(mBus);
+  const rs = AC.createGain();
+  rs.gain.value = .22;
+  g.connect(rs);
+  rs.connect(rev);
+  s.start(t);
+  s.stop(t+.16)}
+function vHat(t, v, open) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NZ;
+  s.loop = true;
+  f.type = 'highpass';
+  f.frequency.value = 7200;
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t+(open?.15:.045));
+  s.connect(f);
+  f.connect(g);
+  g.connect(mBus);
+  s.start(t);
+  s.stop(t+.18)}
+
+/* ---------- temas ---------- */
+const PAT = s => { const a = s.split('.').map(t => t == '-' ? null : +t); while(a.length < 16)a.push(null); return a.slice(0, 16)};
+/* bs/ar: indice de la nota del acorde (+3 = octava arriba) | ld: semitonos desde la raiz
+   dr: k=bumbo s=redoble | hh: h=charles cerrado o=abierto */
+const TH = [
+ {n:'MAR DEL CORAL', bpm:150, root:45, esc:'menor (0 2 3 5 7 8 10)', inst:'bajo saw+sub filtrado, pad detune con reverb, lead FM con vibrato, arpegio, bateria marcha',
+  ch:[[0,3,7],[0,3,7],[-4,0,3],[-2,2,5]],
+  bs:'0.-.-.-.0.-.-.-.0.-.-.-.3.-.-.-.', ld:'12.-.15.-.19.-.17.-.15.-.12.-.10.-.14.-', ap:'0.-.-.-.2.-.-.-.1.-.-.-.2.-.-.-.', dr:'k---s---k---s---', hh:'----h---h---h-h-'},
+ {n:'ARCHIPIELAGO', bpm:132, root:50, esc:'dorico (0 2 3 5 7 9 10)', inst:'pad tropical, arpegio de marimba, lead pentatonica, percusion suave',
+  ch:[[0,3,7],[5,8,12],[7,10,14],[-2,2,5]],
+  bs:'0.-.-.-.3.-.-.-.5.-.-.-.3.-.-.-.', ld:'12.-.14.-.17.-.19.-.17.-.14.-.12.-.10.-', ap:'0.-.1.-.2.-.1.-.0.-.1.-.2.-.1.-', dr:'k-h-s-h-k-h-s-h-', hh:'h-h-h-h-h-h-h-h-'},
+ {n:'COSTA EN LLAMAS', bpm:162, root:43, esc:'frigia (0 1 3 5 7 8 10)', inst:'bajo agresivo, pad tenso, lead con 2a tensa, bateria rapida',
+  ch:[[0,3,7],[1,4,8],[0,3,7],[-2,1,5]],
+  bs:'0.-.1.-.0.-.-.1.-.0.-.-.1.-.0.-', ld:'12.-.13.-.15.-.12.-.10.-.12.-.15.-.13.-', ap:'0.-.2.-.1.-.2.-.0.-.2.-.1.-.2.-', dr:'k-k-s-k-k-k-s-h-', hh:'h-hh-h-h-hh-h-h-'},
+ {n:'TORMENTA NOCTURNA', bpm:144, root:38, esc:'menor oscura (0 2 3 5 7 8 10)', inst:'bajo drone, pad oscuro, lead disperso, percusion rala',
+  ch:[[0,3,7],[-2,1,5],[-4,0,3],[-5,-1,2]],
+  bs:'0.-.-.-.-.-.-.-.0.-.-.-.-.-.-.-.', ld:'12.-.-.-.-.10.-.-.-.-.-.7.-.-.-.-', ap:'0.-.-.-.-.-.-.-.2.-.-.-.-.-.-.-.', dr:'k-------s--k----', hh:'h---h---h---h---'},
+ {n:'LA GRAN FLOTA', bpm:170, root:45, esc:'menor (0 2 3 5 7 8 10)', inst:'bajo octaval, pad heroico, lead de metales, bateria de marcha acelerada',
+  ch:[[0,3,7],[0,3,7],[-2,2,5],[-4,0,3]],
+  bs:'0.-.3.-.0.-.-.2.-.0.-.3.-.0.-.2.-', ld:'12.-.15.-.19.-.17.-.15.-.12.-.10.-', ap:'0.-.1.-.2.-.1.-.0.-.1.-.2.-.1.-', dr:'k-k-s-k-k-k-s-s-', hh:'hhhhhhhhhhhhhhhh'},
+ {n:'EL JEFE', bpm:176, root:45, esc:'menor cromatica', inst:'bajo sincopado, pad oscuro, lead cromatica, arpegio rapidisimo, bateria heavier',
+  ch:[[0,3,7],[1,4,8],[0,3,7],[-2,1,4]],
+  bs:'0.-.0.-.1.-.0.-.1.-.0.-.0.-.1.-', ld:'12.-.12.-.13.-.15.-.16.-.15.-.13.-.12.-', ap:'0.-.1.-.2.-.3.-.2.-.1.-.0.-.1.-', dr:'k-k-s-k-k-k-s-k-', hh:'h-h-h-h-h-h-h-h-'}];
 function setSong(i) {
-  song = SONGS[i];
-  step = 0;
-  nextT = 0}
-function music() {
+  const t = TH[i];
+  if(!t)return;
+  songI = i;
+  nextSong = {n:t.n, bpm:t.bpm, root:t.root, esc:t.esc, inst:t.inst, ch:t.ch, bs:PAT(t.bs), ld:PAT(t.ld), ap:PAT(t.ap), dr:t.dr, hh:t.hh};
+  if(!song || !AC) {
+    song = nextSong;
+    step = 0;
+    nextT = 0;
+    xf = 0;
+    return}
+  xf = 1}
+function music(dt = .016) {
   if(!AC||!song)return;
+  const now = AC.currentTime;
+  if(xf > 0) {                                    // crossfade corto entre temas
+    xf -= dt/.22;
+    if(xf <= 0) {
+      song = nextSong;
+      step = 0;
+      nextT = 0;
+      xf = -1}
+  } else if(xf < 0) {
+    xf += dt/.3;
+    if(xf >= 0)xf = 0}
+  mBus.gain.value = xf > 0 ? xf : (xf < 0 ? 1+xf : 1);
+  mGate.gain.setTargetAtTime(musOn && st != 'pause' ? 1 : 0, now, .05);
   const sp = 60/song.bpm/4;
-  if(nextT<AC.currentTime)nextT = AC.currentTime+.05;
-  while(nextT<AC.currentTime+.15) {
-    const i = step%16, L = (Math.floor(step/16)%2 ? song.l2: song.lead)[i], B = song.bass[i];
-    if(musOn&&st != 'pause') {
-      if(B != null)tone(mf(song.root+B-12), sp*.9, 'triangle', .2, nextT);
-      if(L != null)tone(mf(song.root+L+12), sp*1.7, 'square', .045, nextT);
-      if(i%4 == 0)tone(140, .12, 'sine', .25, nextT, .3);
-      if(i%4 == 2)nz(.05, .05, nextT, 6000)}
+  if(nextT < now)nextT = now+.05;
+  while(nextT < now+.15) {
+    const i = step%16, ch = song.ch[(Math.floor(step/16)%song.ch.length)], t = nextT;
+    const bs = song.bs[i], ld = song.ld[i], ap = song.ap[i], dr = song.dr[i], hh = song.hh[i];
+    if(musOn && st != 'pause') {
+      if(bs != null)vBass(mf(song.root+ch[bs%ch.length]+(bs >= 3 ? 12: 0)-12), t, sp*1.9, .17);
+      if(i == 0)vPad(ch.map(o => mf(song.root+o)), t, sp*16*.95, .045);
+      if(ld != null)vLead(mf(song.root+ld+12), t, sp*2.4, .055, true);
+      if(ap != null)vPluck(mf(song.root+ch[ap%ch.length]+(ap >= 3 ? 12: 0)+12), t, .045);
+      if(dr == 'k')vKick(t, .5);
+      else if(dr == 's')vSnare(t, .2);
+      if(hh == 'h')vHat(t, .045, 0);
+      else if(hh == 'o')vHat(t, .045, 1)}
     nextT += sp;
     step++}
 }

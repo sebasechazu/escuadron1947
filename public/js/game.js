@@ -36,7 +36,7 @@ function startLevel(i) {
       gr.push({c, x: x0+rnd()*(W+20-x0)-c.width/2|0, y: rnd()*H-c.height/2|0})}
   }
   banner = {a: 'NIVEL '+(i+1), b: L.n, t: 3.2};
-  setSong(i<2 ? 0: 1);
+  setSong(i);
   pl.inv = 2;
   lvScore = 0;
   score = base;
@@ -111,7 +111,7 @@ const keep = (a, p) => {
   return a}
 ;
 function update(dt) {
-  music();
+  music(dt);
   shake = Math.max(0, shake-dt*12);
   if(hiDirty) {
     hiT -= dt;
@@ -174,13 +174,13 @@ function update(dt) {
       if(warn <= 0) {
         warn = 0;
         boss = makeBoss(L.boss);
-        setSong(2)}
+        setSong(5)}
     } else
     if(lvT<L.len) {
       spawnT -= dt;
       if(spawnT <= 0) {
         wave();
-        spawnT = Math.max(.8, 2.1-lvl*.3)*(.7+rnd()*.6)}
+        spawnT = Math.max(.8, 1.9-lvl*.28)*(.7+rnd()*.6)}
     } else
     if(warn <= 0&&(!en.some(e=>!e.D.ground)||lvT>L.len+6)) {
       warn = 3;

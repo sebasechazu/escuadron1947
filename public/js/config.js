@@ -32,7 +32,7 @@ stage.addEventListener('click', () => cv.focus());
 const P = {b: '#c8d0dc', c: '#f4f8ff', d: '#7a8698', e: '#4a5568', w: '#3fa9e0', W: '#b8f0ff', r: '#e43b44', R: '#a22633', y: '#feae34', o: '#f77622', g: '#5f9e3a', h: '#9ccc65', k: '#2e5a26', s: '#a8a8b4', t: '#6d6d7a', u: '#3d3d4a', n: '#262b44', q: '#c06ac0', v: '#ffe478'};
 /* ---------- niveles ---------- */
 const LV = [
-  {n: 'MAR DEL CORAL', sea: '#2b6cb0', s2: '#4a8fd4', s3: '#9ccff4', terr: 'reef', w: {down: 3, swoop: 3, loop: 2, red: 1.3, heavy: .6, boat: 1.2}, boss: 'b1', len: 60},
+  {n: 'MAR DEL CORAL', sea: '#2b6cb0', s2: '#4a8fd4', s3: '#9ccff4', terr: 'reef', w: {down: 3, swoop: 3, loop: 2, side: 1.6, red: 1.6, heavy: 1.2, boat: 1.8}, boss: 'b1', len: 60},
   {n: 'ARCHIPIELAGO', sea: '#17808f', s2: '#2aa3a8', s3: '#9be8dc', terr: 'isl', w: {down: 2.5, swoop: 2.5, loop: 2, side: 2, red: 1.3, heavy: 1.1, boat: 2}, boss: 'b2', len: 66},
   {n: 'COSTA EN LLAMAS', sea: '#6e3550', s2: '#94485a', s3: '#f09a6a', terr: 'coast', w: {down: 2, swoop: 2, loop: 1.5, side: 1.5, red: 1.2, heavy: 1, ship: 1.5, aa: 2.6, boat: 1}, boss: 'b3', len: 70, tint: 'rgba(255,110,40,.10)'},
   {n: 'TORMENTA NOCTURNA', sea: '#121a33', s2: '#1e2a4d', s3: '#4a6290', terr: 'storm', w: {down: 2, swoop: 2, loop: 1.5, side: 2, red: 1.2, heavy: 1.1, ship: 2.6, boat: 1.5}, boss: 'b4', len: 74, tint: 'rgba(8,8,40,.38)', rain: 1},

@@ -70,6 +70,112 @@ más un asset nuevo: `public/fonts/PressStart2P.woff2`.
 - Flujo verificado con Playwright: título → menú → `COMENZAR` → nivel 1 → boss → `clear` → nivel 2.
 - `firebase.json` sigue siendo JSON válido y `public/` es autocontenido.
 
+## Ajuste de feedback (3 cambios tras probar en celular)
+
+### 1. Balance: el nivel 1 ya no se trivializa con el arma a full
+
+Causa raíz medida: el DPS real contra un enemigo **acompañado** (el jugador lo sigue) no crece casi con el
+power — las balas de abanico se abren y no le aciertan — pero **sí** barren la pantalla entera. Con el arma a
+full el nivel 1 se vaciaba en ~0.75 s por tanque y la densidad de enemigos era baja (1.93 enemigos/s).
+
+Cambios:
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/enemies.js` | HP base: zero/night 1→2, red 2→3, heavy 14→18, ship 16→20, boat 5→6, carrier 70→80, aa 7→8 |
+| `public/js/enemies.js` | Escalada por nivel: `hp = D.hp>4 ? D.hp+lvl*8 : D.hp+lvl` (antes `+lvl*5` / `+lvl*0.6`) |
+| `public/js/config.js` | Mezcla del nivel 1: `{down:3, swoop:3, loop:2, side:1.6, red:1.6, heavy:1.2, boat:1.8}` (antes sin `side`, heavy .6, boat 1.2) |
+| `public/js/game.js` | Intervalo de oleada: `max(.8, 1.9-lvl*.28)` (antes `2.1-lvl*.3`) → +9% de densidad |
+| `public/js/enemies.js` | Menos fills rápidos de power en N1: drop `P` de pesados 60%→30% y de grupos 100%→55% |
+| `public/js/player.js` | Escalada de daño del tope más suave: `pw>=7` multiplica ×1.5 → ×1.3 |
+
+**Antes / después** (medido con `tools/verificar.mjs --solo=balance`, que simula 10 s de juego real con el
+motor del juego: DPS = daño real por segundo contra un enemigo y una fila de cazas):
+
+| Nivel | pcap | DPS pw1 | DPS pwMax | HP zero | HP red | HP heavy | HP boat | HP ship | enem/s | TTK heavy @pwMax |
+|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | | |
+| **1 antes** | 2 | 18.5 | 18.6 | 1 | 2 | 14 | 5 | 16 | 1.93 | **0.75 s** |
+| **1 después** | 2 | 18.5 | 18.5 | 2 | 3 | 18 | 6 | 20 | **2.10** | **0.97 s** |
+| 2 antes | 3 | 18.4 | 29.6 | 1 | 2 | 19 | 10 | 21 | 2.20 | 0.64 s |
+| 2 después | 3 | 18.3 | 29.4 | 3 | 4 | 26 | 14 | 28 | 2.45 | 0.88 s |
+| 3 antes | 5 | 18.3 | 51.2 | 2 | 3 | 24 | 15 | 26 | 2.26 | 0.47 s |
+| 3 después | 5 | 18.1 | 51.0 | 4 | 5 | 34 | 22 | 36 | 2.53 | 0.67 s |
+| 4 antes | 6 | 18.2 | 51.1 | 2 | 3 | 29 | 20 | 31 | 2.92 | 0.57 s |
+| 4 después | 6 | 18.0 | 50.5 | 5 | 6 | 42 | 30 | 44 | 3.31 | 0.83 s |
+| 5 antes | 7 | 18.1 | 65.1 | 3 | 4 | 34 | 25 | 36 | 3.70 | 0.52 s |
+| 5 después | 7 | 18.0 | 60.6 | 6 | 7 | 50 | 38 | 52 | 4.17 | 0.83 s |
+
+Lectura: en el nivel 1 el tiempo para matar un pesado con el arma a full pasa de 0.75 s a 0.97 s (+29%) y la
+pantalla está un 9% más poblada, con cazas que ya no mueren de un solo tiro (HP 1→2). Los niveles 2-5 suben
+de difficulty (HP y densidad) y el tope de daño se suaviza, así que siguen escalando sin volverse imposibles
+(el DPS a tope del N5 baja 7% mientras el HP de los pesados sube 47%).
+
+### 2. Bug: los barcos aparecían sobre las islas
+
+`landAt(x, y)` (nuevo, en `public/js/scenery.js`) responde si un punto está sobre tierra: usa la **mascara
+de opacidad** de cada isla (se genera una vez por nivel con `landMask()`) y la costa (`shoreAt()`).
+Con eso:
+
+- `waterX()` elige la x de spawn de barco/portaaviones solo si hay agua en el punto de entrada.
+- `avoidLand()` (en `public/js/enemies.js`) corrige el rumbo en el mismo frame si el casco toca tierra;
+  si no hay agua a ±70 px, el barco se retira.
+
+Verificación (`tools/verificar.mjs --solo=spawn`): **0 posiciones sobre tierra** en los 5 niveles.
+
+| Nivel | spawns de barcos | posiciones revisadas | sobre tierra |
+|---|---|---|---|
+| 1 | 2237 | 27533 | **0** |
+| 2 | 2307 | 27533 | **0** |
+| 3 | 2338 | 27533 | **0** |
+| 4 | 2377 | 27533 | **0** |
+| 5 | 2434 | 27533 | **0** |
+
+Capturas: `docs/img/barcos-agua.png`.
+
+### 3. Música: 6 temas 16/32 bits generados con WebAudio
+
+Motor nuevo en `public/js/audio.js` (sin dependencias ni archivos de audio):
+
+- **Canales**: bajo con cuerpo (saw + sub, filtro lowpass con envolvente), pad con ataque lento (saw detune
+  ±7 cents + reverb), lead FM con vibrato + delay con feedback, arpegio (pluck triangle), y percusión
+  (bumbo con envolvente de tono, redoble con ruido filtrado bandpass, charles con highpass).
+- **Fx**: `ConvolverNode` con impulso de ruido con decaimiento generado (1.4 s) y delay con feedback + lowpass.
+- **Bus maestro con limitador** (evita picos/clipping):
+
+```js
+master.gain.value = .22;
+comp = AC.createDynamicsCompressor();   // limiter: evita picos/clipping
+comp.threshold.value = -12;
+comp.knee.value = 10;
+comp.ratio.value = 8;
+comp.attack.value = .003;
+comp.release.value = .15;
+out = AC.createGain();
+out.gain.value = .9;
+master.connect(comp);
+comp.connect(out);
+out.connect(AC.destination);
+```
+
+- **Un tema por nivel + jefe**, con crossfade corto (0.22 s de bajada + 0.3 s de subida) al cambiar de nivel:
+
+| Índice | Tema | BPM | Raíz | Escala | Instrumentación |
+|---|---|---|---|---|---|
+| 0 | MAR DEL CORAL | 150 | A2 | menor (0 2 3 5 7 8 10) | marcha: bajo saw+sub, pad con reverb, lead FM con vibrato, arpegio, bombo+redoble a dos tiempos |
+| 1 | ARCHIPIELAGO | 132 | D3 | dórico (0 2 3 5 7 9 10) | tropical: pad suave, arpegio de marimba, lead pentatónica, percusión ligera |
+| 2 | COSTA EN LLAMAS | 162 | G2 | frigia (0 1 3 5 7 8 10) | tenso: bajo agresivo, lead con 2ª tensa, batería rápida |
+| 3 | TORMENTA NOCTURNA | 144 | D2 | menor oscura | drone de bajo, pad oscuro, lead disperso, percusión rala |
+| 4 | LA GRAN FLOTA | 170 | A2 | menor | heroico: bajo octaval, pad ancho, lead de metales, marcha acelerada |
+| 5 | EL JEFE | 176 | A2 | menor cromática | bajo sincopado, lead cromática, arpegio rapidísimo, batería heavier |
+
+- **Se conserva**: mute con `M` y opción de menú (misma variable `musOn`), ajustes persistentes en
+  `localStorage` (`esc1947set`), pausa (la música se apaga con `st=='pause'`) y la política de autoplay
+  (el `AudioContext` se crea en el primer gesto, `initAudio()`).
+- **Costo en CPU**: secuenciador a semicorcheas con 6 voces como máximo simultáneas; si la música está muteada
+  o en pausa no se crea ningún nodo. Pico medido con `AnalyserNode` sobre la salida del bus: **0.20** (≤ 1,
+  sin clipping).
+
 ## Qué queda pendiente
 
 0. **Rizos (`rolls`) por nivel**: `startLevel()` los reinicia a 3, así que cambiar de nivel recarga rizos gratis.
@@ -84,17 +190,21 @@ más un asset nuevo: `public/fonts/PressStart2P.woff2`.
    basura de arrays, pero un pool real de bullets eliminaría las asignaciones.
 5. **Niveles 1 y 2 sin `ship`/`heavy`**: la variedad de enemigos del primer nivel es baja.
 6. **Sin `localStorage` para el progreso de campaign** (nivel alcanzado, no solo hi-score).
-7. **Audio**: la música se genera con WebAudio en vivo; un tema por nivel sería más rico, pero engorda el bundle.
-8. **Tests**: no hay suite automatizada. Las capturas de Playwright (`tools/capturas.mjs`) sirven de smoke test
-   visual; falta un assert de que el flujo título→nivel 2 no lanza excepciones.
+7. **Tests**: no hay suite automatizada. `tools/verificar.mjs` cubre balance, spawns de barcos, pico de audio
+   y errores de consola; falta un assert del flujo título→jefe→clear y una regresión visual por nivel.
 
 ## Cómo reproducir la verificación
 
 ```bash
 npx serve public -l 5055
 node tools/capturas.mjs --url=http://localhost:5055/ --out=docs/img --tag=despues
+node tools/verificar.mjs --url=http://localhost:5055/ --out=docs/img   # balance + spawns + audio + capturas
 node -e "JSON.parse(require('fs').readFileSync('firebase.json'))"
 ```
+
+`tools/verificar.mjs` corre el juego real en Chromium (Playwright) y mide: DPS/TTK por nivel y power, spawns de
+barcos sobre tierra, pico del bus de audio, temas por nivel y errores de consola. Se puede filtrar por sección
+(`--solo=balance|spawn|audio|capturas`).
 
 El script de captura inyecta un hook `window.__dev` en la página **solo en el navegador de prueba**
 (vía `page.route`), nunca en el archivo servido. Sirve para saltar a un nivel o matar al jefe

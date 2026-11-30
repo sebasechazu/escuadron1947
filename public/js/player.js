@@ -6,7 +6,7 @@
 const PCAP = [2, 3, 5, 6, 7], pcap = () => PCAP[lvl];
 function fire() {
   const X = pl.x, Y = pl.y-8, B = (dx, a, d = 1) => pb.push({x: X+dx, y: Y, vx: Math.sin(a)*340, vy: -Math.cos(a)*340, d});
-  const m = pw >= 7 ? 1.5: 1;
+  const m = pw >= 7 ? 1.3: 1;
   pl.mf = .05;
   B(-3, 0, m);
   B(3, 0, m);

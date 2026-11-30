@@ -62,6 +62,7 @@ docs/
   img/                # capturas antes/después + log de consola
 tools/
   capturas.mjs        # smoke test visual con Playwright (no lo usa el juego)
+  verificar.mjs       # simulacion de balance, assert de spawns, pico de audio y capturas
 firebase.json         # hosting estático → public/
 ```
 
