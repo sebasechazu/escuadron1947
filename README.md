@@ -75,11 +75,13 @@ Sin fichas aparece la **PUNTAJE FINAL** (nivel alcanzado, puntaje, hi-score, `NU
 fichas usadas) con tres botones: **COMPARTIR**, **REINTENTAR** y **MENU** (también con flechas +
 `Enter`). La pantalla de victoria tiene los mismos botones.
 
-**COMPARTIR** genera un **póster vertical de 1080×1920** (formato estado de WhatsApp): título
-grande, mar pixel art con la paleta del nivel alcanzado, islas, jefe silueteado, el P-38 con estela,
-el **puntaje en números enormes** (~200 px de alto), una **fila de estadísticas con iconos** (nivel,
-bajas, jefes, precisión, fichas y tiempo), el rango con medalla (RECRUTA → LEYENDA), la cinta de
-"¡NUEVO RECORD!" y el link del juego con "¿ME SUPERAS?". La imagen se comparte con la Web Share API
+**COMPARTIR** genera un **póster vertical de 1080×1920** (formato estado de WhatsApp) pensado para
+leerse de un vistazo en miniatura: título, mar pixel art con la paleta del nivel alcanzado, islas,
+jefe silueteado y el P-38 con estela; el **puntaje en números enormes** (~200 px de alto) como
+protagonista; **una sola línea** con el nivel alcanzado y el rango
+(`NIVEL 3 · COSTA EN LLAMAS · AS DEL AIRE`, o `MISION CUMPLIDA` en victoria); la cinta de
+"¡NUEVO RECORD!" cuando corresponde; y el link del juego con "¿ME SUPERAS?". Sin tabla de
+estadísticas, sin hi-score ni fecha en la imagen. La imagen se comparte con la Web Share API
 (WhatsApp, Estado, etc.) y el link va **una sola vez**, dentro del texto. Si el navegador no puede
 compartir archivos, se **descarga el PNG** y se abre `wa.me` con el texto; en escritorio además se
 copia el enlace al portapapeles. El hi-score sigue guardándose en `localStorage`.

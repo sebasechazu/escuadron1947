@@ -646,15 +646,15 @@ frame (y ahora también corrige el vaiven de la lancha, que antes dejaba el casc
 - Un doble toque no gasta dos fichas (`continuar()` ignora la llamada si el estado ya no es `over`).
 
 **Compartir** (`public/js/share.js`): canvas aparte de **1080×1920** con la estética 32 bits del
-juego (mar pixel art, nubes, el avión, título, puntaje grande, nivel, fecha y **`JUGÁ EN` + la URL
-del juego**). Usa `navigator.share({files:[png]})` si `navigator.canShare({files})` lo permite;
+juego (mar pixel art, nubes, el avión, título, **puntaje enorme** y el link del juego). Usa
+`navigator.share({files:[png]})` si `navigator.canShare({files})` lo permite;
 si no, **descarga el PNG** y abre `https://wa.me/?text=...` (en escritorio además copia el enlace al
 portapapeles). El texto es `Hice X puntos en Escuadrón 1947 — ¿Me superás? <URL>`.
 
 Verificación (`node tools/compartir.mjs`): `canShare` y `share` reciben un `image/png` de
-~220 KB; el fallback descarga `escuadron1947-128500.png` y abre `wa.me`; en escritorio se copia el
-enlace. PNG de ejemplo generado por el código real: `docs/img/compartir-ejemplo.png` (1080×1920,
-221194 bytes).
+~320 KB; el fallback descarga `escuadron1947-128500.png` y abre `wa.me`; en escritorio se copia el
+enlace. PNGs de ejemplo generados por el código real: `docs/img/compartir-ejemplo-{N1,N3,win}.png`
+(1080×1920) con sus miniaturas `-mini400.png`.
 
 ### 5. Verificación
 
@@ -687,30 +687,48 @@ enlace. PNG de ejemplo generado por el código real: `docs/img/compartir-ejemplo
 
 #### 6.1 Poster de compartir (1080x1920)
 
-Antes era una captura del puntaje final (panel chico, mucho fondo vacío, el avión recortado). Ahora es
-un **póster**: título grande, mar con dithering y paleta del nivel alcanzado, islas pixel art, jefe
-silueteado al fondo (si se derribó alguno), explosiones, el **P-38 grande inclinado con estela**, panel
-de puntaje con el número ocupando casi todo el ancho (dígitos de ~200 px de alto), **fila de
-estadísticas con iconos** (nivel, bajas, jefes, precisión %, fichas, tiempo), **rango con medalla**
-(RECRUTA → PILOTO → ACE → AS DEL AIRE → LEYENDA), cinta de "¡NUEVO RECORD!", fecha y el link del
-juego con "¿ME SUPERAS?".
+Póster vertical con la estética 32 bits del juego: mar con dithering y paleta del nivel alcanzado,
+islas pixel art, jefe silueteado al fondo (si se derribó alguno), explosiones, el **P-38 grande
+inclinado con estela** y el título `ESCUADRON 1947`.
 
+Está pensado para leerse **de un vistazo en miniatura** (400 px): el puntaje es el protagonista y el
+póster tiene **6 bloques de texto o menos**:
+
+| Bloque | Contenido |
+|---|---|
+| `titulo` | `ESCUADRON` / `1947` |
+| `record` | `¡NUEVO RECORD!` (solo si corresponde) |
+| `label` | `PUNTAJE` |
+| `puntaje` | el número, ~200 px de alto |
+| `sub` | una sola línea: `NIVEL 3 · COSTA EN LLAMAS · AS DEL AIRE` (en victoria: `MISION CUMPLIDA · LEYENDA`) |
+| `cta` | `¿ME SUPERAS?` + el link del juego |
+
+- **No** lleva la fila de estadísticas con iconos, ni hi-score, ni fecha, ni `FICHAS`, ni el pie de
+  página. Los contadores de partida (`stKills`, `stShots`, `stHits`, `stBosses`, `stTime`) siguen
+  existiendo en el juego: solo dejaron de dibujarse en el póster.
+- El panel duro del puntaje se reemplazó por un **velo en bandas** (pixel art, sin bordes): menos
+  paneles y más aire para la ilustración.
+- El link se parte en `https://` + dominio para que el dominio se lea grande; sale de `SHARE_URL()`,
+  nunca `localhost` en producción.
+- El velo se dibuja en bandas planas y no con degradado: un degradado sobre 1080 px genera miles de
+  colores distintos y el PNG pasaba de 330 KB a 425 KB.
 - Glifos: la fuente pixel local **no tiene tildes** (`Ó` salía como caja), así que el póster usa
   `ESCUADRON` / `MISION` / `SUPERAS` (igual que el logo del juego).
-- Contadores nuevos por partida: enemigos derribados, disparos y aciertos (precisión %), jefes
-  derrotados y tiempo jugado. Costo nulo (contadores en variables globales).
 - El link va **una sola vez**, dentro del texto de `navigator.share` (sin `url` aparte).
 
 Verificación (`node tools/compartir.mjs`): FALLOS=0, 0 errores de consola.
 
 | Ejemplo | PNG | Tamaño | Miniatura 400 px |
 |---|---|---|---|
-| `docs/img/compartir-ejemplo-N1.png` | 1080x1920 | 330 KB | puntaje y link legibles |
-| `docs/img/compartir-ejemplo-N3.png` | 1080x1920 | 333 KB | puntaje y link legibles |
-| `docs/img/compartir-ejemplo-win.png` | 1080x1920 | 333 KB | puntaje y link legibles |
+| `docs/img/compartir-ejemplo-N1.png` | 1080x1920 | 319 KB | puntaje, nivel y link legibles |
+| `docs/img/compartir-ejemplo-N3.png` | 1080x1920 | 332 KB | puntaje, nivel y link legibles |
+| `docs/img/compartir-ejemplo-win.png` | 1080x1920 | 320 KB | puntaje, nivel y link legibles |
 
-La miniatura (`-mini400.png`) se mide por píxeles: > 10 000 px verdes en la franja del puntaje y
-> 1 000 px claros en la del link.
+La miniatura (`-mini400.png`) se mide por píxeles sobre las franjas que declara el propio póster
+(`c.__layout`): ~8 000 px verdes en la del puntaje, 870–1 340 px claros en la del nivel y ~1 350 en
+la del link. El verificador además cuenta los bloques de texto (≤ 6) y exige que no aparezca ninguna
+palabra prohibida (`HI-SCORE`, `FICHAS`, `PRECISION`, `TIEMPO`, `BAJAS`, `JEFES`,
+`ESCUADRON SOFT`) ni una fecha.
 
 #### 6.2 Muerte del jugador
 

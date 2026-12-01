@@ -22,8 +22,8 @@ OK    | contador de vidas (xN) legible | 21.5 px
 OK    | nivel de power legible | 21.5 px
 OK    | el boton pulsado queda marcado (tBtn) | tBtn=roll
 OK    | al soltar el boton se limpia el estado | tBtn=null
-OK    | pulsado: el disco se vuelve mas opaco | 161 -> 108
-OK    | suelto: el disco vuelve a su opacidad normal | 108 -> 156
+OK    | pulsado: el disco se vuelve mas opaco | 156 -> 109
+OK    | suelto: el disco vuelve a su opacidad normal | 109 -> 152
 [log] [song] PUERTO EN CALMA
 [log] [song] ARCHIPIELAGO
 OK    | icono de rizo >= 14 px css | 18.5 px
@@ -48,8 +48,8 @@ OK    | contador de vidas (xN) legible | 14 px
 OK    | nivel de power legible | 14 px
 OK    | el boton pulsado queda marcado (tBtn) | tBtn=roll
 OK    | al soltar el boton se limpia el estado | tBtn=null
-OK    | pulsado: el disco se vuelve mas opaco | 151 -> 130
-OK    | suelto: el disco vuelve a su opacidad normal | 130 -> 153
+OK    | pulsado: el disco se vuelve mas opaco | 150 -> 133
+OK    | suelto: el disco vuelve a su opacidad normal | 133 -> 156
 [log] [song] PUERTO EN CALMA
 [log] [song] ARCHIPIELAGO
 OK    | icono de rizo >= 14 px css | 37 px

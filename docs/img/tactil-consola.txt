@@ -10,7 +10,7 @@ OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
 OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
 OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
 OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.75
-OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.35
+OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.33
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
 OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
@@ -65,5 +65,5 @@ OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
 OK    | con mute la ganancia del bus de musica es 0 | mGate=0
 OK    | el bus de SFX queda intacto con el mute | sBus=1
-OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015364866703748703
-OK    | sin mute se escucha la musica | pico con musica=0.0913027673959732 vs mute=0.0014772784197703004
+OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015329435467720032
+OK    | sin mute se escucha la musica | pico con musica=0.09275947511196136 vs mute=0.0010015961015596986

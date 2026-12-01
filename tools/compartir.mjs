@@ -1,7 +1,8 @@
 /* tools/compartir.mjs
    Prueba de la imagen de compartir (poster 1080x1920) y de la Web Share API:
      - genera 3 posters de ejemplo (N1, N3, victoria) + miniaturas de 400 px
-     - verifica que el puntaje y el link se leen en la miniatura
+     - verifica que el poster tiene 6 bloques de texto o menos (nada de estadisticas)
+     - verifica que el puntaje, el nivel y el link se leen en la miniatura
      - canShare/share se invocan con un archivo PNG y el texto con el link UNA sola vez
      - fallback: descarga del PNG y apertura de wa.me
    Usa Playwright (no lo usa el juego). No modifica public/.
@@ -38,10 +39,12 @@ await page.waitForTimeout(1200);
 
 /* --- 1. posters de ejemplo generados por el codigo real --- */
 const CASOS = [
-  ['N1', {score: 12850, nivel: 1, hi: 210000, record: false, usadas: 0, victoria: false, kills: 14, bosses: 0, shots: 120, hits: 41, tiempo: 96}],
-  ['N3', {score: 186400, nivel: 3, hi: 210000, record: true, usadas: 1, victoria: false, kills: 132, bosses: 2, shots: 980, hits: 522, tiempo: 421}],
-  ['win', {score: 742900, nivel: 5, hi: 742900, record: true, usadas: 2, victoria: true, kills: 431, bosses: 5, shots: 3200, hits: 2210, tiempo: 918}]];
-for (const [n, o] of CASOS) {
+  ['N1', {score: 12850, nivel: 1, record: false, victoria: false, bosses: 0}, {nivel: 'NIVEL 1', nombre: 'MAR DEL CORAL', rango: 'RECRUTA'}],
+  ['N3', {score: 186400, nivel: 3, record: true, victoria: false, bosses: 2}, {nivel: 'NIVEL 3', nombre: 'COSTA EN LLAMAS', rango: 'AS DEL AIRE'}],
+  ['win', {score: 742900, nivel: 5, record: true, victoria: true, bosses: 5}, {nivel: 'MISION CUMPLIDA', rango: 'LEYENDA'}]];
+/* lo que NO puede aparecer en el poster (se pidio limpiar) */
+const PROHIBIDO = ['HI-SCORE', 'FICHAS', 'PRECISION', 'TIEMPO', 'BAJAS', 'JEFES', 'ESCUADRON SOFT'];
+for (const [n, o, e] of CASOS) {
   const r = await page.evaluate(o => {
     const c = shareCanvas(o);
     const grande = c.toDataURL('image/png');
@@ -53,22 +56,45 @@ for (const [n, o] of CASOS) {
     tg.imageSmoothingEnabled = true;
     tg.drawImage(c, 0, 0, t.width, t.height);
     const d = tg.getImageData(0, 0, t.width, t.height).data;
-    let verdes = 0, claros = 0;
-    for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) {
-      const k = (y*t.width+x)*4, r = d[k], g = d[k+1], b = d[k+2];
-      if (y > 290 && y < 390 && Math.abs(r-156) < 45 && Math.abs(g-204) < 45 && Math.abs(b-101) < 45)verdes++;
-      if (y > 595 && y < 680 && r > 170 && g > 170 && b > 170)claros++}
-    return {grande, mini: t.toDataURL('image/png'), w: c.width, h: c.height, verdes, claros, mw: t.width, mh: t.height};
+    const k = 400/c.width;
+    const cuenta = (y0, y1, test) => {                 // pixeles que cumplen el test en la franja
+      let n = 0;
+      const a = Math.round(y0*k), b = Math.round(y1*k);
+      for (let y = a; y < b; y++) for (let x = 0; x < t.width; x++) {
+        const p = (y*t.width+x)*4;
+        if (test(d[p], d[p+1], d[p+2])) n++}
+      return n};
+    const lay = c.__layout;
+    return {grande, mini: t.toDataURL('image/png'), w: c.width, h: c.height, mw: t.width, mh: t.height, lay, textos: c.__textos,
+      verdes: cuenta(lay.puntaje[0], lay.puntaje[1], (r, g, b) => Math.abs(r-156) < 48 && Math.abs(g-204) < 48 && Math.abs(b-101) < 48),
+      claros: cuenta(lay.link[0], lay.link[1], (r, g, b) => r > 170 && g > 170 && b > 170),
+      nivel: cuenta(lay.sub[0], lay.sub[1], (r, g, b) => r > 150 && g > 110 && b > 70)};
   }, o);
   const buf = Buffer.from(r.grande.split(',')[1], 'base64');
   fs.writeFileSync(path.join(OUT, 'compartir-ejemplo-' + n + '.png'), buf);
   const mb = Buffer.from(r.mini.split(',')[1], 'base64');
   fs.writeFileSync(path.join(OUT, 'compartir-ejemplo-' + n + '-mini400.png'), mb);
+  const textos = r.textos.map(t => t.s);
+  const bloques = [...new Set(r.textos.map(t => t.b))];
+  const todo = textos.join(' ');
+  const url = await page.evaluate(() => SHARE_URL());
   ok(r.w == 1080 && r.h == 1920, n + ': el poster es de 1080x1920', r.w + 'x' + r.h);
-  ok(buf.length < 600*1024, n + ': el PNG pesa menos de 600 KB', (buf.length/1024).toFixed(0) + ' KB');
+  ok(buf.length < 400*1024, n + ': el PNG pesa menos de 400 KB', (buf.length/1024).toFixed(0) + ' KB');
+  ok(bloques.length <= 6, n + ': el poster tiene 6 bloques de texto o menos', bloques.length + ' [' + bloques.join(', ') + ']');
+  ok(!PROHIBIDO.some(p => todo.includes(p)), n + ': sin estadisticas, hi-score ni pie de pagina', PROHIBIDO.filter(p => todo.includes(p)).join(',') || 'limpio');
+  ok(!/\d{2}\/\d{2}\/\d{4}/.test(todo), n + ': sin fecha en el poster');
+  ok(textos.includes('PUNTAJE'), n + ': el poster dice PUNTAJE');
+  ok(textos.includes(String(o.score)), n + ': el puntaje esta en el poster', String(o.score));
+  ok(textos.some(t => t.includes(e.nivel)), n + ': la linea secundaria dice ' + e.nivel, todo);
+  if(e.nombre)ok(textos.some(t => t.includes(e.nombre)), n + ': la linea secundaria dice el nombre del nivel (' + e.nombre + ')');
+  ok(textos.some(t => t.includes(e.rango)), n + ': la linea secundaria trae el rango ' + e.rango);
+  ok(textos.includes('¿ME SUPERAS?'), n + ': el poster pide ¿ME SUPERAS?');
+  ok(textos.some(t => t.includes(url.replace(/^https?:\/\//, ''))), n + ': el poster trae el link del juego', url);
+  ok((todo.match(/https?:\/\//g) || []).length <= 1, n + ': el link aparece una sola vez en el poster', todo);
   ok(r.verdes > 200, n + ': el puntaje se lee en la miniatura de 400 px', r.verdes + ' px verdes');
+  ok(r.nivel > 25, n + ': el nivel se lee en la miniatura de 400 px', r.nivel + ' px claros');
   ok(r.claros > 40, n + ': el link se lee en la miniatura de 400 px', r.claros + ' px claros');
-  console.log('PNG=' + path.join(OUT, 'compartir-ejemplo-' + n + '.png') + ' bytes=' + buf.length + ' mini=' + r.mw + 'x' + r.mh + ' verdes=' + r.verdes + ' claros=' + r.claros);}
+  console.log('PNG=' + path.join(OUT, 'compartir-ejemplo-' + n + '.png') + ' bytes=' + buf.length + ' mini=' + r.mw + 'x' + r.mh + ' bloques=' + bloques.length + ' verdes=' + r.verdes + ' nivel=' + r.nivel + ' claros=' + r.claros);}
 
 /* --- 2. share con archivo (mock de navigator.share) --- */
 const sh = await page.evaluate(() => {

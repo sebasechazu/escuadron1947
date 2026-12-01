@@ -1,8 +1,8 @@
 /* Escuadron 1947 - compartir puntaje
    Genera un poster vertical de 1080x1920 (formato estado de WhatsApp): escena
-   ilustrada del nivel alcanzado, panel de puntaje muy grande, fila de
-   estadisticas con iconos, rango y el link del juego. Se comparte con la Web
-   Share API nivel 2 (archivos).
+   ilustrada del nivel alcanzado, el puntaje enorme como protagonista, una sola
+   linea con nivel y rango, y el link del juego. Se comparte con la Web Share
+   API nivel 2 (archivos).
    Sin dependencias, sin servidor: funciona en http/https y tambien en file:// (solo descarga).
    Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico. */
 
@@ -25,9 +25,6 @@ const rankOf = sc => {
   let r = RANKS[0];
   for(const k of RANKS)if(sc >= k.min)r = k;
   return r};
-const mmss = s => {
-  const m = Math.floor(s/60), q = Math.floor(s%60);
-  return m + ':' + (q < 10 ? '0' : '') + q};
 
 /* ---------- imagen ---------- */
 function shareCanvas(o) {
@@ -40,18 +37,26 @@ function shareCanvas(o) {
   const rect = (X, Y, w, h, col) => {
     g.fillStyle = col;
     g.fillRect(X, Y, w, h)};
-  const txt = (s, X, Y, col, sz, al) => {
+  const T = [];                                   // bloques de texto del poster (los lee tools/compartir.mjs)
+  const txt = (s, X, Y, col, sz, al, blk) => {
     g.font = F(sz);
     g.textAlign = al || 'center';
     g.fillStyle = '#14101e';
     g.fillText(s, X+3, Y+3);
     g.fillStyle = col;
-    g.fillText(s, X, Y)};
+    g.fillText(s, X, Y);
+    if(blk)T.push({b: blk, s: String(s)})};
   const mix = (a, b, t) => {
     const q = mixc(RGB(a), RGB(b), t);
     return 'rgb('+q[0]+','+q[1]+','+q[2]+')'};
-  const HZ = 330;                                    // horizonte
-  const PREC = o.shots > 0 ? Math.round(o.hits/o.shots*100) : 0;
+  const velo = (y0, y1, a) => {                   // velo oscuro en bandas (pixel art, sin panel duro)
+    const n = 16, h = (y1-y0)/n;
+    for(let i = 0; i < n; i++) {
+      g.globalAlpha = a*Math.sin(i/(n-1)*Math.PI);
+      rect(0, y0+i*h, 1080, h+1, '#080a1a')}
+    g.globalAlpha = 1};
+  const HZ = 330;                                 // horizonte
+  const lay = {};                                 // zonas de texto (las mide el verificador)
 
   /* ---------- fondo: cielo + mar del nivel ---------- */
   for(let i = 0; i < 8; i++)rect(0, i*HZ/8, 1080, HZ/8+1, mix('#0c1230', L.s3, i/7));
@@ -59,9 +64,9 @@ function shareCanvas(o) {
     rect(X+14, Y, w-28, h, 'rgba(235,245,255,.9)');
     rect(X, Y+h, w, h*.8, 'rgba(235,245,255,.9)');
     rect(X+26, Y-12, w-56, h, 'rgba(235,245,255,.9)')};
-  nube(70, 62, 220, 42);
-  nube(620, 104, 280, 46);
-  nube(360, 26, 190, 34);
+  nube(30, 200, 210, 40);                          // nubes lejos del titulo
+  nube(850, 92, 240, 42);
+  nube(380, 12, 190, 34);
   rect(0, HZ, 1080, 1920-HZ, L.sea);
   for(let j = 0; j < 52; j++) {
     const y = HZ+j*32;
@@ -144,27 +149,27 @@ function shareCanvas(o) {
       g.fillStyle = col;
       g.fillText(s, X+4-i*2, Y+4-i*2)}
     g.fillStyle = '#fff';
-    g.fillText(s, X, Y)};
-  tit('ESCUADRON', 540, 128, 70);
-  tit('1947', 540, 292, 160);
-  txt(L.n + (o.victoria ? ' · MISION CUMPLIDA': ' · PUNTAJE FINAL'), 540, 350, '#ffe478', 24);
+    g.fillText(s, X, Y);
+    T.push({b: 'titulo', s})};
+  tit('ESCUADRON', 540, 118, 62);
+  tit('1947', 540, 272, 148);
 
-  /* ---------- panel del puntaje ---------- */
-  const PX = 50, PW = 980, PY = 690, PH = 660;
-  rect(PX, PY, PW, PH, 'rgba(8,10,26,.93)');
-  g.strokeStyle = '#feae34';
-  g.lineWidth = 6;
-  g.strokeRect(PX+3, PY+3, PW-6, PH-6);
-  g.strokeStyle = '#a22633';
-  g.lineWidth = 3;
-  g.strokeRect(PX+13, PY+13, PW-26, PH-26);
-  txt('PUNTAJE', 540, PY+96, '#b8c4e0', 34);
-
-  const sc = String(o.score|0), fs = 230;            // ~200 px de alto de digito
+  /* ---------- puntaje: el protagonista ---------- */
+  velo(840, 1500, .82);
+  const rk = rankOf(o.score|0);
+  if(o.record) {                                    // cinta de record
+    g.font = F(34);
+    const w = g.measureText('¡NUEVO RECORD!').width + 56;
+    rect(540-w/2, 892, w, 56, '#feae34');
+    rect(540-w/2, 892, w, 6, '#fff');
+    txt('¡NUEVO RECORD!', 540, 928, '#14101e', 34, 'center', 'record')}
+  const PY = o.record ? 1046 : 986;                // baseline de la etiqueta
+  txt('PUNTAJE', 540, PY, '#b8c4e0', 42, 'center', 'label');
+  const sc = String(o.score|0), fs = 230;
   g.font = F(fs);
-  const k = Math.min(1, (PW-120)/(sc.length*fs));
+  const k = Math.min(1, 960/(sc.length*fs));
   g.save();
-  g.translate(540, PY+330);
+  g.translate(540, PY+230);
   g.scale(k, 1);
   g.font = F(fs);
   g.textAlign = 'center';
@@ -175,121 +180,69 @@ function shareCanvas(o) {
   g.fillStyle = 'rgba(255,255,255,.28)';
   g.fillText(sc, 0, -4);
   g.restore();
+  T.push({b: 'puntaje', s: sc});
+  lay.puntaje = [PY+60, PY+252];
+  rect(540-140, PY+268, 280, 5, '#feae34');
 
-  rect(PX+60, PY+382, PW-120, 4, '#feae34');
-
-  /* rango con medalla */
-  const rk = rankOf(o.score|0);
-  g.font = F(44);
-  const rw = g.measureText(rk.n).width;
-  const medalla = (X, Y) => {                  // medalla con cinta: disco + estrella
-    rect(X+7, Y+28, 7, 20, '#a22633');
-    rect(X+26, Y+28, 7, 20, '#a22633');
-    g.fillStyle = rk.c;
-    g.beginPath();
-    g.arc(X+20, Y+16, 17, 0, 7);
-    g.fill();
-    g.fillStyle = '#ffe478';
-    g.beginPath();
-    g.arc(X+20, Y+16, 12, 0, 7);
-    g.fill();
-    g.fillStyle = rk.c;
-    rect(X+18, Y+6, 4, 20, rk.c);
-    rect(X+12, Y+12, 16, 4, rk.c);
-    rect(X+15, Y+9, 10, 10, rk.c)};
-  medalla(540-rw/2-62, PY+430);
-  medalla(540+rw/2+30, PY+430);
-  txt(rk.n, 540, PY+478, rk.c, 44);
-
-  txt('HI-SCORE', PX+44, PY+560, '#b8c4e0', 26, 'left');
-  txt(String(o.hi|0), PX+PW-44, PY+560, '#feae34', 34, 'right');
-  const d = new Date(), mes = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-  txt(d.getDate()+'/'+mes[d.getMonth()]+'/'+d.getFullYear(), PX+44, PY+618, '#8f96a8', 22, 'left');
-  txt('FICHAS '+(o.usadas|0)+'/'+FICHAS, PX+PW-44, PY+618, '#8f96a8', 22, 'right');
-
-  if(o.record) {                                    // cinta de record
-    rect(540-250, PY-30, 500, 56, '#feae34');
-    rect(540-250, PY-30, 500, 6, '#fff');
-    g.font = F(36);
-    g.textAlign = 'center';
+  /* ---------- una sola linea: nivel y rango ---------- */
+  const SY = PY+360;
+  const parts = o.victoria ? [['MISION CUMPLIDA', '#ffe478'], ['· ' + rk.n, rk.c]]
+                            : [['NIVEL ' + (o.nivel|0), '#ffe478'], ['· ' + L.n, '#ffffff'], ['· ' + rk.n, rk.c]];
+  g.font = F(34);
+  let w = 0;
+  for(const p of parts)w += g.measureText(p[0]).width;
+  let ss = 34;
+  while(w > 1010 && ss > 18) {
+    ss -= 2;
+    g.font = F(ss);
+    w = 0;
+    for(const p of parts)w += g.measureText(p[0]).width}
+  let X = 540 - w/2;
+  for(const p of parts) {
+    const pw = g.measureText(p[0]).width;
+    g.textAlign = 'left';
     g.fillStyle = '#14101e';
-    g.fillText('¡NUEVO RECORD!', 540, PY+8)}
+    g.fillText(p[0], X+3, SY+3);
+    g.fillStyle = p[1];
+    g.fillText(p[0], X, SY);
+    T.push({b: 'sub', s: p[0]});
+    X += pw}
+  g.textAlign = 'center';
+  lay.sub = [SY-ss, SY+12];
 
-  /* ---------- fila de estadisticas con iconos ---------- */
-  const ico = (X, Y, k) => {                        // iconos pixel art 32x32
-    const R = (a, b, w, h, col) => rect(X+a, Y+b, w, h, col);
-    if(k == 0) {                                   // nivel: bandera
-      R(4, 2, 4, 28, '#c8d0dc');
-      R(8, 2, 18, 12, '#e43b44');
-      R(8, 2, 10, 5, '#fff')}
-    else if(k == 1) {                              // bajas: caza
-      R(12, 4, 8, 22, '#9ccc65');
-      R(2, 12, 28, 6, '#5f9e3a');
-      R(12, 26, 8, 4, '#feae34')}
-    else if(k == 2) {                              // jefes: avion ancho
-      R(14, 6, 6, 20, '#c8d0dc');
-      R(0, 12, 32, 6, '#a22633');
-      R(2, 18, 10, 4, '#f77622')}
-    else if(k == 3) {                              // precision: mira
-      R(14, 0, 4, 12, '#7ff0ff');
-      R(14, 20, 4, 12, '#7ff0ff');
-      R(0, 14, 12, 4, '#7ff0ff');
-      R(20, 14, 12, 4, '#7ff0ff');
-      R(12, 12, 8, 8, '#fff')}
-    else if(k == 4) {                              // fichas: moneda
-      R(8, 0, 16, 4, '#ffe478');
-      R(4, 4, 24, 24, '#feae34');
-      R(8, 8, 16, 16, '#ffe478');
-      R(12, 12, 8, 8, '#feae34')}
-    else {                                         // tiempo: reloj
-      R(8, 0, 16, 4, '#c8d0dc');
-      R(4, 4, 24, 24, '#c8d0dc');
-      R(8, 8, 16, 16, '#14101e');
-      R(14, 10, 4, 8, '#fff');
-      R(16, 14, 8, 4, '#fff')}};
-  const stats = [
-    ['NIVEL', String(o.nivel|0)],
-    ['BAJAS', String(o.kills|0)],
-    ['JEFES', String(o.bosses|0)],
-    ['PRECISION', PREC+'%'],
-    ['FICHAS', (o.usadas|0)+'/'+FICHAS],
-    ['TIEMPO', mmss(o.tiempo|0)]];
-  for(let i = 0; i < stats.length; i++) {
-    const cx = 12+i*172+86;
-    ico(cx-16, 1400, i);
-    txt(stats[i][0], cx, 1466, '#b8c4e0', 16);
-    txt(stats[i][1], cx, 1518, '#fff', 32)}
-
-  /* ---------- abajo: link y llamado ---------- */
-  txt('¿ME SUPERAS?', 540, 1612, '#feae34', 46);
-  rect(40, 1650, 1000, 160, 'rgba(8,10,26,.9)');
+  /* ---------- llamado y link ---------- */
+  velo(1560, 1920, .72);
+  txt('¿ME SUPERAS?', 540, 1656, '#feae34', 56, 'center', 'cta');
+  rect(60, 1696, 960, 148, 'rgba(8,10,26,.92)');
   g.strokeStyle = '#3fa9e0';
   g.lineWidth = 5;
-  g.strokeRect(42.5, 1652.5, 995, 155);
-  txt('JUGÁ EN', 540, 1700, '#7ff0ff', 26);
+  g.strokeRect(62.5, 1698.5, 955, 143);
   const url = o.url || SHARE_URL();
-  let usz = 34;
+  const sl = url.indexOf('://');
+  if(sl >= 0)txt(url.slice(0, sl+3), 540, 1742, '#7ff0ff', 24, 'center', 'cta');
+  const host = sl >= 0 ? url.slice(sl+3) : url;
+  let usz = 44;
   g.font = F(usz);
-  while(g.measureText(url).width > 940 && usz > 16) {
+  while(g.measureText(host).width > 900 && usz > 18) {
     usz -= 2;
     g.font = F(usz)}
-  txt(url, 540, 1754, '#fff', usz);
-  txt('ESCUADRON 1947 · 1947 ESCUADRON SOFT', 540, 1796, '#5a6488', 18);
+  txt(host, 540, 1806, '#fff', usz, 'center', 'cta');
+  lay.link = [1720, 1820];
 
   /* ---------- franja inferior ---------- */
-  rect(0, 1856, 1080, 64, '#14101e');
-  rect(0, 1856, 1080, 6, L.s2);
-  for(let i = 0; i < 12; i++)rect(30+i*86, 1876, 56, 24, i%2 ? '#feae34': '#a22633');
+  rect(0, 1864, 1080, 56, '#14101e');
+  rect(0, 1864, 1080, 6, L.s2);
+  for(let i = 0; i < 12; i++)rect(30+i*86, 1882, 56, 22, i%2 ? '#feae34': '#a22633');
+  c.__textos = T;
+  c.__layout = lay;
   return c}
-
 /* ---------- compartir ---------- */
 function dataURLtoBlob(u) {
   const b = atob(u.split(',')[1]), n = b.length, a = new Uint8Array(n);
   for(let i = 0; i < n; i++)a[i] = b.charCodeAt(i);
   return new Blob([a], {type: 'image/png'})}
 function shareOpts() {
-  return {score: score|0, nivel: lvl+1, hi: hi|0, record: recordNuevo, usadas: contUsed, victoria: st == 'win',
-    kills: stKills|0, bosses: stBosses|0, shots: stShots|0, hits: stHits|0, tiempo: Math.round(stTime*10)/10}}
+  return {score: score|0, nivel: lvl+1, record: recordNuevo, victoria: st == 'win'}}
 function descargarShare(o) {
   const c = shareCanvas(o || shareOpts());
   const a = document.createElement('a');
