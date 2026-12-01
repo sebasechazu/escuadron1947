@@ -187,7 +187,7 @@ function world() {
   x.globalAlpha = 1;
   for(const e of en)if(!e.D.ground&&e.t >= 0&&e.hp>0)ds(e.spr.s, e.x+10, e.y+14, e.rot);
   if(boss&&!boss.sea&&!boss.dying)ds(boss.spr.s, boss.x+18, boss.y+26);
-  const showP = st != 'title'&&pl.dead <= 0&&!(pl.inv>0&&Math.floor(T*20)%2);
+  const showP = st != 'title'&&pl.dead <= 0&&!(pl.inv>0&&Math.floor(T*14)%2);
   let ps = supScale(), pc = 1;
   if(st == 'go')ps = 1+Math.min(1, goT/GOF)*.55;      // el avion crece al acelerar
   if(pl.roll>0) {

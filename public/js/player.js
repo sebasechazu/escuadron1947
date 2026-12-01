@@ -5,7 +5,7 @@
 /* ---------- jugador ---------- */
 const PCAP = [2, 3, 4, 6, 7], pcap = () => PCAP[lvl];   // un escalon de power por nivel (curva pareja)
 function fire() {
-  const X = pl.x, Y = pl.y-8, B = (dx, a, d = 1) => pb.push({x: X+dx, y: Y, vx: Math.sin(a)*340, vy: -Math.cos(a)*340, d});
+  const X = pl.x, Y = pl.y-8, B = (dx, a, d = 1) => { stShots++; pb.push({x: X+dx, y: Y, vx: Math.sin(a)*340, vy: -Math.cos(a)*340, d})};
   const m = pw >= 7 ? 1.2: 1;
   pl.mf = .05;
   B(-3, 0, m);
@@ -28,23 +28,36 @@ function missiles(dt) {
   pl.mc = pw >= 7?.45: .6;
   pl.ms=-(pl.ms||1);
   const S2 = pw >= 7 ? [-1, 1]: [pl.ms];
-  for(const s2 of S2)pb.push({x: pl.x+s2*8, y: pl.y, vx: s2*50, vy: -110, d: 1.5, ms: 1, lf: 2.2})}
+  for(const s2 of S2) { stShots++; pb.push({x: pl.x+s2*8, y: pl.y, vx: s2*50, vy: -110, d: 1.5, ms: 1, lf: 2.2})}}
+/* muerte del jugador: hit-stop corto -> explosion grande con fragmentos y humo
+   -> el avion desaparece -> pausa -> reaparicion entrando desde abajo con invulnerabilidad */
+function dieBoom(X, Y) {
+  boom(X, Y, 4);
+  fx.push({k: 'ring', x: X, y: Y, t: 0, m: .55, r: 30});
+  for(let i = 0; i < 24; i++) {
+    const a = rnd()*6.28, v = 45+rnd()*140;
+    fx.push({k: 'p', x: X+(rnd()-.5)*12, y: Y+(rnd()-.5)*12, vx: Math.cos(a)*v, vy: Math.sin(a)*v, t: 0, m: .45+rnd()*.55, z: 2+rnd()*3})}
+  for(let i = 0; i < 9; i++)
+    fx.push({k: 'sm', x: X+(rnd()-.5)*18, y: Y+(rnd()-.5)*18, vx: (rnd()-.5)*16, vy: -16-rnd()*28, t: -rnd()*.18, m: 1.1+rnd()*.8, z: 4+rnd()*4, f: 1})}
 function die() {
-  boom(pl.x, pl.y, 3);
+  dieBoom(pl.x, pl.y);
   sfx('die');
-  pl.dead = 1.8;
+  pl.dead = 1.7;
   pl.sup = 0;
   pl.roll = 0;
   pl.bk = 0;
-  pl.flash = .16;
+  pl.flash = 0;        // sin plano blanco: el avion desaparece y queda la explosion
+  pl.mf = 0;
+  pb = [];             // las balas del jugador no siguen saliendo despues del impacto
   lives--;
-  flashT = .35;
+  flashT = .1;         // destello sutil (antes tapaba media pantalla)
   shake = Math.max(shake, 7);
-  freeze = .11;
+  freeze = .09;        // hit-stop corto
   pw = Math.max(1, pw-1);
   rolls = 3;
   eb = []}
 function plUpd(dt) {
+  pl.flash = Math.max(0, pl.flash-dt);   // el flash se apaga siempre (antes quedaba pegado al reaparecer)
   if(pl.dead>0) {
     pl.dead -= dt;
     if(pl.dead <= 0) {
@@ -64,8 +77,12 @@ function plUpd(dt) {
           setSong('over')}
         return}
       pl.x = W/2;
-      pl.y = H-40;
-      pl.inv = 2.5}
+      pl.y = H+34;       // reaparece entrando desde abajo
+      entryT = .9;
+      pl.inv = 2.5;
+      pl.flash = 0;
+      pl.cool = 0;
+      pl.mf = 0}
     return}
   if(entryT > 0) {                        // entrada al nivel: el avion baja desde abajo
     entryT -= dt;
@@ -90,7 +107,6 @@ function plUpd(dt) {
   pl.inv -= dt;
   pl.roll -= dt;
   pl.cool -= dt;
-  pl.flash = Math.max(0, pl.flash-dt);
   const firing = (K.KeyZ||K.Space||K.KeyJ||touchMode)&&pl.roll <= 0&&pl.sup <= 0&&st == 'play';
   if(firing&&pl.cool <= 0) {
     fire();

@@ -7,10 +7,11 @@ let hi = 0, hiDirty = 0, hiT = 0;
 try {
   hi=+localStorage.getItem('esc1947hi')||0}
 catch(e) {}
-let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, rolls = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1;
+let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, rolls = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, warnShow = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, edgeT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1, fdt = 0;
 const GOF = 1.25;                           // duracion del vuelo de salida entre niveles (s)
 let COAST = null, DECO = [], bombs = 1, menuI = 0, menuScr = 'main', optFrom = 'main', base = 0, lvScore = 0, lvScores = [], tally = null, dk = null, canInstall = false;
 let fichas = FICHAS, contUsed = 0, contT = 0, finSel = 0, finMsg = '', recordNuevo = 0, hiIni = 0;   // creditos de la partida y pantallas finales
+let stKills = 0, stShots = 0, stHits = 0, stBosses = 0, stTime = 0;   // estadisticas de la partida (imagen de compartir)
 let pl = {x: W/2, y: H-40, inv: 0, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, flash: 0}, pb = [], eb = [], en = [], fx = [], it = [], gr = [], cl = [], groups = {}, SEA = seaTile(LV[0]), ISL = [];
 function startLevel(i) {
   lvl = i;
@@ -28,6 +29,7 @@ function startLevel(i) {
   lvT = 0;
   spawnT = 3;
   warn = 0;
+  warnShow = 0;
   rolls = 3;
   gr = [];
   groups = {};
@@ -55,6 +57,7 @@ function newGame() {
   recordNuevo = 0;
   hiIni = hi;                        // hi-score al empezar: sirve para avisar "NUEVO RECORD"
   lvScores = [];
+  stKills = stShots = stHits = stBosses = stTime = 0;   // las estadisticas se resetean por partida
   lives = 2;
   pw = 1;
   nextX = 30000;
@@ -165,6 +168,7 @@ const keep = (a, p) => {
 function update(dt) {
   music(dt);
   shake = Math.max(0, shake-dt*12);
+  edgeT = Math.max(0, edgeT-dt);
   if(hiDirty) {
     hiT -= dt;
     if(hiT <= 0) {
@@ -191,7 +195,7 @@ function update(dt) {
     return}
   if(st == 'over') {                 // pantalla CONTINUAR: quedan fichas
     bgUpd(dt);
-    fxUpd(dt);
+    fxUpd(fdt);
     contT -= dt;
     if(contT <= 0) {
       terminar();
@@ -205,7 +209,7 @@ function update(dt) {
     return}
   if(st == 'final'||st == 'win') {        // pantalla PUNTAJE FINAL / victoria
     bgUpd(dt);
-    fxUpd(dt);
+    fxUpd(fdt);
     if(st == 'win'&&rnd()<dt*3)boom(20+rnd()*(W-40), 40+rnd()*160, 1);
     if(KP.ArrowUp||KP.KeyW) {
       finSel = (finSel+FIN_OPTS.length-1)%FIN_OPTS.length;
@@ -228,7 +232,7 @@ function update(dt) {
     goT += dt;
     bgMul = 1+Math.min(1, goT/.8)*3.2;      // parallax acelerado
     bgUpd(dt);
-    fxUpd(dt);
+    fxUpd(fdt);
     const u = Math.min(1, goT/GOF);
     pl.y -= (150+800*u*u)*dt;
     pl.x += (W/2-pl.x)*Math.min(1, dt*3);
@@ -248,6 +252,7 @@ function update(dt) {
     return}
   const L = LV[lvl];
   lvT += dt;
+  stTime += dt;          // tiempo jugado (contador de la imagen de compartir)
   bgUpd(dt);
   if(banner&&(banner.t -= dt) <= 0)banner = null;
   if(st == 'play'&&!boss&&pIdx<PT.length&&lvT >= PT[pIdx]&&warn <= 0) {
@@ -256,6 +261,7 @@ function update(dt) {
   if(st == 'play'&&!boss) {
     if(warn>0) {
       warn -= dt;
+      warnShow -= dt;
       if(warn <= 0) {
         warn = 0;
         boss = makeBoss(L.boss);
@@ -269,6 +275,7 @@ function update(dt) {
     } else
     if(warn <= 0&&(!en.some(e=>!e.D.ground)||lvT>L.len+6)) {
       warn = 3;
+      warnShow = 1.1;   // la alerta de jefe dura ~1 s: no tapa el campo
       sfx('warn')}
   }
   if(st == 'clear'&&tally) {
@@ -349,6 +356,7 @@ function update(dt) {
     for(const e of en) {
       if(e.t<0||e.hp <= 0)continue;
       if(Math.abs(b.x-e.x)<e.D.r+2&&Math.abs(b.y-e.y)<(e.D.rh||e.D.r)+3) {
+        stHits++;
         e.hp -= b.d;
         e.fl = .06;
         b.gone = 1;
@@ -360,6 +368,7 @@ function update(dt) {
       b.gone = 1;
       spark(b.x, b.y);
       if(boss.on) {
+        stHits++;
         boss.hp -= b.d;
         if(boss.fl<-.08)boss.fl = .04;
         if(boss.hp <= 0)killBoss()}
@@ -409,7 +418,7 @@ function update(dt) {
     }
     if(o.y>H+10)o.gone = 1}
   keep(it, o=>!o.gone);
-  fxUpd(dt)}
+  fxUpd(fdt)}
 function fxUpd(dt) {
   for(const f of fx) {
     f.t += dt;

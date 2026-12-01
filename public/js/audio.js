@@ -161,6 +161,9 @@ function sfx(k) {
     break;
     case'warn': for(let i = 0;i<4;i++)tone(700, .3, 'square', .07, n+i*.6, .6);
     break;
+    case'phase': tone(520, .08, 'square', .07, n);   // aviso de fase del jefe: dos pitidos cortos
+    tone(820, .12, 'square', .06, n+.11);
+    break;
     case'die': nz(1.2, .45, n, 600);
     tone(420, .8, 'sawtooth', .12, n, .1);
     break

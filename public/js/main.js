@@ -8,9 +8,11 @@ function frame(now) {
   last = now;
   T += raw;
   let dt = raw;
+  fdt = raw;
   if(freeze>0) {
     freeze -= raw;
-    dt = 0}
+    dt = 0;
+    fdt = raw*.55}   // hit-stop: el mundo se congela pero los efectos siguen (la explosion no queda a medias)
   try {
     update(dt);
     render()}

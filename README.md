@@ -75,10 +75,14 @@ Sin fichas aparece la **PUNTAJE FINAL** (nivel alcanzado, puntaje, hi-score, `NU
 fichas usadas) con tres botones: **COMPARTIR**, **REINTENTAR** y **MENU** (también con flechas +
 `Enter`). La pantalla de victoria tiene los mismos botones.
 
-**COMPARTIR** genera una imagen vertical de **1080×1920** (formato estado de WhatsApp) con el
-puntaje y la usa con la Web Share API (WhatsApp, Estado, etc.). Si el navegador no puede compartir
-archivos, se **descarga el PNG** y se abre `wa.me` con el texto; en escritorio además se copia el
-enlace al portapapeles. El hi-score sigue guardándose en `localStorage`.
+**COMPARTIR** genera un **póster vertical de 1080×1920** (formato estado de WhatsApp): título
+grande, mar pixel art con la paleta del nivel alcanzado, islas, jefe silueteado, el P-38 con estela,
+el **puntaje en números enormes** (~200 px de alto), una **fila de estadísticas con iconos** (nivel,
+bajas, jefes, precisión, fichas y tiempo), el rango con medalla (RECRUTA → LEYENDA), la cinta de
+"¡NUEVO RECORD!" y el link del juego con "¿ME SUPERAS?". La imagen se comparte con la Web Share API
+(WhatsApp, Estado, etc.) y el link va **una sola vez**, dentro del texto. Si el navegador no puede
+compartir archivos, se **descarga el PNG** y se abre `wa.me` con el texto; en escritorio además se
+copia el enlace al portapapeles. El hi-score sigue guardándose en `localStorage`.
 
 ### Botones en pantalla
 
@@ -141,7 +145,9 @@ tools/
   verificar.mjs       # simulacion de balance, curva de dificultad (jefes), TTK por enemigo, spawns de barcos, pico de audio y capturas
   spawns.mjs          # 2000 spawns de barcos por nivel: 0 solapamientos y 0 sobre tierra
   creditos.mjs        # sistema de 3 fichas: 3 continues -> PUNTAJE FINAL, sin doble gasto
-  compartir.mjs       # imagen 1080x1920 + Web Share API + fallbacks (descarga y wa.me)
+  compartir.mjs       # poster 1080x1920 + miniaturas + Web Share API + fallbacks (descarga y wa.me)
+  muerte.mjs          # tira de frames de la muerte del jugador en 6 situaciones (+ antes/después)
+  fase.mjs            # cambio de fase de los jefes: sin cartel a pantalla completa + señales discretas
   version.mjs         # hashea public/ y escribe VERSION + assets en public/sw.js (antes de cada deploy)
   iconos.mjs          # genera public/icons/ con el sprite del avión del juego
   pwa-verificar.mjs   # verifica la PWA: registro, instalabilidad, offline y auto-actualización
@@ -154,6 +160,12 @@ package.json          # scripts npm (serve, version, iconos, pwa, deploy) — si
 - `docs/ANALISIS.md` — 20 hallazgos priorizados (P0 bugs / P1 game-feel / P2 rendimiento) con la línea y el fix.
 - `docs/MEJORAS.md` — detalle de lo implementado + backlog.
 - `docs/img/` — capturas `antes-*` (versión original) y `despues-*` (actual), más `*-consola.txt`.
+- `docs/img/compartir-ejemplo-{N1,N3,win}.png` (+ `-mini400.png`) — los tres posters de compartir y
+  cómo se ven en miniatura de 400 px.
+- `docs/img/muerte-antes.png` / `muerte-despues.png` — hojas de frames de la muerte del jugador
+  antes y después del arreglo (y `muerte-*-<situación>.png` con la tira completa de cada una).
+- `docs/img/fase-b1..b5.png` / `fase-alerta.png` — las señales discretas del cambio de fase de cada
+  jefe y la alerta compacta.
 - `docs/img/pwa-*.png` + `pwa-verificacion.txt` — evidencia de la PWA: arranque offline, aviso de versión
   nueva y salida completa de `npm run pwa`.
 - `docs/img/tactil-*.png` + `tactil-consola.txt` + `tactil-medidas.json` — evidencia de los botones táctiles:

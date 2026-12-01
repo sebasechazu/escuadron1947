@@ -669,3 +669,109 @@ enlace. PNG de ejemplo generado por el código real: `docs/img/compartir-ejemplo
 | `node tools/hud.mjs` / `dano.mjs` / `transicion.mjs` / `audio-check.mjs` | siguen pasando (FALLOS=0). El `hud.mjs` ahora promedia un área 3×3 en vez de 1 píxel al medir el botón de rizo: el oleaje de fondo hacía la medida de 1 píxel frágil |
 
 
+
+### 6. Poster de compartir + muerte del jugador + fases de los jefes
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/share.js` | Poster 1080x1920 rediseñado: escena ilustrada del nivel, panel de puntaje con dígitos de ~200 px, fila de estadísticas con iconos, rango con medalla, cinta de record, fecha y link grande |
+| `public/js/game.js` | Contadores de partida (`stKills`, `stShots`, `stHits`, `stBosses`, `stTime`) reseteados en `newGame()`; `edgeT` (borde rojo) y `warnShow` (alerta de jefe) |
+| `public/js/player.js` | `die()` reescrito: hit-stop corto, explosión grande con fragmentos y humo, las balas del jugador se limpian, reaparición entrando desde abajo; `pl.flash` se apaga siempre |
+| `public/js/enemies.js` | El cambio de fase del jefe **ya no setea `banner`**: destello de la barra, etiqueta pequeña con fade, borde rojo pulsante, sacudida suave y SFX corto `'phase'` |
+| `public/js/hud.js` | Barra de vida del jefe con marcas de fase y color por fase; etiqueta `FASE n`/`FURIA FINAL` chica arriba; alerta de jefe compacta (132x30 px, arriba, ~1 s) en vez de la franja a pantalla completa |
+| `public/js/render.js` | Parpadeo de invulnerabilidad a 7 Hz (antes 10 Hz, parpadeo errático) |
+| `public/js/main.js` | `fdt`: durante el hit-stop el mundo se congela pero los efectos siguen (la explosión ya no queda congelada a medias) |
+| `public/js/audio.js` | SFX `'phase'` (dos pitidos cortos) para el cambio de fase |
+| `tools/muerte.mjs` | **Nuevo**: tira de frames cada ~50 ms de la muerte en 6 situaciones + hojas antes/después |
+| `tools/fase.mjs` | **Nuevo**: verifica que el cambio de fase no setea `banner` y que la alerta ocupa < 10% del campo; captura una imagen por jefe |
+
+#### 6.1 Poster de compartir (1080x1920)
+
+Antes era una captura del puntaje final (panel chico, mucho fondo vacío, el avión recortado). Ahora es
+un **póster**: título grande, mar con dithering y paleta del nivel alcanzado, islas pixel art, jefe
+silueteado al fondo (si se derribó alguno), explosiones, el **P-38 grande inclinado con estela**, panel
+de puntaje con el número ocupando casi todo el ancho (dígitos de ~200 px de alto), **fila de
+estadísticas con iconos** (nivel, bajas, jefes, precisión %, fichas, tiempo), **rango con medalla**
+(RECRUTA → PILOTO → ACE → AS DEL AIRE → LEYENDA), cinta de "¡NUEVO RECORD!", fecha y el link del
+juego con "¿ME SUPERAS?".
+
+- Glifos: la fuente pixel local **no tiene tildes** (`Ó` salía como caja), así que el póster usa
+  `ESCUADRON` / `MISION` / `SUPERAS` (igual que el logo del juego).
+- Contadores nuevos por partida: enemigos derribados, disparos y aciertos (precisión %), jefes
+  derrotados y tiempo jugado. Costo nulo (contadores en variables globales).
+- El link va **una sola vez**, dentro del texto de `navigator.share` (sin `url` aparte).
+
+Verificación (`node tools/compartir.mjs`): FALLOS=0, 0 errores de consola.
+
+| Ejemplo | PNG | Tamaño | Miniatura 400 px |
+|---|---|---|---|
+| `docs/img/compartir-ejemplo-N1.png` | 1080x1920 | 330 KB | puntaje y link legibles |
+| `docs/img/compartir-ejemplo-N3.png` | 1080x1920 | 333 KB | puntaje y link legibles |
+| `docs/img/compartir-ejemplo-win.png` | 1080x1920 | 333 KB | puntaje y link legibles |
+
+La miniatura (`-mini400.png`) se mide por píxeles: > 10 000 px verdes en la franja del puntaje y
+> 1 000 px claros en la del link.
+
+#### 6.2 Muerte del jugador
+
+**Causa raíz** (varios defectos encadenados en `die()` / `plUpd()` / `world()`):
+
+1. `flashT = .35` encendía el **flash blanco a pantalla completa** (60% de opacidad) que tapaba el
+   campo durante el hit-stop y 0.35 s más.
+2. El hit-stop congelaba **los efectos** (`fxUpd` recibía `dt = 0`): la explosión quedaba
+   congelada a medias.
+3. `pl.flash = .16` **nunca se decrementaba** mientras el avión estaba muerto (el `return` temprano
+   de `plUpd` lo saltaba) y no se limpiaba al reaparecer: el avión volvía **blanco** al reaparecer.
+4. Las **balas del jugador seguían volando** después del impacto (`pb` no se limpiaba).
+5. La reaparición era **instantánea en `H-40`**, sin entrada desde abajo, con parpadeo de
+   invulnerabilidad a 10 Hz (errático).
+6. La explosión era chica (`boom(..., 3)`) y sin fragmentos ni humo.
+
+**Arreglo**: hit-stop de 0.09 s donde el mundo se congela pero la explosión sigue; `dieBoom()`
+(explosión grande + onda + 24 fragmentos + 9 humos); `flashT = .1`; `pb = []`; `pl.flash` se
+apaga siempre; reaparición **entrando desde abajo** (`entryT = .9`, `pl.y = H+34`) con
+invulnerabilidad 2.5 s parpadeando a 7 Hz.
+
+Verificación (`node tools/muerte.mjs`): FALLOS=0, 0 errores de consola, en **6 situaciones**:
+disparando, con rizo activo, con la bomba especial, con jefe en pantalla, en el primer frame del
+nivel (`entryT`) y justo después de puntuar. En las 6 el avión vuelve a la vida con invulnerabilidad
+y sin glitches.
+
+| Evidencia | Archivo |
+|---|---|
+| Hoja de 8 frames del impacto (antes) | `docs/img/muerte-antes.png` |
+| Hoja de 8 frames del impacto (después) | `docs/img/muerte-despues.png` |
+| Tiras de 60 frames por situación | `docs/img/muerte-{antes,despues}-{disparando,rizo,bomba,jefe,entrada,puntaje}.png` |
+
+La hoja "antes" se genera con `--viejo=1`, que repone a mano la muerte y la reaparición previas al
+arranque en la misma build.
+
+#### 6.3 Fases de los jefes (sin cartel a pantalla completa)
+
+El cambio de fase seteaba `banner = {a: 'FASE n', t: 1.6}`, que el HUD dibujaba como una franja de
+54 px a todo lo ancho en el medio del campo. Ahora el bloque de cambio de fase **no toca `banner`**:
+destello corto de la barra de vida (blanco, 0.5 s), **marcas de fase** sobre la barra, **color por
+fase** (verde → amarillo → naranja → rojo), etiqueta **`FASE n`/`FURIA FINAL`** de 8 px arriba de la
+barra con fade, **borde rojo pulsante**, sacudida suave y el SFX `'phase'`. En N5 la FURIA FINAL
+mantiene el borde rojo pulsando suave, sin cartel.
+
+La alerta de jefe ("ALERTA") pasó de una franja a pantalla completa que parpadeaba 3 s a una caja
+compacta de **132x30 px** arriba del todo, visible **~1 s**.
+
+Verificación (`node tools/fase.mjs`): FALLOS=0, 0 errores de consola.
+
+| Chequeo | Resultado |
+|---|---|
+| El cambio de fase no setea `banner` (estado + código) | OK en b1..b5 |
+| La alerta ocupa < 10% del campo | 3.4% |
+| Capturas | `docs/img/fase-b1..b5.png`, `docs/img/fase-alerta.png` |
+
+#### 6.4 Verificación
+
+| Comando | Resultado |
+|---|---|
+| `node tools/compartir.mjs` | 3 posters + miniaturas, share con 1 PNG, link una sola vez, FALLOS=0 |
+| `node tools/muerte.mjs` | 6 situaciones de muerte sin glitches, FALLOS=0 |
+| `node tools/fase.mjs` | sin cartel de fase, alerta < 10%, FALLOS=0 |
+| `node tools/tactil.mjs` / `hud.mjs` / `dano.mjs` / `transicion.mjs` / `creditos.mjs` / `audio-check.mjs` | siguen pasando (FALLOS=0) |
+

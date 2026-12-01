@@ -166,6 +166,7 @@ function shoot(e) {
     aim(e.x, e.y, sp)}
 }
 function kill(e) {
+  stKills++;
   addScore(e.D.sc);
   boom(e.x, e.y, e.type == 'carrier' ? 3: e.D.hp>5 ? 2: 1);
   if(e.type == 'carrier')for(let i = 0;i<4;i++)boom(e.x+(rnd()-.5)*30, e.y+(rnd()-.5)*90, 1);
@@ -188,7 +189,7 @@ function drop(X, Y, k) {
 const BSPR = {b1: BS1, b2: BS2, b3: BS3, b4: BS4, b5: BS5};
 function makeBoss(k) {
   const C = BOSS[k], spr = BSPR[k];
-  return{k, spr, hp: C.hp, max: C.hp, ty: C.ty, x: W/2, y: -spr.height/2, t: 0, mt: 0, on: 0, T: [1, 1.5, 2.5, 3], ph: -1, fl: 0, sea: 0, w: spr.width, h: spr.height, ti: 0, ts: 0, dying: 0, db: 0, sm: 0, rd: rnd()<.5 ? 1: -1, eng: spr.eng||null}
+  return{k, spr, hp: C.hp, max: C.hp, ty: C.ty, x: W/2, y: -spr.height/2, t: 0, mt: 0, on: 0, T: [1, 1.5, 2.5, 3], ph: 0, phT: 0, phF: 0, fl: 0, sea: 0, w: spr.width, h: spr.height, ti: 0, ts: 0, dying: 0, db: 0, sm: 0, rd: rnd()<.5 ? 1: -1, eng: spr.eng||null}
 }
 const DIE = 3.2;
 const BT = [];
@@ -200,6 +201,8 @@ function escorts(t, sp) {
 function bossUpd(b, dt) {
   b.t += dt;
   b.fl -= dt;
+  b.phT = Math.max(0, b.phT-dt);
+  b.phF = Math.max(0, b.phF-dt);
   const hp = Math.max(0, b.hp/b.max);
   b.sm -= dt;
   if(b.sm <= 0&&(hp<.6||b.dying>0)) {
@@ -251,11 +254,16 @@ function bossUpd(b, dt) {
     b.ph = ph;
     T[0] = T[1] = T[2] = T[3] = .9/cad;
     eb = [];
-    sfx('warn');
-    flashT = .15;
+    /* cambio de fase: se~nales discretas (nada de cartel a pantalla completa):
+       destello de la barra + etiqueta pequena junto a la barra + borde rojo + sacudida suave */
     const last = ph == f-1;
-    banner = {a: b.k == 'b5' ? (last ? 'FURIA FINAL': 'FASE '+(ph+1)): f > 2 ? 'FASE '+(ph+1): 'FURIA', b: '', t: 1.6};
-    if(b.k == 'b5')shake = 6}
+    b.phT = 1.2;
+    b.phF = .5;
+    b.phLabel = last && b.k == 'b5' ? 'FURIA FINAL': 'FASE '+(ph+1);
+    edgeT = last ? .9: .55;
+    shake = Math.max(shake, last ? 5: 3);
+    sfx('phase')}
+  if(b.k == 'b5'&&ph == f-1&&b.dying <= 0)edgeT = Math.max(edgeT, .5);   // FURIA FINAL: borde rojo pulsante suave
   switch(b.k) {
     case'b1':                       // HALCON VERDE: rafaga dirigida y anillos
     if(T[0] <= 0) {
@@ -357,6 +365,7 @@ function bossUpd(b, dt) {
     }}
 }
 function killBoss() {
+  stBosses++;
   boss.dying = DIE;
   boss.hp = 0;
   eb = [];

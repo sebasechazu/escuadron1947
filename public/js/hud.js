@@ -84,20 +84,46 @@ function hud() {
     if(t>4.5&&Math.floor(T*2)%2)tx('ENTER', W/2, H/2+54, '#fff', 8)}
   hudBottom();
   if(boss) {
+    const bx = 44, bw = W-88, u = Math.max(0, boss.hp/boss.max), nf = BOSS[boss.k].fases, ph = Math.max(0, boss.ph);
+    const pc = ph >= nf-1 ? '#e43b44': ph >= nf-2 ? '#f77622': ph >= 1 ? '#feae34': '#9ccc65';
     x.fillStyle = '#14101e';            // barra entre los botones de mute (izq.) y pausa (der.)
-    x.fillRect(44, 40, W-88, 6);
-    x.fillStyle = '#a22633';
-    x.fillRect(45, 41, W-90, 4);
-    x.fillStyle = '#e43b44';
-    x.fillRect(45, 41, (W-90)*Math.max(0, boss.hp/boss.max), 4);
+    x.fillRect(bx, 40, bw, 6);
+    x.fillStyle = pc;                   // el color se intensifica con la fase
+    x.fillRect(bx+1, 41, (bw-2)*u, 4);
+    if(boss.phF > 0) {                  // destello corto al cambiar de fase
+      x.globalAlpha = Math.min(1, boss.phF/.22);
+      x.fillStyle = '#fff';
+      x.fillRect(bx+1, 41, (bw-2)*u, 4);
+      x.globalAlpha = 1}
+    for(let k = 1; k < nf; k++) {        // marcas de las fases sobre la barra
+      const mx = bx+1+(bw-2)*(1-k/nf);
+      x.fillStyle = '#14101e';
+      x.fillRect(mx, 38, 2, 10);
+      x.fillStyle = '#ffe478';
+      x.fillRect(mx, 39, 1, 8)}
     x.fillStyle = 'rgba(8,10,26,.7)';
     x.fillRect(W/2-BN[boss.k].length*4-4, 49, BN[boss.k].length*8+8, 11);
-    tx(BN[boss.k], W/2, 58, '#ffe478', 8)}
-  if(warn>0&&Math.floor(T*4)%2) {
-    x.fillStyle = 'rgba(162,38,51,.75)';
-    x.fillRect(0, H/2-26, W, 44);
-    tx('ALERTA', W/2, H/2-6, '#fff', 16);
-    tx('SE ACERCA '+BN[LV[lvl].boss], W/2, H/2+10, '#ffe478', 8)}
+    tx(BN[boss.k], W/2, 58, '#ffe478', 8);
+    if(boss.phT > 0) {                 // etiqueta de fase: pequena, arriba de la barra y con fade
+      x.globalAlpha = Math.min(1, boss.phT/.45);
+      tx(boss.phLabel||('FASE '+(ph+1)), W/2, 36, pc, 8);
+      x.globalAlpha = 1}}
+  if(warnShow > 0) {                  // alerta de jefe: compacta, arriba y ~1 s (no tapa el campo)
+    const bw = 132, bh = 30, bx = (W-bw)/2, by = 68;
+    x.fillStyle = 'rgba(162,38,51,.82)';
+    x.fillRect(bx, by, bw, bh);
+    x.fillStyle = '#feae34';
+    x.fillRect(bx, by, bw, 2);
+    tx('ALERTA', W/2, by+15, '#fff', 10);
+    tx(BN[LV[lvl].boss], W/2, by+27, '#ffe478', 8)}
+  if(edgeT > 0) {                     // borde rojo pulsante: aviso de fase del jefe
+    const a = Math.min(.6, edgeT*1.3)*(.45+.4*Math.sin(T*7));
+    x.strokeStyle = 'rgba(228,59,68,'+a+')';
+    x.lineWidth = 3;
+    x.strokeRect(1.5, 1.5, W-3, H-3);
+    x.strokeStyle = 'rgba(228,59,68,'+(a*.3)+')';
+    x.lineWidth = 9;
+    x.strokeRect(4.5, 4.5, W-9, H-9)}
   if(banner&&st != 'pause') {
     x.fillStyle = 'rgba(10,12,28,.7)';
     x.fillRect(0, H/2-34, W, 54);

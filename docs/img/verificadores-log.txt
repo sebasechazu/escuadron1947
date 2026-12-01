@@ -1,0 +1,579 @@
+=== verificadores ===
+
+--- tactil
+
+===== VIEWPORT 375x812 =====
+OK    | partida arrancada con toques | st=play
+canvas 256x480 css | 1 unidad logica = 1 px css | H=480
+  roll   radio dibujan 17 px | zona tactil 46 px
+  bomb   radio dibujan 17 px | zona tactil 46 px
+  pause  radio dibujan 13 px | zona tactil 44 px
+  mute   radio dibujan 13 px | zona tactil 44 px
+OK    | zona tactil >= 44 px (rizo, bomba, mute)
+OK    | zona tactil pausa >= 40 px
+OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=439 bomb=439 vs HUD 453
+OK    | pausa/mute no chocan con el HUD superior
+OK    | mute a la izquierda y pausa a la derecha | mute x=19 | pausa x=237
+OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
+OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
+OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
+OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.75
+OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.35
+OK    | toque PAUSA pausa el juego | st=pause
+OK    | toque MUTE cambia el estado de musica | musOn true -> false
+OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
+OK    | ganancia del bus de musica en 0 con mute | mGate=0
+OK    | tecla M y boton MUTE comparten estado | musOn false -> true | {"m":true,"s":true}
+OK    | el mute no despausa el juego
+OK    | toque PAUSA (en pausa) reanuda
+OK    | arrastrar en zona libre mueve la nave | pl (128,418.5) -> (198.2,351)
+OK    | el game over abre la pantalla CONTINUAR | st=over
+OK    | la pantalla CONTINUAR tiene 2 botones | botones=2
+   botones CONTINUAR: [{"l":"CONTINUAR (TOCA)","w":232,"h":76,"k":1},{"l":"TERMINAR","w":232,"h":76,"k":1}]
+OK    | los botones de CONTINUAR son >= 44 px CSS | [{"l":"CONTINUAR (TOCA)","w":232,"h":76,"k":1},{"l":"TERMINAR","w":232,"h":76,"k":1}]
+OK    | el boton CONTINUAR sigue la partida con un toque | st=play
+OK    | la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU) | botones=3
+   botones PUNTAJE FINAL: [{"l":"COMPARTIR","w":232,"h":76,"k":1},{"l":"REINTENTAR","w":232,"h":76,"k":1},{"l":"MENU","w":232,"h":76,"k":1}]
+OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":232,"h":76,"k":1},{"l":"REINTENTAR","w":232,"h":76,"k":1},{"l":"MENU","w":232,"h":76,"k":1}]
+OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|MENU
+OK    | el mute persiste tras recargar | musOn=true
+
+===== VIEWPORT 411x850 =====
+OK    | partida arrancada con toques | st=play
+canvas 384x720 css | 1 unidad logica = 1.5 px css | H=480
+  roll   radio dibujan 25.5 px | zona tactil 69 px
+  bomb   radio dibujan 25.5 px | zona tactil 69 px
+  pause  radio dibujan 19.5 px | zona tactil 57 px
+  mute   radio dibujan 19.5 px | zona tactil 57 px
+OK    | zona tactil >= 44 px (rizo, bomba, mute)
+OK    | zona tactil pausa >= 40 px
+OK    | rizo/bomba no chocan con el HUD inferior | borde inf roll=439 bomb=439 vs HUD 453
+OK    | pausa/mute no chocan con el HUD superior
+OK    | mute a la izquierda y pausa a la derecha | mute x=19 | pausa x=237
+OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
+OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
+OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
+OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.73
+OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.3
+OK    | toque PAUSA pausa el juego | st=pause
+OK    | toque MUTE cambia el estado de musica | musOn true -> false
+OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
+OK    | ganancia del bus de musica en 0 con mute | mGate=0
+OK    | tecla M y boton MUTE comparten estado | musOn false -> true | {"m":true,"s":true}
+OK    | el mute no despausa el juego
+OK    | toque PAUSA (en pausa) reanuda
+OK    | arrastrar en zona libre mueve la nave | pl (128,418.5) -> (198.2,351)
+OK    | el game over abre la pantalla CONTINUAR | st=over
+OK    | la pantalla CONTINUAR tiene 2 botones | botones=2
+   botones CONTINUAR: [{"l":"CONTINUAR (TOCA)","w":326,"h":92,"k":1.5},{"l":"TERMINAR","w":326,"h":92,"k":1.5}]
+OK    | los botones de CONTINUAR son >= 44 px CSS | [{"l":"CONTINUAR (TOCA)","w":326,"h":92,"k":1.5},{"l":"TERMINAR","w":326,"h":92,"k":1.5}]
+OK    | el boton CONTINUAR sigue la partida con un toque | st=play
+OK    | la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU) | botones=3
+   botones PUNTAJE FINAL: [{"l":"COMPARTIR","w":326,"h":92,"k":1.5},{"l":"REINTENTAR","w":326,"h":92,"k":1.5},{"l":"MENU","w":326,"h":92,"k":1.5}]
+OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":326,"h":92,"k":1.5},{"l":"REINTENTAR","w":326,"h":92,"k":1.5},{"l":"MENU","w":326,"h":92,"k":1.5}]
+OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|MENU
+OK    | el mute persiste tras recargar | musOn=true
+
+===== AUDIO: MUTE SOLO MUSICA =====
+{
+ "conMusica": 0.0913027673959732,
+ "gateMute": 0,
+ "sBus": 1,
+ "silencio": 0.0014772784197703004,
+ "sfxPico": 0.015364866703748703,
+ "mBus": 1,
+ "master": 0.2199999988079071
+}
+OK    | con mute la ganancia del bus de musica es 0 | mGate=0
+OK    | el bus de SFX queda intacto con el mute | sBus=1
+OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015364866703748703
+OK    | sin mute se escucha la musica | pico con musica=0.0913027673959732 vs mute=0.0014772784197703004
+
+ERRORES_CONSOLA=0
+FALLOS=0
+
+--- hud
+
+===== 411 (411x850) =====
+--- nivel2 | 1 px logico = 1.5 px css | franja 40.5 px css
+   rizo  28.5 x 25 px css  @(248.5,687)
+   vidas 24 x 11 px css  @(9,693.5)
+   power 75 x 16.5 px css  @(132,691.5)
+   bomba 26 x 23 px css  @(351,685)
+   textos: vida=21.5x10.5 power=21.5x10.5 rizo=21.5x10.5 bomba=21.5x10.5
+   nave {"x":171,"y":640.5,"w":42,"h":39} | banda {"x":0,"y":679.5,"w":384,"h":40.5}
+OK    | icono de rizo >= 14 px css | 28.5 px
+OK    | mini-avion de vida >= 14 px css | 24 px
+OK    | barra de power >= 8 px css de alto | 16.5 px
+OK    | icono de bomba >= 14 px css | 26 px
+OK    | la franja inferior no pisa los botones tactiles
+OK    | la franja inferior no pisa la nave en su posicion inicial
+OK    | ningun indicador del HUD pisa la nave | 
+OK    | contador de vidas (xN) legible | 21.5 px
+OK    | nivel de power legible | 21.5 px
+--- jefefinal | 1 px logico = 1.5 px css | franja 40.5 px css
+   rizo  28.5 x 25 px css  @(248.5,687)
+   vidas 24 x 11 px css  @(9,693.5)
+   power 72 x 16.5 px css  @(132,691.5)
+   bomba 26 x 23 px css  @(351,685)
+   textos: vida=21.5x10.5 power=21.5x10.5 rizo=21.5x10.5 bomba=21.5x10.5
+   nave {"x":171,"y":640.5,"w":42,"h":39} | banda {"x":0,"y":679.5,"w":384,"h":40.5}
+OK    | icono de rizo >= 14 px css | 28.5 px
+OK    | mini-avion de vida >= 14 px css | 24 px
+OK    | barra de power >= 8 px css de alto | 16.5 px
+OK    | icono de bomba >= 14 px css | 26 px
+OK    | la franja inferior no pisa los botones tactiles
+OK    | la franja inferior no pisa la nave en su posicion inicial
+OK    | ningun indicador del HUD pisa la nave | 
+OK    | contador de vidas (xN) legible | 21.5 px
+OK    | nivel de power legible | 21.5 px
+   pulsacion: pixel 161 -> 108 -> 156 | tBtn roll -> null
+OK    | el boton pulsado queda marcado (tBtn) | tBtn=roll
+OK    | al soltar el boton se limpia el estado | tBtn=null
+OK    | pulsado: el disco se vuelve mas opaco | 161 -> 108
+OK    | suelto: el disco vuelve a su opacidad normal | 108 -> 156
+
+===== 375 (375x812) =====
+--- nivel2 | 1 px logico = 1 px css | franja 27 px css
+   rizo  18.5 x 16.5 px css  @(166,458)
+   vidas 16 x 8 px css  @(6,462)
+   power 50 x 11 px css  @(88,461)
+   bomba 17.5 x 15 px css  @(234,457)
+   textos: vida=14x7 power=14x7 rizo=14x7 bomba=14x7
+   nave {"x":114,"y":427,"w":28,"h":26} | banda {"x":0,"y":453,"w":256,"h":27}
+OK    | icono de rizo >= 14 px css | 18.5 px
+OK    | mini-avion de vida >= 14 px css | 16 px
+OK    | barra de power >= 8 px css de alto | 11 px
+OK    | icono de bomba >= 14 px css | 17.5 px
+OK    | la franja inferior no pisa los botones tactiles
+OK    | la franja inferior no pisa la nave en su posicion inicial
+OK    | ningun indicador del HUD pisa la nave | 
+OK    | contador de vidas (xN) legible | 14 px
+OK    | nivel de power legible | 14 px
+--- jefefinal | 1 px logico = 1 px css | franja 27 px css
+   rizo  18.5 x 16.5 px css  @(166,458)
+   vidas 16 x 8 px css  @(6,462)
+   power 48 x 11 px css  @(88,461)
+   bomba 17.5 x 15 px css  @(234,457)
+   textos: vida=14x7 power=14x7 rizo=14x7 bomba=14x7
+   nave {"x":114,"y":427,"w":28,"h":26} | banda {"x":0,"y":453,"w":256,"h":27}
+OK    | icono de rizo >= 14 px css | 18.5 px
+OK    | mini-avion de vida >= 14 px css | 16 px
+OK    | barra de power >= 8 px css de alto | 11 px
+OK    | icono de bomba >= 14 px css | 17.5 px
+OK    | la franja inferior no pisa los botones tactiles
+OK    | la franja inferior no pisa la nave en su posicion inicial
+OK    | ningun indicador del HUD pisa la nave | 
+OK    | contador de vidas (xN) legible | 14 px
+OK    | nivel de power legible | 14 px
+   pulsacion: pixel 151 -> 130 -> 153 | tBtn roll -> null
+OK    | el boton pulsado queda marcado (tBtn) | tBtn=roll
+OK    | al soltar el boton se limpia el estado | tBtn=null
+OK    | pulsado: el disco se vuelve mas opaco | 151 -> 130
+OK    | suelto: el disco vuelve a su opacidad normal | 130 -> 153
+
+===== escritorio (1280x800) =====
+--- nivel2 | 1 px logico = 2 px css | franja 54 px css
+   rizo  37 x 33 px css  @(332,740)
+   vidas 32 x 16 px css  @(12,748)
+   power 100 x 22 px css  @(176,746)
+   bomba 35 x 30 px css  @(468,738)
+   textos: vida=28x14 power=28x14 rizo=28x14 bomba=28x14
+   nave {"x":228,"y":678,"w":56,"h":52} | banda {"x":0,"y":730,"w":512,"h":54}
+OK    | icono de rizo >= 14 px css | 37 px
+OK    | mini-avion de vida >= 14 px css | 32 px
+OK    | barra de power >= 8 px css de alto | 22 px
+OK    | icono de bomba >= 14 px css | 35 px
+OK    | la franja inferior no pisa los botones tactiles
+OK    | la franja inferior no pisa la nave en su posicion inicial
+OK    | ningun indicador del HUD pisa la nave | 
+OK    | contador de vidas (xN) legible | 28 px
+OK    | nivel de power legible | 28 px
+--- jefefinal | 1 px logico = 2 px css | franja 54 px css
+   rizo  37 x 33 px css  @(332,740)
+   vidas 32 x 16 px css  @(12,748)
+   power 96 x 22 px css  @(176,746)
+   bomba 35 x 30 px css  @(468,738)
+   textos: vida=28x14 power=28x14 rizo=28x14 bomba=28x14
+   nave {"x":228,"y":678,"w":56,"h":52} | banda {"x":0,"y":730,"w":512,"h":54}
+OK    | icono de rizo >= 14 px css | 37 px
+OK    | mini-avion de vida >= 14 px css | 32 px
+OK    | barra de power >= 8 px css de alto | 22 px
+OK    | icono de bomba >= 14 px css | 35 px
+OK    | la franja inferior no pisa los botones tactiles
+OK    | la franja inferior no pisa la nave en su posicion inicial
+OK    | ningun indicador del HUD pisa la nave | 
+OK    | contador de vidas (xN) legible | 28 px
+OK    | nivel de power legible | 28 px
+
+ERRORES_CONSOLA=0
+FALLOS=0
+
+--- dano
+   avion: [{"tipo":"heavy","hp":18,"max":18,"fase":0},{"tipo":"heavy","hp":11,"max":11,"fase":1},{"tipo":"heavy","hp":7,"max":7,"fase":2},{"tipo":"heavy","hp":2,"max":2,"fase":3}]
+OK    | fases de dano correctas (avion) | 0,1,2,3 | HP 18/18 11/11 7/7 2/2
+   barco: [{"tipo":"boat","hp":6,"max":6,"fase":0},{"tipo":"boat","hp":4,"max":4,"fase":1},{"tipo":"boat","hp":2,"max":2,"fase":2},{"tipo":"boat","hp":1,"max":1,"fase":3}]
+OK    | fases de dano correctas (barco) | 0,1,2,3 | HP 6/6 4/4 2/2 1/1
+   terrestre: [{"tipo":"aa","hp":8,"max":8,"fase":0},{"tipo":"aa","hp":5,"max":5,"fase":1},{"tipo":"aa","hp":3,"max":3,"fase":2},{"tipo":"aa","hp":1,"max":1,"fase":3}]
+OK    | fases de dano correctas (terrestre) | 0,1,2,3 | HP 8/8 5/5 3/3 1/1
+   cazador: [{"tipo":"zero","hp":2,"max":2,"fase":0},{"tipo":"zero","hp":1,"max":1,"fase":2},{"tipo":"zero","hp":1,"max":1,"fase":2},{"tipo":"zero","hp":1,"max":1,"fase":2}]
+OK    | fases de dano correctas (cazador) | 0,2,2,2 | HP 2/2 1/1 1/1 1/1
+   {"canvases":0,"frames":150}
+OK    | 0 canvas nuevos por frame en el render | {"canvases":0,"frames":150}
+
+ERRORES_CONSOLA=0
+FALLOS=0
+
+--- transicion
+OK    | el jefe derribado deja la pantalla de puntaje | st=clear
+   estados: ["clear","go","play"]
+OK    | la transicion se dispara una sola vez | go x1
+OK    | el nivel nuevo arranca una sola vez | play x1
+OK    | el orden es clear -> go -> play | clear>go>play
+OK    | arranca el nivel 2 | {"lvl":2,"banner":"NIVEL 2","plY":440,"entry":-0.02}
+OK    | el banner del nivel aparece | NIVEL 2
+
+ERRORES_CONSOLA=0
+FALLOS=0
+
+--- creditos
+OK    | la partida arranca
+OK    | la partida arranca con 3 fichas | fichas=3
+OK    | el HUD muestra el contador de fichas (pixeles dorados) | pixeles=1395
+OK    | primer game over abre la pantalla CONTINUAR | st=over
+OK    | la pantalla CONTINUAR tiene cuenta regresiva | contT=9.4
+OK    | continuar reinicia el nivel y gasta 1 ficha | st=play fichas=2
+OK    | la penalizacion deja power 1 y sin rizos | pw=1 rolls=0
+OK    | la continuacion repone las vidas | lives=2
+OK    | segundo game over vuelve a CONTINUAR | st=over fichas=2
+OK    | tercer game over: queda la ultima ficha | st=over fichas=1
+OK    | tercera continuacion (ultima ficha) | fichas=0
+OK    | sin fichas aparece la pantalla PUNTAJE FINAL | st=final
+OK    | se gastaron 3 fichas (3 continuaciones) | contUsed=3
+OK    | al continuar se conserva el puntaje | {"score":12345,"lvScore":12345}
+OK    | un doble toque gasta 1 sola ficha | fichas 3 -> 2
+LOG=over > play > over > over > final
+OK    | hubo 3 pantallas CONTINUAR | log=over>play>over>over>final
+OK    | el ultimo estado es PUNTAJE FINAL | final
+ERRORES_CONSOLA=0
+FALLOS=0
+
+--- audio-check
+=== FLUO DE ESTADOS (C1/C3) ===
+{"paso":"carga (titulo)","st":"title","tema":"PUERTO EN CALMA","idx":"title","setSong":1}
+{"paso":"titulo -> menu","st":"menu","tema":"PUERTO EN CALMA","idx":"title","setSong":1}
+{"paso":"menu","st":"menu","tema":"PUERTO EN CALMA","idx":"title","setSong":1}
+{"paso":"menu -> jugar (N1)","st":"play","tema":"MAR DEL CORAL","idx":0,"setSong":2}
+{"paso":"N1 -> aviso de jefe","st":"play","tema":"MAR DEL CORAL","idx":0,"setSong":2}
+{"paso":"jefe (tema jefe)","st":"play","tema":"EL JEFE","idx":5,"setSong":3}
+{"paso":"jefe -> clear (tally)","st":"clear","tema":"TALLY","idx":"clear","setSong":4}
+{"paso":"clear -> N2","st":"go","tema":"TALLY","idx":"clear","setSong":4}
+{"paso":"jugar -> game over","st":"over","tema":"FIN DEL COMBATE","idx":"over","setSong":6}
+{"paso":"clear final -> win","st":"win","tema":"VICTORIA","idx":"win","setSong":7}
+{"paso":"vuelta al menu","st":"menu","tema":"PUERTO EN CALMA","idx":"title","setSong":8}
+=== CONSOLA ===
+ERRORES_CONSOLA=0
+=== TEMAS (C4/C5) ===
+[
+ {
+  "id": "nivel1",
+  "nombre": "MAR DEL CORAL",
+  "pico": 0.1874,
+  "rms": 0.02228,
+  "nan": 0,
+  "tonosUnicos": 26,
+  "eventos": 557,
+  "inst": {
+   "bass": 75,
+   "pad": 76,
+   "arp": 291,
+   "lead": 88,
+   "cnt": 27
+  },
+  "nodos": 3319,
+  "nodosPorSeg": 110.6,
+  "tonosCiclo": 30,
+  "compases": 44,
+  "cicloSeg": 70.4
+ },
+ {
+  "id": "nivel2",
+  "nombre": "ARCHIPIELAGO",
+  "pico": 0.1899,
+  "rms": 0.02162,
+  "nan": 0,
+  "tonosUnicos": 28,
+  "eventos": 474,
+  "inst": {
+   "bass": 66,
+   "pad": 68,
+   "arp": 248,
+   "lead": 66,
+   "cnt": 26
+  },
+  "nodos": 2544,
+  "nodosPorSeg": 84.8,
+  "tonosCiclo": 32,
+  "compases": 40,
+  "cicloSeg": 72.7
+ },
+ {
+  "id": "nivel3",
+  "nombre": "COSTA EN LLAMAS",
+  "pico": 0.2376,
+  "rms": 0.03164,
+  "nan": 0,
+  "tonosUnicos": 31,
+  "eventos": 688,
+  "inst": {
+   "bass": 162,
+   "pad": 84,
+   "arp": 314,
+   "lead": 95,
+   "cnt": 33
+  },
+  "nodos": 4414,
+  "nodosPorSeg": 147.1,
+  "tonosCiclo": 35,
+  "compases": 48,
+  "cicloSeg": 71.1
+ },
+ {
+  "id": "nivel4",
+  "nombre": "TORMENTA NOCTURNA",
+  "pico": 0.1645,
+  "rms": 0.0142,
+  "nan": 0,
+  "tonosUnicos": 22,
+  "eventos": 177,
+  "inst": {
+   "bass": 27,
+   "pad": 72,
+   "arp": 54,
+   "cnt": 24
+  },
+  "nodos": 1270,
+  "nodosPorSeg": 42.3,
+  "tonosCiclo": 24,
+  "compases": 44,
+  "cicloSeg": 73.3
+ },
+ {
+  "id": "nivel5",
+  "nombre": "LA GRAN FLOTA",
+  "pico": 0.2142,
+  "rms": 0.0299,
+  "nan": 0,
+  "tonosUnicos": 28,
+  "eventos": 631,
+  "inst": {
+   "bass": 85,
+   "pad": 88,
+   "arp": 329,
+   "lead": 100,
+   "cnt": 29
+  },
+  "nodos": 3479,
+  "nodosPorSeg": 116,
+  "tonosCiclo": 35,
+  "compases": 52,
+  "cicloSeg": 73.4
+ },
+ {
+  "id": "nivel6",
+  "nombre": "EL JEFE",
+  "pico": 0.2027,
+  "rms": 0.03207,
+  "nan": 0,
+  "tonosUnicos": 39,
+  "eventos": 780,
+  "inst": {
+   "bass": 143,
+   "pad": 88,
+   "arp": 341,
+   "lead": 176,
+   "cnt": 32
+  },
+  "nodos": 5165,
+  "nodosPorSeg": 172.2,
+  "tonosCiclo": 44,
+  "compases": 54,
+  "cicloSeg": 73.6
+ },
+ {
+  "id": "title",
+  "nombre": "PUERTO EN CALMA",
+  "pico": 0.1232,
+  "rms": 0.00997,
+  "nan": 0,
+  "tonosUnicos": 29,
+  "eventos": 233,
+  "inst": {
+   "bass": 21,
+   "pad": 44,
+   "arp": 163,
+   "bell": 5
+  },
+  "nodos": 843,
+  "nodosPorSeg": 28.1,
+  "tonosCiclo": 34,
+  "compases": 30,
+  "cicloSeg": 85.7
+ },
+ {
+  "id": "clear",
+  "nombre": "TALLY",
+  "pico": 0.1605,
+  "rms": 0.01421,
+  "nan": 0,
+  "tonosUnicos": 35,
+  "eventos": 324,
+  "inst": {
+   "pad": 52,
+   "arp": 188,
+   "lead": 50,
+   "bass": 34
+  },
+  "nodos": 1696,
+  "nodosPorSeg": 56.5,
+  "tonosCiclo": 42,
+  "compases": 32,
+  "cicloSeg": 76.8
+ },
+ {
+  "id": "over",
+  "nombre": "FIN DEL COMBATE",
+  "pico": 0.1441,
+  "rms": 0.01002,
+  "nan": 0,
+  "tonosUnicos": 17,
+  "eventos": 73,
+  "inst": {
+   "bass": 13,
+   "pad": 36,
+   "bell": 4,
+   "cnt": 20
+  },
+  "nodos": 514,
+  "nodosPorSeg": 17.1,
+  "tonosCiclo": 17,
+  "compases": 26,
+  "cicloSeg": 86.7
+ },
+ {
+  "id": "win",
+  "nombre": "VICTORIA",
+  "pico": 0.1764,
+  "rms": 0.01965,
+  "nan": 0,
+  "tonosUnicos": 37,
+  "eventos": 400,
+  "inst": {
+   "pad": 60,
+   "arp": 232,
+   "lead": 60,
+   "bell": 12,
+   "bass": 36
+  },
+  "nodos": 1890,
+  "nodosPorSeg": 63,
+  "tonosCiclo": 39,
+  "compases": 36,
+  "cicloSeg": 72
+ }
+]
+=== DIVERSIDAD TONAL ANTES vs DESPUES ===
+[
+ {
+  "tema": "MAR DEL CORAL",
+  "id": "nivel1",
+  "antes": 16,
+  "despues": 30,
+  "eventosAntes": 64,
+  "eventosDespues": 1307,
+  "tonosVentana30s": 26
+ },
+ {
+  "tema": "ARCHIPIELAGO",
+  "id": "nivel2",
+  "antes": 18,
+  "despues": 32,
+  "eventosAntes": 80,
+  "eventosDespues": 1149,
+  "tonosVentana30s": 28
+ },
+ {
+  "tema": "COSTA EN LLAMAS",
+  "id": "nivel3",
+  "antes": 16,
+  "despues": 35,
+  "eventosAntes": 92,
+  "eventosDespues": 1631,
+  "tonosVentana30s": 31
+ },
+ {
+  "tema": "TORMENTA NOCTURNA",
+  "id": "nivel4",
+  "antes": 16,
+  "despues": 24,
+  "eventosAntes": 28,
+  "eventosDespues": 432,
+  "tonosVentana30s": 22
+ },
+ {
+  "tema": "LA GRAN FLOTA",
+  "id": "nivel5",
+  "antes": 16,
+  "despues": 35,
+  "eventosAntes": 92,
+  "eventosDespues": 1544,
+  "tonosVentana30s": 28
+ },
+ {
+  "tema": "EL JEFE",
+  "id": "nivel6",
+  "antes": 16,
+  "despues": 44,
+  "eventosAntes": 96,
+  "eventosDespues": 1914,
+  "tonosVentana30s": 39
+ },
+ {
+  "tema": "PUERTO EN CALMA",
+  "id": "title",
+  "antes": 0,
+  "despues": 34,
+  "eventosAntes": 0,
+  "eventosDespues": 666,
+  "tonosVentana30s": 29
+ },
+ {
+  "tema": "TALLY",
+  "id": "clear",
+  "antes": 0,
+  "despues": 42,
+  "eventosAntes": 0,
+  "eventosDespues": 829,
+  "tonosVentana30s": 35
+ },
+ {
+  "tema": "FIN DEL COMBATE",
+  "id": "over",
+  "antes": 0,
+  "despues": 17,
+  "eventosAntes": 0,
+  "eventosDespues": 211,
+  "tonosVentana30s": 17
+ },
+ {
+  "tema": "VICTORIA",
+  "id": "win",
+  "antes": 0,
+  "despues": 39,
+  "eventosAntes": 0,
+  "eventosDespues": 960,
+  "tonosVentana30s": 37
+ }
+]
+SALIDA=docs\img\audio-check.json
+DONE

@@ -16,7 +16,7 @@
    "carrier": {
     "hp": 72,
     "ttkMax": 1.95,
-    "ttk1": 3.75
+    "ttk1": null
    },
    "heavy": {
     "hp": 18,
@@ -46,7 +46,7 @@
    },
    "ship": {
     "hp": 27,
-    "ttkMax": 2.27,
+    "ttkMax": 1.65,
     "ttk1": 1.65
    },
    "carrier": {
@@ -124,7 +124,7 @@
    "carrier": {
     "hp": 169,
     "ttkMax": 3.55,
-    "ttk1": 8.65
+    "ttk1": 10.05
    },
    "heavy": {
     "hp": 42,
@@ -160,7 +160,7 @@
    "carrier": {
     "hp": 216,
     "ttkMax": 3.65,
-    "ttk1": 10.95
+    "ttk1": null
    },
    "heavy": {
     "hp": 54,
