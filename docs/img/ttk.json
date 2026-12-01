@@ -16,7 +16,7 @@
    "carrier": {
     "hp": 72,
     "ttkMax": 1.95,
-    "ttk1": null
+    "ttk1": 3.75
    },
    "heavy": {
     "hp": 18,
@@ -51,7 +51,7 @@
    },
    "carrier": {
     "hp": 97,
-    "ttkMax": 2.65,
+    "ttkMax": 9.98,
     "ttk1": 5.05
    },
    "heavy": {
@@ -113,7 +113,7 @@
   "tipos": {
    "boat": {
     "hp": 14,
-    "ttkMax": 0.78,
+    "ttkMax": 1.68,
     "ttk1": 0.98
    },
    "ship": {
@@ -124,7 +124,7 @@
    "carrier": {
     "hp": 169,
     "ttkMax": 3.55,
-    "ttk1": 10.05
+    "ttk1": 8.65
    },
    "heavy": {
     "hp": 42,
@@ -160,7 +160,7 @@
    "carrier": {
     "hp": 216,
     "ttkMax": 3.65,
-    "ttk1": null
+    "ttk1": 10.95
    },
    "heavy": {
     "hp": 54,

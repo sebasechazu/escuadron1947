@@ -36,7 +36,7 @@ await page.waitForTimeout(1000);
 
 const log = [];
 const flow = [];
-const st = () => page.evaluate(() => ({st, fichas, contUsed, lives, pw, rolls, contT: +contT.toFixed(1)}));
+const st = () => page.evaluate(() => ({st, fichas, contUsed, lives, pw, cargas, contT: +contT.toFixed(1)}));
 const gameOver = async () => {
   await page.evaluate(() => { lives = -1; pl.dead = .001; });
   await page.waitForTimeout(600);
@@ -67,7 +67,7 @@ await page.waitForTimeout(400);
 const c1 = await st();
 log.push(c1.st);
 ok(c1.st == 'play' && c1.fichas == 2, 'continuar reinicia el nivel y gasta 1 ficha', 'st=' + c1.st + ' fichas=' + c1.fichas);
-ok(c1.pw == 1 && c1.rolls == 0, 'la penalizacion deja power 1 y sin rizos', 'pw=' + c1.pw + ' rolls=' + c1.rolls);
+ok(c1.pw == 1 && c1.cargas == 0, 'la penalizacion deja power 1 y sin cargas', 'pw=' + c1.pw + ' cargas=' + c1.cargas);
 ok(c1.lives == 2, 'la continuacion repone las vidas', 'lives=' + c1.lives);
 
 const g2 = await gameOver();

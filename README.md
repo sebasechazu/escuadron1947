@@ -53,14 +53,37 @@ No hay que reinstalarla ni hacer hard refresh: cada versión publicada se toma s
 | Acción | Teclado | Táctil |
 |---|---|---|
 | Mover | Flechas / WASD | Arrastrar en pantalla |
-| Disparar | `Z` / `Espacio` / `J` | Automático |
-| Rizo (roll) | `X` / `K` | Botón azul, flecha curva (inf. izq.) |
-| Bomba especial | `C` / `L` | Botón rojo, bomba (inf. der.) |
+| Disparar | `Z` / `Espacio` / `J` | Mientras haya un dedo apoyado en la zona de juego (mover + disparar) |
+| Rizo + bomba (una sola acción) | `X` o `C` (también `K` / `L`) | Un solo botón (icono loop + bomba, inf. der.) |
 | Pausa | `P` / `Esc` | Botón **II** (arriba der., fijo) / **▶** para reanudar |
 | Silenciar música | `M` | Botón altavoz (arriba der. junto a la pausa) o `OPCIONES` |
 | Pantalla completa | `F` | — |
 
 El menu principal se recorre con `Enter` / `Espacio` / `Z` y las flechas.
+
+### Cargas, items y vidas
+
+- **Rizo + bomba = una sola acción** (como en 1942): el avión da la voltereta hacia adelante
+  (invulnerable mientras dura) y suelta la bomba en el mismo instante. Un solo recurso:
+  **cargas** (3 por vida, tope 5 con items). Las teclas `X` y `C` hacen lo mismo y en el
+  celular hay un solo botón.
+- Las **cargas que quedan** se pagan al final del nivel (`CARGAS x1 = 2000`). Al continuar con
+  una ficha se pierden.
+- **Items que caducan**: Power `P`, **carga unificada** `C` (rizo + bomba, +1 carga),
+  **1UP** `L` (mini-avión, muy raro) y medalla `M`. Cada item tiene duración limitada
+  (6–9 s), parpadea y se le encoge un aro en los últimos 2 s, y al expirar hace un destello
+  `pop` y ya no se puede recoger. Caen despacio y quedan flotando en la mitad media de la
+  pantalla: hay que avanzar hacia arriba para recogerlos.
+
+| Item | Probabilidad | Duración | Caída |
+|---|---|---|---|
+| `P` power | por drops de enemigos | 7 s | 16 px/s (flota en la mitad media) |
+| `C` carga (rizo+bomba) | por drops de enemigos | 7 s | 15 px/s (flota en la mitad media) |
+| `M` medalla | por drops de enemigos | 6 s | 16 px/s (flota en la mitad media) |
+| `L` 1UP | 0.8 % por enemigo abatido, **1 por nivel como máximo** | 9 s | 14 px/s (flota en la mitad media) |
+
+- **Vidas**: se empieza con 2, hay una vida extra cada 40 000 puntos y el item `L` da otra.
+  El tope es **5 vidas** (con el tope no se acumulan más vidas).
 
 ### Fichas y pantalla de puntaje final
 
@@ -68,7 +91,7 @@ Cada partida tiene **3 fichas**. Cada ficha da un juego de vidas; al perderlas a
 **CONTINUAR** con las fichas que quedan (`FICHAS: 2`) y una cuenta regresiva de 10 s:
 
 - `Enter` / `Espacio` / `Z` o el botón **CONTINUAR**: gasta 1 ficha, reinicia el nivel actual y
-  **conserva el puntaje** (penalización: el power vuelve a 1 y se pierden los rizos).
+  **conserva el puntaje** (penalización: el power vuelve a 1 y se pierden las cargas).
 - **TERMINAR** / `Esc`: se termina la partida.
 
 Sin fichas aparece la **PUNTAJE FINAL** (nivel alcanzado, puntaje, hi-score, `NUEVO RECORD` y
@@ -93,12 +116,13 @@ dispositivo (`q / devicePixelRatio` px por unidad lógica):
 
 | Botón | Radio dibujado | Zona táctil | Posición |
 |---|---|---|---|
-| Rizo (azul) | 20 → 30 px | 52 → 78 px | esquina inferior izquierda |
-| Bomba (roja) | 20 → 30 px | 52 → 78 px | esquina inferior derecha |
+| Acción rizo + bomba (azul) | 33 → 51 px | 84 → 126 px | esquina inferior derecha (x=232, y=H-58) |
 | Pausa (ámbar) | 16 → 24 px | 44 → 66 px | arriba a la derecha (x=237, y=40), fijo |
 | Mute (altavoz) | 16 → 24 px | 44 → 66 px | arriba a la izquierda (x=19, y=40), fijo en todas las pantallas |
 
-La zona táctil nunca baja de 44 px de diámetro (40 px para la pausa): el hit-test suma
+El botón de acción es **uno solo** (rizo + bomba): 22 px lógicos de radio, con el icono del
+avión haciendo el loop y una bombita. La zona táctil nunca baja de 44 px de diámetro (40 px para
+la pausa, 52 px para la acción): el hit-test suma
 6 px lógicos de margen y, si la pantalla escala poco, agranda el radio hasta llegar al
 mínimo. Mute y pausa están en **posición fija** en todas las pantallas (mute a la izquierda,
 pausa a la derecha, los dos justo debajo de la franja del HUD superior), sin tapar la
@@ -149,6 +173,9 @@ tools/
   creditos.mjs        # sistema de 3 fichas: 3 continues -> PUNTAJE FINAL, sin doble gasto
   compartir.mjs       # poster 1080x1920 + miniaturas + Web Share API + fallbacks (descarga y wa.me)
   muerte.mjs          # tira de frames de la muerte del jugador en 6 situaciones (+ antes/después)
+  accion.mjs          # acción única (rizo+bomba) con teclado y táctil + disparo solo con el dedo apoyado
+  explosion.mjs       # explosión del jugador sin recuadro: test de sprite + esquinas + capturas DPR 2.6/2.75
+  items.mjs           # items: caducidad, parpadeo/aro, carga unificada, 1UP raro y posición en pantalla
   fase.mjs            # cambio de fase de los jefes: sin cartel a pantalla completa + señales discretas
   version.mjs         # hashea public/ y escribe VERSION + assets en public/sw.js (antes de cada deploy)
   iconos.mjs          # genera public/icons/ con el sprite del avión del juego

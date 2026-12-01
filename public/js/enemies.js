@@ -173,15 +173,25 @@ function kill(e) {
   if(e.g&&groups[e.g]&&++groups[e.g].k >= groups[e.g].n-1&&!groups[e.g].done) {
     groups[e.g].done = 1;
     drop(e.x, e.y, (lvl || rnd()<.45) ? 'P': 'M')} else
-  if(e.type == 'heavy')drop(e.x, e.y, bombs == 0&&rnd()<.5 ? 'B': pw<pcap()&&rnd()<(lvl ? .6: .3) ? 'P': rnd()<.4 ? 'B': 'M');
-  else if(e.type == 'ship')drop(e.x, e.y, rnd()<.3 ? 'B': 'M');
+  if(e.type == 'heavy')drop(e.x, e.y, cargas == 0&&rnd()<.5 ? 'C': pw<pcap()&&rnd()<(lvl ? .6: .3) ? 'P': rnd()<.4 ? 'C': 'M');
+  else if(e.type == 'ship')drop(e.x, e.y, rnd()<.3 ? 'C': 'M');
   else if(e.type == 'carrier') {
-    drop(e.x-8, e.y, 'B');
+    drop(e.x-8, e.y, 'C');
     drop(e.x+8, e.y, 'P')} else
   if((e.type == 'aa'||e.type == 'boat')&&rnd()<.18)drop(e.x, e.y, 'M');
-  else if(rnd()<.03)drop(e.x, e.y, 'M')}
+  else if(rnd()<.03)drop(e.x, e.y, 'M');
+  drop1UP(e.x, e.y)}
 function drop(X, Y, k) {
-  it.push({x: X, y: Y, k, t: 0})}
+  // nunca fuera de pantalla ni bajo el boton de accion / la franja del HUD
+  it.push({x: clamp(X, 14, W-14), y: clamp(Y, 26, H-90), k, t: 0, ttl: ITEMS[k].ttl, vy: ITEMS[k].vy})}
+/* 1UP: item muy raro (0.8 % por enemigo abatido), maximo 1 por nivel y nunca
+   con las vidas ya en el tope. */
+function drop1UP(X, Y) {
+  if(upUsed || lives >= MAXLIVES)return false;
+  if(rnd() > .008)return false;
+  upUsed = 1;
+  drop(X, Y, 'L');
+  return true}
 /* ---------- jefes ---------- */
 /* Cada jefe tiene su propia tabla (BOSS en config.js): HP, fases, cadencia,
    velocidad de bala y de movimiento. El patron principal es distinto en N4
@@ -230,7 +240,7 @@ function bossUpd(b, dt) {
       clearT = 7;
       eb = [];
       setSong('clear');
-      tally = {pts: lvScore, boss: 10000*(lvl+1), roll: rolls*2000, rn: rolls, t: 0, tk: 0}}
+      tally = {pts: lvScore, boss: 10000*(lvl+1), roll: cargas*2000, rn: cargas, t: 0, tk: 0}}
     return}
   if(!b.on) {
     b.y += (b.ty-b.y)*Math.min(1, dt*1.6);

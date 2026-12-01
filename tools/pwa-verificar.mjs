@@ -113,7 +113,7 @@ try {
   const vAntes = versionDe();
   const navsAntes = navs;
   await page.evaluate(() => {
-    window.__dev = {jump: (L) => {lvl = L; base = 0; lvScores = []; lives = 3; pw = 1; rolls = 3; bombs = 1; nextX = 30000; pl = {x: W/2, y: H-40, inv: 2, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0}; startLevel(L); st = 'play'; banner = null;}};
+    window.__dev = {jump: (L) => {lvl = L; base = 0; lvScores = []; lives = 3; pw = 1; cargas = 3; nextX = 30000; pl = {x: W/2, y: H-40, inv: 2, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0}; startLevel(L); st = 'play'; banner = null;}};
     window.__dev.jump(0);
   });
   fs.writeFileSync(probe, '// probe de version ' + Date.now() + '\n');

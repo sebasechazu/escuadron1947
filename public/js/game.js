@@ -7,9 +7,9 @@ let hi = 0, hiDirty = 0, hiT = 0;
 try {
   hi=+localStorage.getItem('esc1947hi')||0}
 catch(e) {}
-let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, rolls = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, warnShow = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, edgeT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1, fdt = 0;
+let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, cargas = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, warnShow = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, edgeT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1, fdt = 0, upUsed = 0;
 const GOF = 1.25;                           // duracion del vuelo de salida entre niveles (s)
-let COAST = null, DECO = [], bombs = 1, menuI = 0, menuScr = 'main', optFrom = 'main', base = 0, lvScore = 0, lvScores = [], tally = null, dk = null, canInstall = false;
+let COAST = null, DECO = [], menuI = 0, menuScr = 'main', optFrom = 'main', base = 0, lvScore = 0, lvScores = [], tally = null, dk = null, canInstall = false;
 let fichas = FICHAS, contUsed = 0, contT = 0, finSel = 0, finMsg = '', recordNuevo = 0, hiIni = 0;   // creditos de la partida y pantallas finales
 let stKills = 0, stShots = 0, stHits = 0, stBosses = 0, stTime = 0;   // estadisticas de la partida (imagen de compartir)
 let pl = {x: W/2, y: H-40, inv: 0, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, flash: 0}, pb = [], eb = [], en = [], fx = [], it = [], gr = [], cl = [], groups = {}, SEA = seaTile(LV[0]), ISL = [];
@@ -30,7 +30,8 @@ function startLevel(i) {
   spawnT = 3;
   warn = 0;
   warnShow = 0;
-  rolls = 3;
+  cargas = 3;
+  upUsed = 0;                  // 1UP: como maximo 1 por nivel
   gr = [];
   groups = {};
   for(const d of DECO) {
@@ -47,7 +48,6 @@ function startLevel(i) {
   tally = null;
   pIdx = 0}
 function newGame() {
-  bombs = 1;
   base = 0;
   fichas = FICHAS;                          // 3 fichas: cada una da un juego de vidas
   contUsed = 0;
@@ -76,7 +76,6 @@ function continuar() {
   const lv = lvScore;
   lives = 2;
   pw = 1;                       // penalizacion: se pierde el power
-  bombs = Math.min(bombs, 1);
   pl.dead = 0;
   pl.x = W/2;
   pl.y = H-40;
@@ -84,7 +83,7 @@ function continuar() {
   startLevel(lvl);              // reinicia el nivel actual
   lvScore = lv;                 // conserva el puntaje del nivel
   score = base+lvScore;
-  rolls = 0;                    // ... y los rizos
+  cargas = 0;                   // ... y las cargas
   st = 'play';
   sfx('ok');
   banner = {a: 'NIVEL '+(lvl+1), b: LV[lvl].n, t: 2.4}}
@@ -111,19 +110,24 @@ function addScore(v) {
   lvScore += v;
   score = base+lvScore;
   if(score >= nextX) {
-    lives++;
     nextX += 40000;
-    popup(pl.x, pl.y-20, '1UP', '#9ccc65');
-    sfx('pow')}
+    if(lives < MAXLIVES) {      // tope de vidas: el extra por puntaje no es infinito
+      lives++;
+      popup(pl.x, pl.y-20, '1UP', '#9ccc65');
+      sfx('pow')}}
   if(score>hi) {
     hi = score;
     hiDirty = 1}
 }
+/* ---------- items ---------- */
+/* linea de flotacion: los items bajan despacio y quedan flotando en la mitad
+   media de la pantalla (obliga a avanzar hacia arriba para recogerlos). */
+const IFL = () => Math.round(Math.min(H-84, H*.55));
 /* ---------- efectos ---------- */
-function boom(X, Y, s = 1) {
+function boom(X, Y, s = 1, jit = 8) {
   shake = Math.max(shake, s*2.5);
   sfx(s>1 ? 'big': 'boom');
-  for(let i = 0;i<2+s;i++)fx.push({k: 'fb', x: X+(rnd()-.5)*8*s, y: Y+(rnd()-.5)*8*s, t: -i*.06, m: .42+.15*s, r: 6*s+rnd()*4});
+  for(let i = 0;i<2+s;i++)fx.push({k: 'fb', x: X+(rnd()-.5)*jit*s, y: Y+(rnd()-.5)*jit*s, t: -i*.06, m: .42+.15*s, r: 6*s+rnd()*4});
   fx.push({k: 'ring', x: X, y: Y, t: 0, m: .3*s, r: 9*s});
   for(let i = 0;i<8*s;i++) {
     const a = rnd()*6.28, v = 25+rnd()*70*s;
@@ -394,8 +398,12 @@ function update(dt) {
     if(boss&&!boss.sea&&!boss.dying&&pl.dead <= 0&&Math.abs(pl.x-boss.x)<boss.w*.35&&Math.abs(pl.y-boss.y)<boss.h*.3)die()}
   for(const o of it) {
     o.t += dt;
-    o.y += 28*dt;
+    if(o.y < IFL)o.y += o.vy*dt;          // caen lento y flotan en la mitad de la pantalla
     o.x += Math.sin(o.t*3)*20*dt;
+    if(o.t >= o.ttl) {                    // caduca: destello "pop" y ya no se puede recoger
+      o.gone = 1;
+      fx.push({k: 'ring', x: o.x, y: o.y, t: 0, m: .28, r: 7});
+      continue}
     if(pl.dead <= 0&&Math.hypot(o.x-pl.x, o.y-pl.y)<13) {
       o.gone = 1;
       sfx('pow');
@@ -406,12 +414,19 @@ function update(dt) {
           addScore(2000);
           popup(o.x, o.y, '2000', '#feae34')}
       } else
-      if(o.k == 'B') {
-        if(bombs<3) {
-          bombs++;
-          popup(o.x, o.y, 'BOMBA', '#7ff0ff')} else {
+      if(o.k == 'C') {                    // carga unificada (rizo + bomba)
+        if(cargas<CARGAS_MAX) {
+          cargas++;
+          popup(o.x, o.y, 'CARGA', '#c9a6ff')} else {
           addScore(2000);
-          popup(o.x, o.y, '2000', '#7ff0ff')}
+          popup(o.x, o.y, '2000', '#c9a6ff')}
+      } else
+      if(o.k == 'L') {                    // 1UP (item raro)
+        if(lives<MAXLIVES) {
+          lives++;
+          popup(o.x, o.y, '1UP', '#9ccc65')} else {
+          addScore(2000);
+          popup(o.x, o.y, '2000', '#9ccc65')}
       } else {
         addScore(1000);
         popup(o.x, o.y, '1000', '#ffe478')}

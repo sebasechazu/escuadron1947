@@ -70,7 +70,7 @@ for (const V of VIEWPORTS) {
   const med = await page.evaluate(() => {
     const r = cv.getBoundingClientRect(), k = r.width/W;
     const m = {};
-    for(const n of ['roll', 'bomb', 'pause', 'mute']) {
+    for(const n of ['act', 'pause', 'mute']) {
       const b = TB[n];
       m[n] = {logico: b.slice(), radioDibujoPx: +(b[2]*k).toFixed(1), zonaTáctilPx: +(2*Math.max(b[2]+6, 22/k)*k).toFixed(1),
         centroPx: {x: +(r.left + b[0]*k).toFixed(1), y: +(r.top + b[1]*k).toFixed(1)}}}
@@ -80,13 +80,15 @@ for (const V of VIEWPORTS) {
     return m});
   resumen[V.n] = med;
   console.log('canvas ' + med._canvas.w + 'x' + med._canvas.h + ' css | 1 unidad logica = ' + med._k + ' px css | H=' + med._canvas.H);
-  for(const n of ['roll', 'bomb', 'pause', 'mute'])
+  for(const n of ['act', 'pause', 'mute'])
     console.log('  ' + n.padEnd(6) + ' radio dibujan ' + med[n].radioDibujoPx + ' px | zona tactil ' + med[n].zonaTáctilPx + ' px');
-  ok(med.roll.zonaTáctilPx >= 44 && med.bomb.zonaTáctilPx >= 44 && med.mute.zonaTáctilPx >= 44, 'zona tactil >= 44 px (rizo, bomba, mute)');
+  ok(med.act.zonaTáctilPx >= 52 && med.mute.zonaTáctilPx >= 44, 'zona tactil >= 52 px (accion unica) y >= 44 px (mute)',
+    'accion=' + med.act.zonaTáctilPx + ' mute=' + med.mute.zonaTáctilPx);
   ok(med.pause.zonaTáctilPx >= 40, 'zona tactil pausa >= 40 px');
-  const b = med.roll.logico, bo = med.bomb.logico;
-  ok(b[1]+b[2] < med._hud.bandaInferior && bo[1]+bo[2] < med._hud.bandaInferior, 'rizo/bomba no chocan con el HUD inferior',
-    'borde inf roll=' + (b[1]+b[2]) + ' bomb=' + (bo[1]+bo[2]) + ' vs HUD ' + med._hud.bandaInferior);
+  const b = med.act.logico;
+  ok(b[1]+b[2] < med._hud.bandaInferior, 'el boton de accion no choca con el HUD inferior',
+    'borde inf=' + (b[1]+b[2]) + ' vs HUD ' + med._hud.bandaInferior);
+  ok(b[0] > 200, 'el boton de accion esta en la esquina inferior derecha', 'x=' + b[0]);
   ok(med.pause.logico[1]-med.pause.logico[2] > med._hud.barraSuperior, 'pausa/mute no chocan con el HUD superior');
   const mb = med.mute.logico, mp = med.pause.logico;
   ok(mb[0] < 40 && mp[0] > 216, 'mute a la izquierda y pausa a la derecha', 'mute x=' + mb[0] + ' | pausa x=' + mp[0]);
@@ -95,20 +97,24 @@ for (const V of VIEWPORTS) {
   ok(posTitulo.mute[0] === mb[0] && posTitulo.mute[1] === mb[1] && posTitulo.pause[0] === mp[0] && posTitulo.pause[1] === mp[1],
     'posicion fija en todas las pantallas (titulo == juego)', JSON.stringify(posTitulo) + ' vs ' + JSON.stringify({mute: mb, pause: mp}));
 
-  /* --- RIZO --- */
-  const r0 = await page.evaluate(() => rolls);
+  /* --- ACCION UNICA (RIZO + BOMBA): un boton, un recurso --- */
+  await page.evaluate(() => { en = []; eb = []; pl.inv = 99; });
+  const c0 = await page.evaluate(() => ({cargas, hayBombas: typeof bombs != 'undefined'}));
+  ok(!c0.hayBombas, 'ya no existe un recurso separado de bombas', 'cargas=' + c0.cargas);
   await tapLog(page, b[0], b[1]);
-  await page.waitForTimeout(250);
-  const r1 = await page.evaluate(() => ({rolls, roll: +pl.roll.toFixed(2)}));
-  ok(r1.rolls === r0-1 && r1.roll > 0, 'toque RIZO ejecuta el rizo', 'rolls ' + r0 + ' -> ' + r1.rolls + ' pl.roll=' + r1.roll);
-
-  /* --- BOMBA --- (el rizo bloquea la bomba ~1 s, igual que con el teclado) --- */
-  await page.waitForTimeout(1200);
-  const b0 = await page.evaluate(() => bombs);
-  await tapLog(page, bo[0], bo[1]);
-  await page.waitForTimeout(250);
-  const b1 = await page.evaluate(() => ({bombs, sup: +pl.sup.toFixed(2)}));
-  ok(b1.bombs === b0-1 && b1.sup > 0, 'toque BOMBA usa la bomba especial', 'bombs ' + b0 + ' -> ' + b1.bombs + ' pl.sup=' + b1.sup);
+  await page.waitForTimeout(220);
+  const c1 = await page.evaluate(() => ({cargas, roll: +pl.roll.toFixed(2), sup: +pl.sup.toFixed(2)}));
+  ok(c1.cargas === c0.cargas-1 && c1.roll > 0 && c1.sup > 0, 'el boton unico gasta 1 carga y activa loop + bomba a la vez',
+    'cargas ' + c0.cargas + ' -> ' + c1.cargas + ' pl.roll=' + c1.roll + ' pl.sup=' + c1.sup);
+  /* doble toque rapido: una sola activacion (cooldown del loop) */
+  await page.waitForTimeout(3000);
+  const c2 = await page.evaluate(() => ({cargas, roll: +pl.roll.toFixed(2), sup: +pl.sup.toFixed(2)}));
+  await tapLog(page, b[0], b[1]);
+  await tapLog(page, b[0], b[1]);
+  await page.waitForTimeout(220);
+  const c3 = await page.evaluate(() => ({cargas, roll: +pl.roll.toFixed(2), sup: +pl.sup.toFixed(2)}));
+  ok(c3.cargas === c2.cargas-1, 'doble toque rapido: una sola carga gastada',
+    'cargas ' + c2.cargas + ' -> ' + c3.cargas + ' pl.roll=' + c3.roll + ' pl.sup=' + c3.sup);
 
   await page.screenshot({path: path.join(OUT, 'tactil-' + V.n + '-juego.png')});
 

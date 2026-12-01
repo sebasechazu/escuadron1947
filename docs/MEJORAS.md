@@ -793,3 +793,79 @@ Verificación (`node tools/fase.mjs`): FALLOS=0, 0 errores de consola.
 | `node tools/fase.mjs` | sin cartel de fase, alerta < 10%, FALLOS=0 |
 | `node tools/tactil.mjs` / `hud.mjs` / `dano.mjs` / `transicion.mjs` / `creditos.mjs` / `audio-check.mjs` | siguen pasando (FALLOS=0) |
 
+## 7. Rizo + bomba en una sola acción, disparo táctil con el dedo, explosión sin recuadro e items que caducan
+
+### 7.1 Una sola acción: rizo + bomba (un solo recurso)
+
+| Antes | Ahora |
+|---|---|
+| `rolls` (rizos, tecla `X`) y `bombs` (bomba, tecla `C`) | un solo recurso **`cargas`** (3 por vida, tope 5) |
+| el rizo daba 1 s de invulnerabilidad, la bomba 2.6 s + limpieza de balas + 30 de daño a cada enemigo | **las dos cosas a la vez**: voltereta (invulnerable) + bomba soltada en el mismo instante |
+| dos botones táctiles (azul inf. izq. / rojo inf. der.) | **un solo botón** (icono loop + bomba, esquina inferior derecha, radio 22 px lógicos → zona táctil de 84 px CSS) |
+| HUD con dos contadores (`x`rizos y `x`bombas) | **un contador unificado** (icono rizo+bomba `xN`) |
+| teclas `X`/`K` y `C`/`L` separadas | `X` y `C` (y `K`/`L`) disparan **la misma acción** |
+
+- El consumo es único: un toque = 1 carga; el doble toque rápido no gasta dos (cooldown de
+  `pl.roll`/`pl.sup`). Durante la acción el jugador es invulnerable.
+- El puntaje final de nivel mantiene el bonus (`CARGAS x1 = 2000`) y la penalización por
+  continuar con ficha deja las cargas en 0.
+- La bomba estalla con su ritmo de siempre (`nova()` a los ~0.7 s) y su sonido (`big`); al
+  activar se oye solo `roll` (un solo sonido, no dos desfasados).
+
+### 7.2 Disparo táctil solo con el dedo apoyado
+
+Antes el avión disparaba siempre en el celular ("DISPARAR: AUTOMATICO`). Ahora **dispara
+mientras hay un dedo apoyado en la zona de juego** (mueve y dispara); al soltar deja de
+disparar y la nave queda quieta (el movimiento es por arrastre relativo).
+
+- Los botones (acción, pausa, mute) no cuentan como dedo de disparo.
+- Multitoco: un dedo mueve/dispara y otro pulsa la acción sin cortar el disparo.
+- `pointercancel`, `touchcancel`, cambio de pestaña, `blur` y la pausa resetean el estado
+  táctil (nada queda "pegado`).
+
+### 7.3 Bug de la explosión del jugador (recuadro oscuro de fondo) — causa raíz
+
+**Causa raíz**: los frames `EXP` se generaban con el pipeline `S(draw(...))`, que aplica
+`outline()`. Con el radio anterior el frame 3 **cubría el lienzo entero** (el radio 15.8 px
+superaba la distancia a la esquina: 14.85 px) y `outline()` dibujaba además un marco oscuro de
+1 px alrededor de toda la caja del sprite. El resultado era un cuadrado opaco detrás del
+estallido naranja (y no solo en el jugador: cualquier explosión grande).
+
+**Fix**: los frames `EXP` se generan ahora con un blob **redondo** de radio máximo 9.6 px sobre
+un lienzo de 24 px (nunca toca el borde) y **sin** `outline()`; se mantienen `scale2x()` +
+`shade()` para el estilo pixel art. Además `boom()` acepta un factor de dispersión y la
+muerte del jugador usa `boom(X, Y, 4, 0)`: la explosión grande queda **centrada** en la nave.
+
+**Test** (`tools/explosion.mjs`): los 4 frames tienen alfa 0 en las esquinas y menos del 60 %
+de píxeles opacos; en pantalla (mar y costa, DPR 2.6 y 2.75, 31 frames tras morir) las esquinas
+de la caja de la explosión no cambian al quitar los frames de explosión → no hay recuadro.
+
+### 7.4 Items: unificados, con caducidad y 1UP raro
+
+| Item | Qué es | Probabilidad | Duración | Caída |
+|---|---|---|---|---|
+| `P` | power (2 → 8) | drops de enemigos | 7 s | 16 px/s hasta la mitad media |
+| `C` | **carga unificada** (rizo + bomba), +1 carga (tope 5) | drops de enemigos | 7 s | 15 px/s hasta la mitad media |
+| `M` | medalla (1000 pts) | drops de enemigos | 6 s | 16 px/s hasta la mitad media |
+| `L` | **1UP** (mini-avión) | 0.8 % por enemigo abatido, **1 por nivel como máximo**, nunca con las vidas al tope | 9 s | 14 px/s hasta la mitad media |
+
+- Todos **caducan**: parpadeo que se acelera y aro que se achica en los últimos ~2 s, destello
+  `pop` al expirar y ya no se pueden recoger.
+- Caen **despacio** y quedan flotando en la mitad media: hay que avanzar hacia arriba.
+- Nunca aparecen fuera de pantalla ni bajo el botón de acción / la franja del HUD.
+- El item de bomba (`B`) ya no existe: pasó a ser el item unificado de carga (`C`).
+
+### 7.5 Vidas
+
+Inicio con 2 vidas, +1 cada 40 000 puntos y +1 con el item `L`. **Tope: 5 vidas** (antes no
+había tope y el extra por puntaje se acumulaba sin límite). Con el tope, el `1UP` no aparece.
+
+### 7.6 Verificación
+
+| Comando | Resultado |
+|---|---|
+| `node tools/accion.mjs` | acción única (táctil + `X`/`C`), doble toque, item de carga, tope, disparo táctil con/sin dedo, multitoco, `touchcancel`, `visibilitychange` — FALLOS=0 |
+| `node tools/explosion.mjs` | sprite sin recuadro + esquinas intactas (mar/costa, DPR 2.6 y 2.75) + capturas ampliadas — FALLOS=0 |
+| `node tools/items.mjs` | caducidad, pop, parpadeo/aro, carga unificada, 1UP raro (1/200 niveles), posición en pantalla — FALLOS=0 |
+| `node tools/tactil.mjs` / `hud.mjs` | botón único con zona táctil ≥ 52 px y contador unificado — FALLOS=0 |
+

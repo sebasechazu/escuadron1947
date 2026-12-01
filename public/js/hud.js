@@ -22,7 +22,7 @@ function panel(X, Y, w, h) {
   x.strokeRect(X+2.5, Y+2.5, w-5, h-5)}
 /* ---------- franja inferior del HUD ---------- */
 const HB = 27;                            // alto de la franja inferior (px logicos)
-const HIC = 17;                           // radio de los iconos de rizo/bomba
+const HIC = 12;                           // radio del icono unificado de cargas
 function hudBottom() {
   const CY = H-14;                        // centro de la fila de indicadores
   x.fillStyle = 'rgba(8,10,26,.42)';
@@ -44,11 +44,9 @@ function hudBottom() {
     x.fillStyle = i<pw ? (i >= 4 ? '#7ff0ff': '#feae34'): '#2b3048';
     x.fillRect(89+i*(seg+1), CY-4, seg-2, 9)}
   tx('P'+pw, 144, CY+3, pw >= 5 ? '#7ff0ff': '#feae34', 8, 'left');
-  // rizo y bomba: iconos grandes con contador
-  icoRoll(176, CY, HIC, '#7ff0ff');
-  tx('x'+rolls, 188, CY+3, rolls > 0 ? '#fff': '#8f96a8', 8, 'left');
-  tx('x'+bombs, 214, CY+3, bombs > 0 ? '#fff': '#8f96a8', 8, 'left');
-  icoBomb(240, CY, HIC, '#ff8a90');
+  // cargas (rizo + bomba en una sola accion): un solo icono con contador
+  icoCarga(170, CY-1, HIC, '#7ff0ff');
+  tx('x'+cargas, 186, CY+3, cargas > 0 ? '#fff': '#8f96a8', 8, 'left');
 }
 function hud() {
   x.fillStyle = 'rgba(8,10,26,.5)';
@@ -68,7 +66,7 @@ function hud() {
     const t = tally.t, cnt = (v, a) => v*Math.min(1, Math.max(0, (t-a)/.7));
     panel(20, H/2-70, W-40, 132);
     tx(lvl<4 ? 'NIVEL '+(lvl+1)+' COMPLETADO': 'JEFE FINAL DERRIBADO', W/2, H/2-50, '#feae34', 8);
-    const rows = [['PUNTOS NIVEL', tally.pts, .4], ['JEFE', tally.boss, 1.2], ['RIZOS x'+tally.rn, tally.roll, 2]];
+    const rows = [['PUNTOS NIVEL', tally.pts, .4], ['JEFE', tally.boss, 1.2], ['CARGAS x'+tally.rn, tally.roll, 2]];
     rows.forEach((r, i) => {
       if(t>r[2]) {
         tx(r[0], 32, H/2-26+i*16, '#b8c4e0', 8, 'left');
@@ -229,7 +227,7 @@ function drawMenu(y0) {
   const L = items();
   if(menuScr == 'ctrl') {
     panel(16, y0-14, W-32, 166);
-    (touchMode ? [['MOVER', 'ARRASTRAR'], ['DISPARAR', 'AUTOMATICO'], ['RIZO', 'BOTON AZUL'], ['BOMBA', 'BOTON ROJO'], ['PAUSA', 'BOTON II'], ['', ''], ['', '']]: [['MOVER', 'FLECHAS/WASD'], ['DISPARAR', 'Z / ESPACIO'], ['RIZO', 'X'], ['BOMBA ESPECIAL', 'C'], ['PAUSA', 'P / ESC'], ['PANT. COMPLETA', 'F'], ['MUSICA', 'M']]).forEach((r, i) => {
+    (touchMode ? [['MOVER Y DISPARAR', 'MANTENER DEDO'], ['RIZO + BOMBA', 'BOTON UNICO'], ['PAUSA', 'BOTON II'], ['SILENCIAR', 'ALTAVOZ'], ['', ''], ['', ''], ['', '']]: [['MOVER', 'FLECHAS/WASD'], ['DISPARAR', 'Z / ESPACIO'], ['RIZO + BOMBA', 'X / C'], ['PAUSA', 'P / ESC'], ['PANT. COMPLETA', 'F'], ['MUSICA', 'M']]).forEach((r, i) => {
       tx(r[0], 28, y0+8+i*16, '#b8c4e0', 8, 'left');
       tx(r[1], W-28, y0+8+i*16, '#fff', 8, 'right')}
     );

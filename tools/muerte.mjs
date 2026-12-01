@@ -53,7 +53,7 @@ const parcheViejo = () => page.evaluate(() => {
     shake = Math.max(shake, 7);
     freeze = .11;
     pw = Math.max(1, pw-1);
-    rolls = 3;
+    cargas = 3;
     eb = []};
   const orig = window.plUpd;
   let prev = 0;

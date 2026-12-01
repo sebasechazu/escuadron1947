@@ -403,13 +403,19 @@ function dmgSprites(spr) {                               // cache: se generan un
   spr.dmg = v;
   return spr}
 for(const s of [ZERO, RED, NIGHT, MED, DEST, BOAT, AAS, CARR]) dmgSprites(s);
-const EXP = [0, 1, 2, 3].map(i => S(draw(22, 22, g => {
-  for(let j = 0;j<22;j++)for(let k = 0;k<22;k++) {
-    const dx = k-10.5, dy = j-10.5, d = Math.sqrt(dx*dx+dy*dy), an = Math.atan2(dy, dx), n = Math.sin(an*7+i*2.1)*.9+Math.sin(an*13-i)*.5, rr = (2.6+i*4.4)*(1+n*.2);
+/* frames de explosion: blob REDONDO con alfa correcto y SIN marco rectangular.
+   El pipeline anterior (S -> outline) hacia dos cosas: el radio del frame 3 cubria
+   el lienzo entero (con lo cual la explosion salia cuadrada) y outline() dibujaba
+   un recuadro oscuro de 1 px alrededor de toda la caja del sprite. */
+const EXP = [0, 1, 2, 3].map(i => {
+  const c = mk(24, 24), g = c.getContext('2d'), R = 3.2+i*2.1;
+  for(let j = 0;j<24;j++)for(let k = 0;k<24;k++) {
+    const dx = k+.5-12, dy = j+.5-12, d = Math.sqrt(dx*dx+dy*dy), an = Math.atan2(dy, dx), n = Math.sin(an*7+i*2.1)*.09+Math.sin(an*13-i)*.05, rr = R*(1+n);
     if(d<rr) {
       const q = d/rr;
       g.fillStyle = q<.28 ? (i ? '#ffe478': '#ffffff'): q<.55 ? '#feae34': q<.82 ? '#f77622': '#a22633';
       g.fillRect(k, j, 1, 1)}
   }
-}
-)));
+  const s = shade(scale2x(c));
+  s.hd = s;
+  return s});

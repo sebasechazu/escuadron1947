@@ -7,7 +7,7 @@ catch { ({ chromium } = await import('file:///C:/Users/sebas/AppData/Roaming/npm
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const i = a.indexOf('='); return i < 0 ? [a.replace(/^--/, ''), '1'] : [a.slice(2, i), a.slice(i + 1)]; }));
 const URL_ = args.url, OUT = args.out, TAG = args.tag || 'x';
-const DEV = "window.__dev={jump:(L)=>{lvl=L;base=0;lvScores=[];lives=3;pw=1;rolls=3;bombs=1;nextX=30000;pl={x:W/2,y:H-40,inv:2,roll:0,cool:0,dead:0,bank:0,sup:0};startLevel(L);st='play';banner=null},boss:()=>{pIdx=3;warn=0;en=[];eb=[];boss=makeBoss(LV[lvl].boss);boss.on=1;boss.y=boss.ty},win:()=>{if(!boss)boss=makeBoss(LV[lvl].boss);killBoss()},hurt:()=>{pl.inv=0;pl.roll=0;pl.sup=0;die()}};";
+const DEV = "window.__dev={jump:(L)=>{lvl=L;base=0;lvScores=[];lives=3;pw=1;cargas=3;nextX=30000;pl={x:W/2,y:H-40,inv:2,roll:0,cool:0,dead:0,bank:0,sup:0};startLevel(L);st='play';banner=null},boss:()=>{pIdx=3;warn=0;en=[];eb=[];boss=makeBoss(LV[lvl].boss);boss.on=1;boss.y=boss.ty},win:()=>{if(!boss)boss=makeBoss(LV[lvl].boss);killBoss()},hurt:()=>{pl.inv=0;pl.roll=0;pl.sup=0;die()}};";
 
 fs.mkdirSync(OUT, { recursive: true });
 const logs = [];

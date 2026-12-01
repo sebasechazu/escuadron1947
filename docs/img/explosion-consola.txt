@@ -1,0 +1,16 @@
+OK    | frame EXP[0]: las 4 esquinas son transparentes (sin marco) | alfa=0/0/0/0
+OK    | frame EXP[0]: no es un cuadrado opaco | opaco=0.056
+OK    | frame EXP[1]: las 4 esquinas son transparentes (sin marco) | alfa=0/0/0/0
+OK    | frame EXP[1]: no es un cuadrado opaco | opaco=0.151
+OK    | frame EXP[2]: las 4 esquinas son transparentes (sin marco) | alfa=0/0/0/0
+OK    | frame EXP[2]: no es un cuadrado opaco | opaco=0.298
+OK    | frame EXP[3]: las 4 esquinas son transparentes (sin marco) | alfa=0/0/0/0
+OK    | frame EXP[3]: no es un cuadrado opaco | opaco=0.491
+OK    | todas las explosiones tienen caja de sprite
+OK    | las esquinas de la caja de la explosion no tienen recuadro (mar y costa, DPR 2.6) | peor diferencia=0
+OK    | todas las explosiones tienen caja de sprite
+OK    | las esquinas de la caja de la explosion no tienen recuadro (mar y costa, DPR 2.75) | peor diferencia=0
+OK    | todas las explosiones tienen caja de sprite
+OK    | las esquinas de la caja de la explosion no tienen recuadro (mar y costa, DPR 2.6) | peor diferencia=0
+OK    | todas las explosiones tienen caja de sprite
+OK    | las esquinas de la caja de la explosion no tienen recuadro (mar y costa, DPR 2.75) | peor diferencia=0

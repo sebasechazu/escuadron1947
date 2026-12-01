@@ -1,0 +1,16 @@
+[log] [song] PUERTO EN CALMA
+OK    | el item desaparece al cumplirse su duracion | items=0
+OK    | al caducar deja un destello pop
+OK    | un item caducado no se puede recoger | lvScore=0
+[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+OK    | el item parpadea en los ultimos 2 s | nucleo max=162 min=0
+OK    | el aro de caducidad aparece alrededor del item | pixeles de aro por frame: 14,14,14,0,0,0,0,19,19,19,19,0,0,0
+OK    | el item unificado suma +1 carga | cargas=3
+OK    | el 1UP aparece raramente (< 50 % de los niveles) | n=1/200
+OK    | el 1UP no aparece con las vidas al tope | n=0
+OK    | el 1UP suma una vida | lives=2
+OK    | ningun item queda fuera de pantalla
+OK    | ningun item queda bajo el boton de accion
+OK    | ningun item queda bajo la franja del HUD
+OK    | ningun item queda bajo el boton de accion (margen de 10 px) | maxY=390
+OK    | la tabla de items tiene los 4 tipos | {"P":{"ttl":7,"vy":16},"M":{"ttl":6,"vy":16},"C":{"ttl":7,"vy":15},"L":{"ttl":9,"vy":14}}

@@ -2,10 +2,10 @@
  {
   "nivel": 1,
   "len": 60,
-  "spawns": 125,
-  "porMin": 125.33,
+  "spawns": 128,
+  "porMin": 128.33,
   "pico": 23,
-  "balasPorSeg": 3.48,
+  "balasPorSeg": 3.37,
   "jefePorSeg": 0.7,
   "tipos": [
    "boat",
@@ -45,10 +45,10 @@
  {
   "nivel": 2,
   "len": 66,
-  "spawns": 166,
-  "porMin": 150.9,
-  "pico": 24,
-  "balasPorSeg": 5.1,
+  "spawns": 167,
+  "porMin": 151.8,
+  "pico": 26,
+  "balasPorSeg": 4.9,
   "jefePorSeg": 8.87,
   "tipos": [
    "boat",
@@ -88,10 +88,10 @@
  {
   "nivel": 3,
   "len": 70,
-  "spawns": 175,
-  "porMin": 149.7,
-  "pico": 24,
-  "balasPorSeg": 5.84,
+  "spawns": 177,
+  "porMin": 151.43,
+  "pico": 25,
+  "balasPorSeg": 5.43,
   "jefePorSeg": 9.47,
   "tipos": [
    "aa",
@@ -134,10 +134,10 @@
  {
   "nivel": 4,
   "len": 74,
-  "spawns": 234,
-  "porMin": 189.47,
-  "pico": 31,
-  "balasPorSeg": 6.98,
+  "spawns": 226,
+  "porMin": 183.27,
+  "pico": 28,
+  "balasPorSeg": 7.39,
   "jefePorSeg": 23.4,
   "tipos": [
    "boat",
@@ -166,24 +166,24 @@
   "jefeHp": 1010,
   "jefe": {
    "hp": 1010,
-   "ttk": 23.15,
+   "ttk": 23.02,
    "fases": 3,
    "patron": "molinillo + anillos + escoltas",
    "bPorFase": [
     23.46,
     31.2,
-    51.23
+    51.38
    ],
-   "porSeg": 35.46
+   "porSeg": 35.42
   }
  },
  {
   "nivel": 5,
   "len": 78,
-  "spawns": 296,
-  "porMin": 227.97,
+  "spawns": 290,
+  "porMin": 223.3,
   "pico": 32,
-  "balasPorSeg": 9.47,
+  "balasPorSeg": 9.9,
   "jefePorSeg": 23.5,
   "tipos": [
    "boat",
@@ -194,11 +194,11 @@
    "ship"
   ],
   "detalle": {
-   "boat": 17,
-   "night": 199,
-   "red": 55,
-   "heavy": 5,
-   "ship": 4,
+   "boat": 8,
+   "night": 215,
+   "heavy": 10,
+   "red": 30,
+   "ship": 5,
    "carrier": 1
   },
   "hp": {
@@ -220,10 +220,10 @@
    "bPorFase": [
     22.41,
     50,
-    16.08,
-    81.63
+    15.92,
+    81.38
    ],
-   "porSeg": 41.9
+   "porSeg": 41.68
   }
  }
 ]

@@ -39,6 +39,11 @@ const LV = [
   {n: 'LA GRAN FLOTA', sea: '#2a3f5c', s2: '#3d5878', s3: '#a8c0d8', terr: 'fleet', w: {down: 3.8, swoop: 3.8, loop: 2.5, side: 2.4, red: 1.7, heavy: 1.1, boat: 1.6, ship: 1.05, carrier: .4}, boss: 'b5', len: 78}];
 const HM = [1, 1.35, 1.8, 2.35, 3];   // multiplicador de HP por nivel: pasos de 1.35x (sin saltos > 1.5x)
 const FICHAS = 3;                      // creditos de la partida (cada uno da un juego de vidas)
+const MAXLIVES = 5;                   // tope de vidas (extra por puntaje + item 1UP)
+const CARGAS_MAX = 5;                 // tope de cargas (rizo + bomba en una sola accion)
+/* items que caen: duracion (s) y velocidad de caida (px/s).
+   C = carga unificada (rizo+bomba), L = 1UP (muy raro), P = power, M = medalla. */
+const ITEMS = {P: {ttl: 7, vy: 16}, M: {ttl: 6, vy: 16}, C: {ttl: 7, vy: 15}, L: {ttl: 9, vy: 14}};
 /* tabla de jefes: HP, fases, cadencia de disparo, velocidad de movimiento y bala base.
    Escala estricta de N1 a N5 (HP x1.4 por nivel, fases 2->2->3->3->4). */
 const BOSS = {

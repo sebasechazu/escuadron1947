@@ -42,10 +42,10 @@ function hitFin(X, Y) {
     if(X >= b.x-m && X <= b.x+b.w+m && Y >= b.y-m && Y <= b.y+b.h+m)return i}
   return -1}
 let tBtn = null;                       // boton tactil pulsado (feedback de pulsacion)
-const TB = {get roll() {
-    return[26, H-58, 17]}
-  , get bomb() {
-    return[W-26, H-58, 17]}
+/* Una sola accion tactil: RIZO + BOMBA (esquina inferior derecha, la mas comoda
+   para el pulgar). Radio 22 -> zona tactil de 84 px CSS (el minimo pedido es 52). */
+const TB = {get act() {
+    return[W-24, H-58, 22]}
   , get pause() {                      // derecha, justo bajo la franja del HUD
     return[W-19, 40, 13]}
   , get mute() {                       // izquierda, misma altura que la pausa (fijo en todas las pantallas)
@@ -103,13 +103,9 @@ cv.addEventListener('pointerdown', e => {
         tBtn = 'pause';
         pause();
         return}
-      if(hitB(TB.roll, X, Y)) {
-        tBtn = 'roll';
-        KP.KeyX = 1;
-        return}
-      if(hitB(TB.bomb, X, Y)) {
-        tBtn = 'bomb';
-        KP.KeyC = 1;
+      if(hitB(TB.act, X, Y)) {
+        tBtn = 'act';
+        KP.KeyX = 1;      // misma accion unica que las teclas X y C
         return}
     }
     if(tp == null) {
@@ -162,37 +158,66 @@ function btnDisc(b, col, o) {              // disco translucido (relleno ~40 %, 
   x.arc(b[0], b[1], b[2]-1.5, 0, 7);
   x.stroke();
   x.globalAlpha = 1}
-function icoRoll(X, Y, r, col) {          // flecha curva = rizo
+function icoCarga(X, Y, r, col) {          // icono unificado: rizo (arco) + bombita
   x.strokeStyle = col;
-  x.lineWidth = 2.4;
+  x.lineWidth = 2.2;
   x.lineCap = 'round';
+  const cx = X-r*.12, cy = Y-r*.2, rr = r*.42;
   x.beginPath();
-  x.arc(X, Y, r*.45, -1.1, 3.4);
+  x.arc(cx, cy, rr, -1.1, 3.4);
   x.stroke();
-  const a = 3.4, ax = X+Math.cos(a)*r*.45, ay = Y+Math.sin(a)*r*.45, dx = -Math.sin(a), dy = Math.cos(a);
+  const a = 3.4, ax = cx+Math.cos(a)*rr, ay = cy+Math.sin(a)*rr, dx = -Math.sin(a), dy = Math.cos(a);
   x.fillStyle = col;
   x.beginPath();
-  x.moveTo(ax+dx*r*.26, ay+dy*r*.26);
-  x.lineTo(ax-dy*r*.22, ay+dx*r*.22);
-  x.lineTo(ax+dy*r*.22, ay-dx*r*.22);
+  x.moveTo(ax+dx*r*.22, ay+dy*r*.22);
+  x.lineTo(ax-dy*r*.2, ay+dx*r*.2);
+  x.lineTo(ax+dy*r*.2, ay-dx*r*.2);
   x.closePath();
   x.fill();
-  x.lineCap = 'butt'}
-function icoBomb(X, Y, r, col) {          // bomba con mecha
-  x.fillStyle = col;
+  x.fillStyle = col;           // bombita abajo a la derecha
   x.beginPath();
-  x.arc(X, Y, r*.36, 0, 7);
+  x.arc(X+r*.42, Y+r*.38, r*.22, 0, 7);
   x.fill();
   x.strokeStyle = '#ffe478';
-  x.lineWidth = 1.6;
-  x.lineCap = 'round';
+  x.lineWidth = 1.4;
   x.beginPath();
-  x.moveTo(X+r*.14, Y-r*.3);
-  x.quadraticCurveTo(X+r*.38, Y-r*.62, X+r*.55, Y-r*.44);
+  x.moveTo(X+r*.5, Y+r*.2);
+  x.quadraticCurveTo(X+r*.68, Y+r*.1, X+r*.78, Y+r*.24);
   x.stroke();
   x.fillStyle = '#ffe478';
   x.beginPath();
-  x.arc(X+r*.58, Y-r*.42, 1.8, 0, 7);
+  x.arc(X+r*.79, Y+r*.23, 1.5, 0, 7);
+  x.fill();
+  x.lineCap = 'butt'}
+function icoCarga(X, Y, r, col) {          // icono unificado: rizo (arco) + bombita
+  x.strokeStyle = col;
+  x.lineWidth = 2.2;
+  x.lineCap = 'round';
+  const cx = X-r*.12, cy = Y-r*.2, rr = r*.42;
+  x.beginPath();
+  x.arc(cx, cy, rr, -1.1, 3.4);
+  x.stroke();
+  const a = 3.4, ax = cx+Math.cos(a)*rr, ay = cy+Math.sin(a)*rr, dx = -Math.sin(a), dy = Math.cos(a);
+  x.fillStyle = col;
+  x.beginPath();
+  x.moveTo(ax+dx*r*.22, ay+dy*r*.22);
+  x.lineTo(ax-dy*r*.2, ay+dx*r*.2);
+  x.lineTo(ax+dy*r*.2, ay-dx*r*.2);
+  x.closePath();
+  x.fill();
+  x.fillStyle = col;           // bombita abajo a la derecha
+  x.beginPath();
+  x.arc(X+r*.42, Y+r*.38, r*.22, 0, 7);
+  x.fill();
+  x.strokeStyle = '#ffe478';
+  x.lineWidth = 1.4;
+  x.beginPath();
+  x.moveTo(X+r*.5, Y+r*.2);
+  x.quadraticCurveTo(X+r*.68, Y+r*.1, X+r*.78, Y+r*.24);
+  x.stroke();
+  x.fillStyle = '#ffe478';
+  x.beginPath();
+  x.arc(X+r*.79, Y+r*.23, 1.5, 0, 7);
   x.fill();
   x.lineCap = 'butt'}
 function icoPause(X, Y, r, play) {        // II / > (reanudar)
@@ -232,17 +257,11 @@ function icoMute(X, Y, r, muted) {        // altavoz (tachado si esta silenciado
       x.stroke()}}}
 function touchUI() {
   if(touchMode&&st == 'play') {
-    const r = TB.roll, o = btnA('roll', rolls <= 0);
+    const r = TB.act, o = btnA('act', cargas <= 0);
     btnDisc(r, '#3fa9e0', o);
     x.globalAlpha = o.i;
-    icoRoll(r[0], r[1]-6, r[2], '#7ff0ff');
-    tx('x'+rolls, r[0], r[1]+r[2]-6, rolls > 0 ? '#fff': '#8f96a8', 8);
-    x.globalAlpha = 1;
-    const b = TB.bomb, o2 = btnA('bomb', bombs <= 0);
-    btnDisc(b, '#e43b44', o2);
-    x.globalAlpha = o2.i;
-    icoBomb(b[0], b[1]-5, b[2], '#ff8a90');
-    tx('x'+bombs, b[0], b[1]+b[2]-6, bombs > 0 ? '#fff': '#8f96a8', 8);
+    icoCarga(r[0], r[1]-4, r[2], '#7ff0ff');
+    tx('x'+cargas, r[0], r[1]+r[2]-7, cargas > 0 ? '#fff': '#8f96a8', 8);
     x.globalAlpha = 1}
   if(touchMode&&(st == 'play'||st == 'pause')) {
     const p = TB.pause, o = btnA('pause', false);

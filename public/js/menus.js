@@ -6,7 +6,9 @@
 function pause() {
   st = 'pause';
   menuScr = 'pause';
-  menuI = 0}
+  menuI = 0;
+  tp = null;                    // al pausar se sueltan los dedos: el disparo no queda pegado
+  tBtn = null}
 function items() {
   if(menuScr == 'main')return['COMENZAR', 'CONTROLES', 'OPCIONES'].concat(canInstall ? ['INSTALAR EN PC']: []);
   if(menuScr == 'opts')return['MUSICA '+(musOn ? 'SI': 'NO'), 'EFECTOS '+(sfxOn ? 'SI': 'NO'), 'PANTALLA COMPLETA', 'VOLVER'];

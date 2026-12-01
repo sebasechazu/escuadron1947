@@ -114,7 +114,7 @@ if (want('dificultad')) {
       en = []; eb = []; pb = []; it = []; fx = []; boss = null;
       freeze = 0; warn = 0; lvT = 0; spawnT = 3; banner = null;
       pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
-      pw = 1; lives = 3; rolls = 3; bombs = 1;
+      pw = 1; lives = 3; cargas = 3;
       const oAdd = window.add, oShot = window.eShot;
       let spawned = 0, bullets = 0, peak = 0;
       const tipos = {};

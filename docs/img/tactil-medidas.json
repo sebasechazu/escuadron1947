@@ -1,28 +1,15 @@
 {
  "375": {
-  "roll": {
+  "act": {
    "logico": [
-    26,
+    232,
     422,
-    17
+    22
    ],
-   "radioDibujoPx": 17,
-   "zonaTáctilPx": 46,
+   "radioDibujoPx": 22,
+   "zonaTáctilPx": 56,
    "centroPx": {
-    "x": 85.5,
-    "y": 588
-   }
-  },
-  "bomb": {
-   "logico": [
-    230,
-    422,
-    17
-   ],
-   "radioDibujoPx": 17,
-   "zonaTáctilPx": 46,
-   "centroPx": {
-    "x": 289.5,
+    "x": 291.5,
     "y": 588
    }
   },
@@ -64,29 +51,16 @@
   }
  },
  "411": {
-  "roll": {
+  "act": {
    "logico": [
-    26,
+    232,
     422,
-    17
+    22
    ],
-   "radioDibujoPx": 25.5,
-   "zonaTáctilPx": 69,
+   "radioDibujoPx": 33,
+   "zonaTáctilPx": 84,
    "centroPx": {
-    "x": 52.5,
-    "y": 698
-   }
-  },
-  "bomb": {
-   "logico": [
-    230,
-    422,
-    17
-   ],
-   "radioDibujoPx": 25.5,
-   "zonaTáctilPx": 69,
-   "centroPx": {
-    "x": 358.5,
+    "x": 361.5,
     "y": 698
    }
   },

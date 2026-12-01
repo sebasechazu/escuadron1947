@@ -32,7 +32,7 @@ function missiles(dt) {
 /* muerte del jugador: hit-stop corto -> explosion grande con fragmentos y humo
    -> el avion desaparece -> pausa -> reaparicion entrando desde abajo con invulnerabilidad */
 function dieBoom(X, Y) {
-  boom(X, Y, 4);
+  boom(X, Y, 4, 0);          // sin dispersion: la explosion grande queda centrada en la nave
   fx.push({k: 'ring', x: X, y: Y, t: 0, m: .55, r: 30});
   for(let i = 0; i < 24; i++) {
     const a = rnd()*6.28, v = 45+rnd()*140;
@@ -54,7 +54,7 @@ function die() {
   shake = Math.max(shake, 7);
   freeze = .09;        // hit-stop corto
   pw = Math.max(1, pw-1);
-  rolls = 3;
+  cargas = 3;
   eb = []}
 function plUpd(dt) {
   pl.flash = Math.max(0, pl.flash-dt);   // el flash se apaga siempre (antes quedaba pegado al reaparecer)
@@ -107,20 +107,23 @@ function plUpd(dt) {
   pl.inv -= dt;
   pl.roll -= dt;
   pl.cool -= dt;
-  const firing = (K.KeyZ||K.Space||K.KeyJ||touchMode)&&pl.roll <= 0&&pl.sup <= 0&&st == 'play';
+  // en tactil se dispara SOLO mientras hay un dedo apoyado en la zona de juego (tp):
+  // al soltar el dedo deja de disparar (la nave sigue quieta: el_move es por arrastre).
+  const firing = (K.KeyZ||K.Space||K.KeyJ||tp != null)&&pl.roll <= 0&&pl.sup <= 0&&st == 'play';
   if(firing&&pl.cool <= 0) {
     fire();
     pl.cool = .085}
   if(firing)missiles(dt);
-  if((KP.KeyX||KP.KeyK)&&rolls>0&&pl.roll <= 0&&pl.sup <= 0&&st == 'play') {
+  /* ACCION UNICA (rizo + bomba): una sola tecla/boton y un solo recurso (cargas).
+     El avion da la voltereta (invulnerable 1 s) y suelta la bomba en el mismo
+     instante; la bomba estalla con su ritmo de siempre (nova a los ~0.7 s).
+     El cooldown (pl.roll / pl.sup) evita el doble gasto por doble toque. */
+  if((KP.KeyX||KP.KeyK||KP.KeyC||KP.KeyL)&&cargas>0&&pl.roll <= 0&&pl.sup <= 0&&st == 'play') {
     pl.roll = 1;
-    rolls--;
-    sfx('roll')}
-  if((KP.KeyC||KP.KeyL)&&bombs>0&&pl.sup <= 0&&pl.roll <= 0&&st == 'play') {
     pl.sup = SUP;
     pl.bombed = 0;
-    bombs--;
-    sfx('up')}
+    cargas--;
+    sfx('roll')}
   if(pl.sup>0) {
     const u = 1-pl.sup/SUP;
     pl.y = Math.max(30, pl.y-(u<.27 ? 30: 0)*dt);
