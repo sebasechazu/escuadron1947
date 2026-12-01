@@ -9,7 +9,7 @@ OK    | mute a la izquierda y pausa a la derecha | mute x=19 | pausa x=237
 OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
 OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
 OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
-OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.75
+OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.77
 OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.35
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
@@ -19,6 +19,15 @@ OK    | tecla M y boton MUTE comparten estado | musOn false -> true | {"m":true,
 OK    | el mute no despausa el juego
 OK    | toque PAUSA (en pausa) reanuda
 OK    | arrastrar en zona libre mueve la nave | pl (128,418.5) -> (198.2,351)
+[log] [song] FIN DEL COMBATE
+OK    | el game over abre la pantalla CONTINUAR | st=over
+OK    | la pantalla CONTINUAR tiene 2 botones | botones=2
+OK    | los botones de CONTINUAR son >= 44 px CSS | [{"l":"CONTINUAR (TOCA)","w":232,"h":76,"k":1},{"l":"TERMINAR","w":232,"h":76,"k":1}]
+[log] [song] MAR DEL CORAL
+OK    | el boton CONTINUAR sigue la partida con un toque | st=play
+OK    | la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU) | botones=3
+OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":232,"h":76,"k":1},{"l":"REINTENTAR","w":232,"h":76,"k":1},{"l":"MENU","w":232,"h":76,"k":1}]
+OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|MENU
 [log] [song] PUERTO EN CALMA
 OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
@@ -32,8 +41,8 @@ OK    | mute a la izquierda y pausa a la derecha | mute x=19 | pausa x=237
 OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
 OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
 OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
-OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.72
-OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.32
+OK    | toque RIZO ejecuta el rizo | rolls 3 -> 2 pl.roll=0.73
+OK    | toque BOMBA usa la bomba especial | bombs 1 -> 0 pl.sup=2.33
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
 OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
@@ -42,10 +51,19 @@ OK    | tecla M y boton MUTE comparten estado | musOn false -> true | {"m":true,
 OK    | el mute no despausa el juego
 OK    | toque PAUSA (en pausa) reanuda
 OK    | arrastrar en zona libre mueve la nave | pl (128,418.5) -> (198.2,351)
+[log] [song] FIN DEL COMBATE
+OK    | el game over abre la pantalla CONTINUAR | st=over
+OK    | la pantalla CONTINUAR tiene 2 botones | botones=2
+OK    | los botones de CONTINUAR son >= 44 px CSS | [{"l":"CONTINUAR (TOCA)","w":326,"h":92,"k":1.5},{"l":"TERMINAR","w":326,"h":92,"k":1.5}]
+[log] [song] MAR DEL CORAL
+OK    | el boton CONTINUAR sigue la partida con un toque | st=play
+OK    | la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU) | botones=3
+OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":326,"h":92,"k":1.5},{"l":"REINTENTAR","w":326,"h":92,"k":1.5},{"l":"MENU","w":326,"h":92,"k":1.5}]
+OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|MENU
 [log] [song] PUERTO EN CALMA
 OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
 OK    | con mute la ganancia del bus de musica es 0 | mGate=0
 OK    | el bus de SFX queda intacto con el mute | sBus=1
-OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.01542772725224495
-OK    | sin mute se escucha la musica | pico con musica=0.09271904826164246 vs mute=0.001714871497824788
+OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015258405357599258
+OK    | sin mute se escucha la musica | pico con musica=0.09437625855207443 vs mute=0.0007176537765190005

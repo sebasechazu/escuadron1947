@@ -91,10 +91,12 @@ const MEASURE = () => {
   return out};
 
 /* pixel dentro del disco (fuera del icono) para comparar opacidad */
-const PUNT = `() => {
+const PUNT = `() => {                 // promedio 3x3: un solo pixel depende del oleaje de fondo
   const q = cv.width/W, b = TB.roll;
-  const d = cv.getContext('2d').getImageData(Math.round((b[0]-10)*q), Math.round((b[1]+9)*q), 1, 1).data;
-  return d[0]+d[1]+d[2]}`;
+  const d = cv.getContext('2d').getImageData(Math.round((b[0]-11)*q), Math.round((b[1]+8)*q), 3, 3).data;
+  let s = 0;
+  for (let i = 0; i < d.length; i += 4) s += d[i]+d[i+1]+d[i+2];
+  return Math.round(s/9)}`;
 
 const VIEWS = [
   {n: '411', w: 411, h: 850, movil: true},

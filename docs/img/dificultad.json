@@ -2,11 +2,11 @@
  {
   "nivel": 1,
   "len": 60,
-  "spawns": 134,
-  "porMin": 134.33,
-  "pico": 25,
-  "balasPorSeg": 3.63,
-  "jefePorSeg": 0.9,
+  "spawns": 127,
+  "porMin": 127,
+  "pico": 24,
+  "balasPorSeg": 3.89,
+  "jefePorSeg": 0.7,
   "tipos": [
    "boat",
    "heavy",
@@ -14,10 +14,10 @@
    "zero"
   ],
   "detalle": {
-   "zero": 101,
+   "zero": 78,
+   "heavy": 6,
    "red": 30,
-   "heavy": 1,
-   "boat": 2
+   "boat": 5
   },
   "hp": {
    "zero": 2,
@@ -27,86 +27,118 @@
    "boat": 6,
    "ship": 20,
    "aa": 8,
-   "carrier": 80
+   "carrier": 72
   },
-  "jefeHp": 420
+  "jefeHp": 340,
+  "jefe": {
+   "hp": 340,
+   "ttk": 20.27,
+   "fases": 2,
+   "patron": "rafaga + anillo",
+   "bPorFase": [
+    0.7,
+    5.78
+   ],
+   "porSeg": 3.26
+  }
  },
  {
   "nivel": 2,
   "len": 66,
-  "spawns": 165,
-  "porMin": 150.3,
-  "pico": 25,
-  "balasPorSeg": 5.04,
-  "jefePorSeg": 5.4,
+  "spawns": 161,
+  "porMin": 146.07,
+  "pico": 26,
+  "balasPorSeg": 4.63,
+  "jefePorSeg": 8.87,
   "tipos": [
    "boat",
    "heavy",
-   "red",
-   "zero"
+   "night",
+   "red"
   ],
   "detalle": {
-   "red": 30,
-   "zero": 134,
-   "boat": 8,
-   "heavy": 3
+   "red": 45,
+   "night": 101,
+   "boat": 10,
+   "heavy": 2
   },
   "hp": {
    "zero": 3,
    "night": 3,
    "red": 4,
-   "heavy": 26,
-   "boat": 14,
-   "ship": 28,
-   "aa": 16,
-   "carrier": 88
+   "heavy": 24,
+   "boat": 8,
+   "ship": 27,
+   "aa": 11,
+   "carrier": 97
   },
-  "jefeHp": 700
+  "jefeHp": 530,
+  "jefe": {
+   "hp": 530,
+   "ttk": 20.43,
+   "fases": 2,
+   "patron": "abanico + anillos + barrido",
+   "bPorFase": [
+    9.41,
+    18.67
+   ],
+   "porSeg": 13.85
+  }
  },
  {
   "nivel": 3,
   "len": 70,
-  "spawns": 170,
-  "porMin": 145.43,
-  "pico": 28,
-  "balasPorSeg": 7.14,
-  "jefePorSeg": 7.5,
+  "spawns": 182,
+  "porMin": 156.3,
+  "pico": 26,
+  "balasPorSeg": 6.08,
+  "jefePorSeg": 9.53,
   "tipos": [
    "aa",
    "boat",
    "heavy",
-   "red",
-   "ship",
-   "zero"
+   "night",
+   "red"
   ],
   "detalle": {
-   "aa": 20,
-   "ship": 6,
-   "zero": 99,
-   "red": 25,
-   "boat": 7,
-   "heavy": 5
+   "heavy": 6,
+   "red": 55,
+   "night": 105,
+   "boat": 8,
+   "aa": 2
   },
   "hp": {
    "zero": 4,
    "night": 4,
    "red": 5,
-   "heavy": 34,
-   "boat": 22,
+   "heavy": 32,
+   "boat": 11,
    "ship": 36,
-   "aa": 24,
-   "carrier": 96
+   "aa": 14,
+   "carrier": 130
   },
-  "jefeHp": 1050
+  "jefeHp": 845,
+  "jefe": {
+   "hp": 845,
+   "ttk": 21.48,
+   "fases": 3,
+   "patron": "abanico + torres rapidas + espiral",
+   "bPorFase": [
+    9.84,
+    13.06,
+    36.35
+   ],
+   "porSeg": 19.37
+  }
  },
  {
   "nivel": 4,
   "len": 74,
-  "spawns": 250,
-  "porMin": 202.7,
-  "pico": 34,
-  "balasPorSeg": 11.24,
-  "jefePorSeg": 17.5,
+  "spawns": 225,
+  "porMin": 182.4,
+  "pico": 27,
+  "balasPorSeg": 6.8,
+  "jefePorSeg": 23.4,
   "tipos": [
    "boat",
    "heavy",
@@ -115,58 +147,82 @@
    "ship"
   ],
   "detalle": {
-   "boat": 6,
-   "night": 159,
-   "ship": 26,
-   "red": 40,
-   "heavy": 7
+   "boat": 18,
+   "night": 149,
+   "red": 50,
+   "ship": 2,
+   "heavy": 3
   },
   "hp": {
    "zero": 5,
    "night": 5,
-   "red": 6,
+   "red": 7,
    "heavy": 42,
-   "boat": 30,
-   "ship": 44,
-   "aa": 32,
-   "carrier": 104
+   "boat": 14,
+   "ship": 47,
+   "aa": 19,
+   "carrier": 169
   },
-  "jefeHp": 1500
+  "jefeHp": 1010,
+  "jefe": {
+   "hp": 1010,
+   "ttk": 23.02,
+   "fases": 3,
+   "patron": "molinillo + anillos + escoltas",
+   "bPorFase": [
+    23.46,
+    31.2,
+    51.29
+   ],
+   "porSeg": 35.39
+  }
  },
  {
   "nivel": 5,
   "len": 78,
-  "spawns": 318,
-  "porMin": 244.33,
-  "pico": 44,
-  "balasPorSeg": 18.64,
-  "jefePorSeg": 20.6,
+  "spawns": 295,
+  "porMin": 226.7,
+  "pico": 31,
+  "balasPorSeg": 9.49,
+  "jefePorSeg": 23.8,
   "tipos": [
    "boat",
    "carrier",
    "heavy",
+   "night",
    "red",
-   "ship",
-   "zero"
+   "ship"
   ],
   "detalle": {
-   "ship": 46,
-   "boat": 11,
-   "zero": 181,
-   "red": 55,
-   "heavy": 5,
-   "carrier": 6
+   "boat": 4,
+   "night": 261,
+   "ship": 9,
+   "red": 25,
+   "carrier": 1
   },
   "hp": {
    "zero": 6,
    "night": 6,
-   "red": 7,
-   "heavy": 50,
-   "boat": 38,
-   "ship": 52,
-   "aa": 40,
-   "carrier": 112
+   "red": 9,
+   "heavy": 54,
+   "boat": 18,
+   "ship": 60,
+   "aa": 24,
+   "carrier": 216
   },
-  "jefeHp": 2700
+  "jefeHp": 1580,
+  "jefe": {
+   "hp": 1580,
+   "ttk": 23.75,
+   "fases": 4,
+   "patron": "abanico + tridente + furia final",
+   "bPorFase": [
+    22.41,
+    50,
+    15.87,
+    81.03
+   ],
+   "porSeg": 41.47
+  }
  }
 ]

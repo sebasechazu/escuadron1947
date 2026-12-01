@@ -10,6 +10,7 @@ catch(e) {}
 let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, rolls = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1;
 const GOF = 1.25;                           // duracion del vuelo de salida entre niveles (s)
 let COAST = null, DECO = [], bombs = 1, menuI = 0, menuScr = 'main', optFrom = 'main', base = 0, lvScore = 0, lvScores = [], tally = null, dk = null, canInstall = false;
+let fichas = FICHAS, contUsed = 0, contT = 0, finSel = 0, finMsg = '', recordNuevo = 0, hiIni = 0;   // creditos de la partida y pantallas finales
 let pl = {x: W/2, y: H-40, inv: 0, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, flash: 0}, pb = [], eb = [], en = [], fx = [], it = [], gr = [], cl = [], groups = {}, SEA = seaTile(LV[0]), ISL = [];
 function startLevel(i) {
   lvl = i;
@@ -46,6 +47,13 @@ function startLevel(i) {
 function newGame() {
   bombs = 1;
   base = 0;
+  fichas = FICHAS;                          // 3 fichas: cada una da un juego de vidas
+  contUsed = 0;
+  contT = 0;
+  finSel = 0;
+  finMsg = '';
+  recordNuevo = 0;
+  hiIni = hi;                        // hi-score al empezar: sirve para avisar "NUEVO RECORD"
   lvScores = [];
   lives = 2;
   pw = 1;
@@ -53,6 +61,49 @@ function newGame() {
   pl = {x: W/2, y: H-40, inv: 2, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0};
   startLevel(0);
   st = 'play'}
+/* ---------- fichas, continuar y puntaje final ---------- */
+const FIN_OPTS = ['COMPARTIR', 'REINTENTAR', 'MENU'];
+function continuar() {
+  if(st != 'over')return;              // un doble toque no gasta dos fichas
+  if(fichas <= 0) {
+    terminar();
+    return}
+  fichas--;
+  contUsed++;
+  const lv = lvScore;
+  lives = 2;
+  pw = 1;                       // penalizacion: se pierde el power
+  bombs = Math.min(bombs, 1);
+  pl.dead = 0;
+  pl.x = W/2;
+  pl.y = H-40;
+  pl.inv = 2.5;
+  startLevel(lvl);              // reinicia el nivel actual
+  lvScore = lv;                 // conserva el puntaje del nivel
+  score = base+lvScore;
+  rolls = 0;                    // ... y los rizos
+  st = 'play';
+  sfx('ok');
+  banner = {a: 'NIVEL '+(lvl+1), b: LV[lvl].n, t: 2.4}}
+function terminar() {
+  st = 'final';
+  finSel = 0;
+  contT = 0;
+  banner = null;
+  recordNuevo = score > hiIni;
+  saveHi();
+  setSong('over');
+  sfx('ok')}
+function accionFinal(i) {
+  sfx('ok');
+  if(i == 0)compartirPuntaje();
+  else if(i == 1) {
+    newGame();
+    st = 'play'} else {
+    st = 'menu';
+    menuScr = 'main';
+    menuI = 0;
+    setSong('title')}}
 function addScore(v) {
   lvScore += v;
   score = base+lvScore;
@@ -138,26 +189,40 @@ function update(dt) {
     if(KP.KeyP&&menuScr == 'pause')st = 'play';
     else menuUpd();
     return}
-  if(st == 'over'||st == 'win') {
+  if(st == 'over') {                 // pantalla CONTINUAR: quedan fichas
+    bgUpd(dt);
+    fxUpd(dt);
+    contT -= dt;
+    if(contT <= 0) {
+      terminar();
+      return}
+    if(KP.Enter||KP.Space||KP.KeyZ) {
+      continuar();
+      return}
+    if(KP.Escape) {
+      terminar();
+      return}
+    return}
+  if(st == 'final'||st == 'win') {        // pantalla PUNTAJE FINAL / victoria
     bgUpd(dt);
     fxUpd(dt);
     if(st == 'win'&&rnd()<dt*3)boom(20+rnd()*(W-40), 40+rnd()*160, 1);
-    if(KP.Enter) {
-      sfx('ok');
-      if(st == 'over') {
-        lives = 2;
-        pw = 1;
-        pl.dead = 0;
-        startLevel(lvl);
-        st = 'play'} else {
-        st = 'title';
-        setSong('title')}
-    }
+    if(KP.ArrowUp||KP.KeyW) {
+      finSel = (finSel+FIN_OPTS.length-1)%FIN_OPTS.length;
+      sfx('sel')}
+    if(KP.ArrowDown||KP.KeyS) {
+      finSel = (finSel+1)%FIN_OPTS.length;
+      sfx('sel')}
+    if(KP.Enter||KP.Space||KP.KeyZ) {
+      accionFinal(finSel);
+      return}
     if(KP.Escape) {
+      sfx('ok');
       st = 'menu';
       menuScr = 'main';
       menuI = 0;
-      setSong('title')}
+      setSong('title');
+      return}
     return}
   if(st == 'go') {                         // transicion entre niveles: el avion sale disparado hacia arriba
     goT += dt;
@@ -242,6 +307,7 @@ function update(dt) {
     if(e.t<0)continue;
     const ox = e.x, oy = e.y;
     PATHS[e.p](e);
+    if(e.D.ground)avoidLand(e, e.x-e.sx);      // red de seguridad: el casco nunca queda sobre tierra
     if(!e.D.norot&&e.t>.03) {
       const vx = e.x-ox, vy = e.y-oy;
       if(vx||vy)e.rot = Math.atan2(vy, vx)-Math.PI/2}

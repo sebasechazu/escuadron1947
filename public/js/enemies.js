@@ -6,7 +6,7 @@
 const ET = {zero: {spr: ZERO, hp: 2, r: 6, sc: 100, shi: 3.2, props: [[0, 5]]}, night: {spr: NIGHT, hp: 2, r: 6, sc: 150, shi: 2.8, props: [[0, 5]]}, red: {spr: RED, hp: 3, r: 6, sc: 200, shi: 2.4, props: [[0, 5]]},
   heavy: {spr: MED, hp: 18, r: 11, sc: 800, shi: 1.3, norot: 1, props: [[-6.5, 5], [6.5, 5]]}, ship: {spr: DEST, hp: 20, r: 8, rh: 24, sc: 1000, shi: 1.7, norot: 1, ground: 1, tur: [[0, -12], [0, 14]], wk: 26},
   boat: {spr: BOAT, hp: 6, r: 5, rh: 14, sc: 300, shi: 2.3, norot: 1, ground: 1, tur: [[0, -4]], wk: 15},
-  carrier: {spr: CARR, hp: 80, r: 21, rh: 58, sc: 5000, shi: 2.4, norot: 1, ground: 1, tur: [[-15, -44], [-15, 34], [13, -36], [13, 42]], wk: 62},
+  carrier: {spr: CARR, hp: 72, r: 21, rh: 58, sc: 5000, shi: 2.4, norot: 1, ground: 1, tur: [[-15, -44], [-15, 34], [13, -36], [13, 42]], wk: 62},
   aa: {spr: AAS, hp: 8, r: 7, sc: 400, shi: 3, norot: 1, ground: 1, tur: [[0, 0]]}};
 const shoreAt = y => {
   if(!COAST)return -99;
@@ -46,7 +46,7 @@ const PATHS = {
     avoidLand(e, 0)}
   ,
   boat: e => {
-    const off = e.dir*Math.sin(e.t*.6)*16;
+    const off = e.dir*Math.sin(e.t*.6)*8;
     e.x = e.sx+off;
     e.y=-18+e.t*(SC-14);
     avoidLand(e, off)}
@@ -58,6 +58,21 @@ const PATHS = {
     e.x = e.lx;
     e.y=-20+e.t*SC}
 };
+/* ---------- carriles de mar ---------- */
+/* Cada enemigo de mar ocupa un carril: no se solapa con otro barco vivo.
+   El medio ancho (radio + vaiven) define el carril; el portaaviones reserva el suyo. */
+const seaHalfOf = t => Math.max(ET[t].r, ET[t].spr.width/2) + (t == 'boat' ? 8: 0);
+function seaBusy(X, halfW, self) {
+  for(const o of en) {
+    if(o === self || !o.D.ground || o.gone || o.hp <= 0)continue;
+    if(Math.abs(o.sx - X) < seaHalfOf(o.type) + halfW + 3)return true}
+  return false}
+function seaX(halfW, m = 20) {
+  for(let i = 0; i < 48; i++) {
+    const X = m+rnd()*(W-2*m);
+    if(!landAt(X, 8) && !landAt(X, 24) && !landAt(X, -6) && !seaBusy(X, halfW))return X}
+  for(let X = m; X <= W-m; X += 2)if(!landAt(X, 8) && !landAt(X, 24) && !landAt(X, -6) && !seaBusy(X, halfW))return X;
+  return -1}
 /* los barcos navegan solo sobre agua: si el casco toca tierra, corrige de rumbo */
 function avoidLand(e, off) {
   if(e.t <= 0)return;
@@ -65,12 +80,15 @@ function avoidLand(e, off) {
   if(e.y+h <= 0)return;
   const pts = [e.y-h*.4, e.y, e.y+h*.4];
   if(!pts.some(y => landAt(e.x, y)))return;
+  const half = seaHalfOf(e.type);
   for(let d = 2; d <= 70; d += 2)for(const s of [d, -d]) {
     const x = e.sx+s;
     if(x < 6 || x > W-6)continue;
-    if(!pts.some(y => landAt(x, y)) && !pts.some(y => landAt(x, y+10))) {
-      e.sx = x-off;
-      e.x = e.sx+off;
+    if(seaBusy(x, half, e))continue;
+    const xa = x+off;                       // posicion real (con el vaiven de la lancha)
+    if(!pts.some(y => landAt(xa, y)) && !pts.some(y => landAt(xa, y+10))) {
+      e.sx = xa-off;
+      e.x = xa;
       return}}
   e.gone = 1}
 const waterX = (m = 20) => {
@@ -108,13 +126,21 @@ function wave() {
   if(k == 'red')redGroup(dir, sp);
   else if(k == 'heavy')add('heavy', 'heavy', {sx});
   else if(k == 'boat') {
-    const n = 2+(rnd()*2|0), bx = waterX(30);
-    for(let i = 0;i<n;i++)add('boat', 'boat', {sx: clamp(bx+(i-(n-1)/2)*24, 16, W-16), dir}, i*.6)} else
+    const n = 2+(rnd()*2|0), hb = seaHalfOf('boat');
+    for(let i = 0;i<n;i++) {
+      const bx = seaX(hb, 16);
+      if(bx < 0)continue;
+      add('boat', 'boat', {sx: bx, dir}, i*.6)}} else
   if(k == 'ship') {
-    const n = lvl < 3 ? 1: rnd()<.3+lvl*.08 ? 2: 1, bx = waterX(24);
-    for(let i = 0;i<n;i++)add('ship', 'ship', {sx: bx}, i*2.4)} else
-  if(k == 'carrier')add('carrier', 'ship', {sx: waterX(36)});
-  else if(k == 'aa') {
+    const n = lvl < 3 ? 1: rnd()<.3+lvl*.08 ? 2: 1, hs = seaHalfOf('ship');
+    for(let i = 0;i<n;i++) {
+      const bx = seaX(hs, 12);
+      if(bx < 0)continue;
+      add('ship', 'ship', {sx: bx}, i*2.4)}} else
+  if(k == 'carrier') {
+    const bx = seaX(seaHalfOf('carrier'), 26);
+    if(bx >= 0)add('carrier', 'ship', {sx: bx})} else
+  if(k == 'aa') {
     if(COAST&&shoreAt(-20)>30)add('aa', 'land', {})}
 }
 function redGroup(dir, sp) {
@@ -156,11 +182,15 @@ function kill(e) {
 function drop(X, Y, k) {
   it.push({x: X, y: Y, k, t: 0})}
 /* ---------- jefes ---------- */
+/* Cada jefe tiene su propia tabla (BOSS en config.js): HP, fases, cadencia,
+   velocidad de bala y de movimiento. El patron principal es distinto en N4
+   (molinillo) y en N5 (tridente + furia final). */
+const BSPR = {b1: BS1, b2: BS2, b3: BS3, b4: BS4, b5: BS5};
 function makeBoss(k) {
-  const sp = {b1: [BS1, 420, 70], b2: [BS2, 590, 74], b3: [BS3, 830, 76], b4: [BS4, 1160, 70], b5: [BS5, 1620, 84]}[k];
-  return{k, spr: sp[0], hp: sp[1], max: sp[1], ty: sp[2], x: W/2, y: -sp[0].height/2, t: 0, mt: 0, on: 0, T: [1, 1.5, 2.5], ph: 0, fl: 0, sea: 0, w: sp[0].width, h: sp[0].height, ti: 0, ts: 0, dying: 0, db: 0, sm: 0, rd: rnd()<.5 ? 1: -1, eng: sp[0].eng||null}}
+  const C = BOSS[k], spr = BSPR[k];
+  return{k, spr, hp: C.hp, max: C.hp, ty: C.ty, x: W/2, y: -spr.height/2, t: 0, mt: 0, on: 0, T: [1, 1.5, 2.5, 3], ph: -1, fl: 0, sea: 0, w: spr.width, h: spr.height, ti: 0, ts: 0, dying: 0, db: 0, sm: 0, rd: rnd()<.5 ? 1: -1, eng: spr.eng||null}
+}
 const DIE = 3.2;
-const BK = {b1: 3.11, b2: .665, b3: .594, b4: .286, b5: .329};   // escala de tiempos del jefe: cadencia de balas pareja entre niveles
 const BT = [];
 function smoke(X, Y, fire) {
   fx.push({k: 'sm', x: X+(rnd()-.5)*3, y: Y, vx: (rnd()-.5)*8, vy: -25-rnd()*15, t: 0, m: .9+rnd()*.5, z: 3+rnd()*2, f: fire})}
@@ -173,7 +203,7 @@ function bossUpd(b, dt) {
   const hp = Math.max(0, b.hp/b.max);
   b.sm -= dt;
   if(b.sm <= 0&&(hp<.6||b.dying>0)) {
-    b.sm = b.dying>0?.03: hp<.3?.05: .1;
+    b.sm = b.dying>0?.03: hp<.3? .05: .1;
     const e = b.eng ? b.eng[rnd()<.5||hp>.3 ? 0: b.eng.length-1]: [(rnd()-.5)*b.w*.5, (rnd()-.5)*b.h*.3];
     const s = b.dying>0?.6+.4*b.dying/DIE: 1;
     smoke(b.x+e[0]*s, b.y+e[1]*s-6, hp<.3||b.dying>0)}
@@ -206,118 +236,123 @@ function bossUpd(b, dt) {
       b.on = 1}
     return}
   b.mt += dt;
-  const T = b.T;
-  const bk = BK[b.k];                 // los temporizadores del jefe corren mas rapido (o mas lento) segun nivel
-  T[0] -= dt*bk;
-  T[1] -= dt*bk;
-  T[2] -= dt*bk;
-  b.ts -= dt*bk;
-  const amp = Math.max(10, W/2-b.w/2-4), ease = Math.min(1, b.mt/2);
-  b.x = W/2+Math.sin(b.mt*(.6-lvl*.03))*amp*ease;
+  const T = b.T, C = BOSS[b.k], cad = C.cad;
+  T[0] -= dt*cad;
+  T[1] -= dt*cad;
+  T[2] -= dt*cad;
+  T[3] -= dt*cad;
+  b.ts -= dt*cad;
+  const amp = Math.max(8, W/2-b.w/2-4)*C.amp, ease = Math.min(1, b.mt/2);
+  b.x = W/2+Math.sin(b.mt*C.mv)*amp*ease;
   b.y = b.ty+Math.sin(b.mt*1.2)*7*ease;
-  const nose = b.y+b.h/2-6, E = b.eng||[], ph = hp>.6 ? 0: hp>.3 ? 1: 2;
+  const nose = b.y+b.h/2-6, E = b.eng||[], f = C.fases;
+  const ph = Math.min(f-1, Math.floor((1-hp)*f));   // fase actual segun la vida que le queda
   if(ph != b.ph) {
     b.ph = ph;
-    T[0] = T[1] = T[2] = .9*BK[b.k];
+    T[0] = T[1] = T[2] = T[3] = .9/cad;
     eb = [];
     sfx('warn');
     flashT = .15;
-    if(b.k == 'b5') {
-      shake = 6;
-      banner = {a: ph == 1 ? 'FASE 2': 'FASE FINAL', b: '', t: 1.6}}
-  }
+    const last = ph == f-1;
+    banner = {a: b.k == 'b5' ? (last ? 'FURIA FINAL': 'FASE '+(ph+1)): f > 2 ? 'FASE '+(ph+1): 'FURIA', b: '', t: 1.6};
+    if(b.k == 'b5')shake = 6}
   switch(b.k) {
-    case'b1':
+    case'b1':                       // HALCON VERDE: rafaga dirigida y anillos
     if(T[0] <= 0) {
-      aim(b.x, nose, 90+lvl*6, ph ? ph*2+1: 1, .25);
-      T[0] = ph == 0 ? 1.1: 1.4}
+      aim(b.x, nose, C.bsp+lvl*4, ph ? 3: 1, .28);
+      T[0] = ph ? 1.1: 1.4}
     if(ph >= 1&&T[1] <= 0) {
-      for(const e of E)aim(b.x+e[0], b.y+e[1]+4, 95);
-      T[1] = 2}
-    if(ph == 2&&T[2] <= 0) {
       ring(b.x, b.y, 8, 55, b.mt);
-      T[2] = 3}
+      T[1] = 2.6}
     break;
-    case'b2':
+    case'b2':                       // GIGANTE GRIS: abanico, anillos y barrido lateral
     if(T[0] <= 0) {
-      aim(b.x, nose, 95+lvl*6, ph ? 7: 5, .2);
-      T[0] = ph == 2 ? 1.1: 1.6}
+      aim(b.x, nose, C.bsp+lvl*4, ph ? 7: 5, .2);
+      T[0] = ph ? 1.15: 1.5}
     if(T[1] <= 0) {
-      for(const e of E)if(ph||Math.abs(e[0])<20)aim(b.x+e[0], b.y+e[1]+4, 110);
-      T[1] = ph?.9: .8}
+      ring(b.x, b.y, ph ? 16: 12, 62, b.mt);
+      T[1] = ph ? 1.9: 2.6}
     if(ph >= 1&&T[2] <= 0) {
-      ring(b.x, b.y, ph == 2 ? 16: 12, 62, b.mt);
-      T[2] = ph == 2 ? 1.8: 2.6}
-    if(ph == 2&&b.ts <= 0) {
-      b.ts = .16;
-      eShot(b.x-5, b.y+20, Math.PI/2+Math.sin(b.mt*3)*.9, 88, 1);
-      eShot(b.x+5, b.y+20, Math.PI/2-Math.sin(b.mt*3)*.9, 88, 1)}
+      eShot(b.x-6, b.y+18, Math.PI/2+Math.sin(b.mt*3)*.9, 84, 1);
+      eShot(b.x+6, b.y+18, Math.PI/2-Math.sin(b.mt*3)*.9, 84, 1);
+      T[2] = .9}
     break;
-    case'b3':
+    case'b3':                       // CONDOR: abanico, torres rapidas y espiral
     if(T[0] <= 0) {
-      aim(b.x, nose, 100+lvl*6, ph == 2 ? 5: 7, .18);
-      T[0] = 1.4}
+      aim(b.x, nose, C.bsp+lvl*4, ph == 2 ? 9: ph ? 5: 7, .16);
+      T[0] = ph == 2 ? 1.1: 1.4}
     if(T[1] <= 0&&E.length) {
       const e = E[b.ti++%E.length];
-      aim(b.x+e[0], b.y+e[1]+4, 105, 1, 0, 1);
-      T[1] = ph?.22: .35}
+      aim(b.x+e[0], b.y+e[1]+4, C.bsp+6, 1, 0, 1);
+      T[1] = ph == 2 ? .18: ph ? .24: .34}
     if(ph >= 1&&T[2] <= 0) {
       ring(b.x, b.y, 10, 62, b.mt);
-      T[2] = 2.8}
+      T[2] = ph == 2 ? 2: 2.8}
     if(ph == 2&&b.ts <= 0) {
-      b.ts = .2;
+      b.ts = .16;
       for(let i = 0;i<2;i++)eShot(b.x, b.y, b.mt*2.3+i*Math.PI, 64, 1)}
     break;
-    case'b4':
+    case'b4':                       // ALA NEGRA: molinillo (espiral) + anillos + escoltas
     if(b.ts <= 0) {
       const n = ph == 0 ? 2: ph == 1 ? 2: 3;
       for(let i = 0;i<n;i++)eShot(b.x, b.y, b.mt*2.6+i*Math.PI*2/n, 66, 1);
-      b.ts = ph == 0?.12: ph == 1? .14: .1}
+      b.ts = ph == 0? .13: ph == 1? .12: .11}
     if(T[0] <= 0) {
-      aim(b.x, nose, 120+lvl*6, ph == 2 ? 5: 3, .16);
+      aim(b.x, nose, C.bsp+lvl*4, ph == 2 ? 5: 3, .16);
       T[0] = 1.2}
     if(ph >= 1&&T[1] <= 0) {
       ring(b.x, b.y, 14, 58, -b.mt, 0);
       T[1] = 2.4}
     if(ph == 2&&T[2] <= 0) {
       escorts('night', 112);
-      T[2] = 4.5}
+      T[2] = 5}
     break;
-    case'b5': {const hw = b.w/2;
-      if(ph == 0) {
+    case'b5': {const hw = b.w/2, EW = [18, 36, 54, 72];
+      if(ph == 0) {                 // abanico ancho + anillos
         if(T[0] <= 0) {
-          aim(b.x, nose, 100+lvl*6, 7, .2);
-          T[0] = 1}
+          aim(b.x, nose, C.bsp+lvl*4, 9, .14);
+          T[0] = 1.1}
         if(T[1] <= 0) {
-          for(const ex of [18, 36, 54, 72])for(const s of [-1, 1])aim(b.x+s*(hw-ex), b.y+12, 85);
+          ring(b.x, b.y, 16, 60, b.mt);
+          T[1] = 2.2}
+      } else
+      if(ph == 1) {                 // tridente: tres haces que barren el mar
+        if(T[0] <= 0) {
+          aim(b.x, nose, C.bsp+lvl*4, 5, .16);
+          T[0] = 1.3}
+        if(T[1] <= 0) {
+          for(const s of [-1, 0, 1])for(const d of [-1, 1])
+            eShot(b.x+s*hw*.5, b.y+10, Math.PI/2+d*.55+Math.sin(b.mt*2.4)*.5, 78, s ? 0: 1);
           T[1] = 1.4}
         if(T[2] <= 0) {
-          ring(b.x, b.y, 20, 64, b.mt);
-          T[2] = 2.4}
+          for(const ex of EW)for(const s of [-1, 1])aim(b.x+s*(hw-ex), b.y+12, C.bsp, 1, 0, 1);
+          T[2] = .3}
       } else
-      if(ph == 1) {
-        if(b.ts <= 0) {
-          for(let i = 0;i<2;i++) {
-            eShot(b.x, b.y, b.mt*2+i*Math.PI/2, 62, 1);
-            eShot(b.x, b.y, -b.mt*2+i*Math.PI/2+.4, 62, 0)}
-          b.ts = .18}
+      if(ph == 2) {                 // doble tridente + escoltas
         if(T[0] <= 0) {
-          aim(b.x, nose, 130+lvl*6, 5, .16);
-          T[0] = 1.3}
+          aim(b.x, nose, C.bsp+lvl*4, 7, .15);
+          T[0] = 1.15}
+        if(T[1] <= 0) {
+          for(const s of [-1, 1])for(const d of [-1, 1])
+            eShot(b.x+s*hw*.35, b.y+8, Math.PI/2+d*.45+Math.sin(b.mt*3.1)*.45, 82, s > 0 ? 1: 0);
+          T[1] = 1.1}
         if(T[2] <= 0) {
           escorts('red', 110);
           T[2] = 6}
-      } else {
+      } else {                       // FURIA FINAL: espiral de 4 brazos + abanico + anillos + tridente
         if(b.ts <= 0) {
-          for(let i = 0;i<3;i++)eShot(b.x, b.y, b.mt*2.8+i*2.094, 70, 1);
-          b.ts = .15}
+          for(let i = 0;i<4;i++)eShot(b.x, b.y, b.mt*3+i*Math.PI/2, 70, 1);
+          b.ts = .12}
+        if(T[0] <= 0) {
+          aim(b.x, nose, C.bsp+lvl*6, 7, .13);
+          T[0] = .85}
         if(T[1] <= 0) {
-          ring(b.x, b.y, 12, 55, b.mt, 0);
-          aim(b.x, nose, 140+lvl*6, 3, .12);
-          T[1] = 1.8}
+          ring(b.x, b.y, 14, 56, b.mt, 0);
+          T[1] = 1.6}
         if(T[2] <= 0) {
-          escorts('red', 115);
-          T[2] = 5}
+          for(const s of [-1, 1])for(const d of [-1, 1])
+            eShot(b.x+s*hw*.4, b.y+8, Math.PI/2+d*.5+Math.sin(b.mt*3.4)*.5, 86, s > 0 ? 1: 0);
+          T[2] = .95}
       }
     }}
 }

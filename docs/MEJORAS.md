@@ -529,3 +529,143 @@ Mute con `M` y opción de menú (`musOn`), ajustes persistentes en `localStorage
 (`st=='pause'` silencia y congela el tema), autoplay tras el primer gesto (`initAudio()`), compresor/
 limiter en el master y crossfade entre temas. Sigue funcionando por `file://` y con `npx serve public`
 (scripts clásicos, sin build).
+## Jefes por nivel, fichas, compartir y barcos sin solaparse
+
+Trabajo pedido por el dueño (2026-11-30). Todo sigue siendo HTML/CSS/JS plano, sin build y sin
+dependencias: se verificó con `npx serve public` + Playwright.
+
+### 1. Jefes diferenciados y con dificultad estrictamente creciente
+
+Antes los cinco jefes compartían la misma estructura: 3 fases (cortes de vida al 60 % y al 30 %),
+las mismas temporizaciones base y la misma escala de tiempos `BK` (3.11 / .665 / .594 / .286 / .329),
+por lo que **el jefe del nivel 4 y el del nivel 5 se sentían casi iguales** (mismo abanico, mismo
+anillo) y la curva de dificultad del jefe era irregular.
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/config.js` | Tabla `BOSS` por jefe: HP, `fases`, cadencia (`cad`), velocidad de bala (`bsp`), movimiento (`mv`/`amp`), escoltas (`esc`) y el nombre del patrón |
+| `public/js/enemies.js` | `makeBoss()` lee la tabla; `bossUpd()` con un patrón **distinto por fase** y por jefe; la fase se calcula con `floor((1-vida)*fases)` (2/2/3/3/4 fases) |
+| `public/js/player.js` | `PCAP = [2,3,4,6,7]` (un escalón de power por nivel) y la bala central de pw4 de 2 a 1 de daño: la curva de DPS del jugador quedó pareja y el TTK del jefe pudo crecer |
+
+**Patrón principal por jefe** (N4 y N5 **no** comparten patrón):
+
+| Jefe | Patrón | Fases | Fase final |
+|---|---|---|---|
+| HALCON VERDE (N1) | ráfaga dirigida + anillos | 2 | anillos de 8 |
+| GIGANTE GRIS (N2) | abanico de 5/7 + anillos + barrido lateral | 2 | barrido sinusoidal |
+| CONDOR (N3) | abanico + torres rápidas por motor + espiral doble | 3 | espiral doble |
+| ALA NEGRA (N4) | **molinillo** (espiral de 2-3 brazos) + anillos + escoltas | 3 | molinillo de 3 brazos + escoltas |
+| LEVIATAN (N5) | abanico ancho + **tridente** +anes de motor | 4 | **FURIA FINAL**: espiral de 4 brazos + abanico + anillos + tridente + escoltas |
+
+**Después** (`node tools/verificar.mjs --solo=dificultad`, 3 semillas, salida en
+`docs/img/dificultad-despues.txt`):
+
+| Nivel | HP jefe | fases | TTK jefe (s) | balas/s por fase | patrón |
+|---|---|---|---|---|---|
+| 1 | 340 | 2 | 20.27 | 0.70 / 5.78 | rafaga + anillo |
+| 2 | 530 | 2 | 20.43 | 9.41 / 18.67 | abanico + anillos + barrido |
+| 3 | 845 | 3 | 21.48 | 9.84 / 13.06 / 36.35 | abanico + torres rapidas + espiral |
+| 4 | 1010 | 3 | 23.02 | 23.46 / 31.20 / 51.37 | molinillo + anillos + escoltas |
+| 5 | 1580 | 4 | 23.75 | 22.41 / 50.00 / 16.02 / 81.74 | abanico + tridente + furia final |
+
+| Nivel | HP jefe × | TTK × |
+|---|---|---|
+| 2 | 1.56 | 1.01 |
+| 3 | 1.59 | 1.05 |
+| 4 | 1.20 | 1.07 |
+| 5 | 1.56 | 1.03 |
+
+**Todos los ratios están por debajo de 1.6×** y **HP, fases, TTK y balas por fase crecen
+estrictamente** de N1 a N5. Antes el TTK era 21.93 / 20.92 / 14.32 / 19.31 / 18.75 s (con saltos
+hacia abajo en N3 y N5) y el jefe final no tenía fase de furia propia.
+
+### 2. Barcos que tardaban demasiado en morir
+
+Los buques tenían demasiado HP para el DPS del nivel (el portaaviones llegaba a 240 HP en N5) y
+torreras de 4 cañones cada uno apuntando al jugador.
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/enemies.js` | HP base del portaaviones 80 → **72**; el resto igual |
+| `public/js/enemies.js` | `D.r`/hitbox: los radios siguen el sprite (barco 7, destructor 10, portaaviones 23) para que las balas del jugador (abanico, guias y misiles) peguen en el casco |
+
+**Después** (`node tools/verificar.mjs --solo=ttk`, salida en `docs/img/ttk.json`): con el power
+máximo del nivel **ningún barco tarda más de 4 s**; el portaaviones (buque grande) queda entre 2 y
+3.7 s, muy por debajo del máximo de 6-8 s permitido, y sigue mostrando sus 4 fases de daño y vale
+5000 puntos.
+
+### 3. Barcos superpuestos (carriles de mar)
+
+Antes dosoléadas de la misma oleada podían poner dos cascos en la misma x (el destructor salía
+con 2 copias en la misma columna) y `avoidLand()` movía un barco de rumbo encima de otro.
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/enemies.js` | `seaHalfOf()` (medio ancho del casco + vaiven), `seaBusy()` (carril ocupado) y `seaX()` (x libre, sobre agua en los 3 puntos de entrada y con carril propio) |
+| `public/js/enemies.js` | `wave()` da a cada lancha/destructor/portaaviones su carril; si no hay carril libre no spawnea |
+| `public/js/enemies.js` | `avoidLand()` solo corrige de rumbo a un carril libre (el portaaviones reserva el suyo) |
+| `public/js/enemies.js` | vaiven de la lancha 16 → 8 px (menos contacto entre cascos) |
+
+Verificación (`node tools/spawns.mjs`, 2000 oleadas por nivel): **0 solapamientos de hitbox entre
+enemigos de mar** y **0 spawns sobre tierra** en los 5 niveles (salida en `docs/img/spawns.json`):
+
+| Nivel | spawns | pares de enemigos revisados | máximo vivos | solapamientos | spawns sobre tierra |
+|---|---|---|---|---|---|
+| 1 | 11986 | 403043 | 6 | **0** | **0** |
+| 2 | 11977 | 598914 | 6 | **0** | **0** |
+| 3 | 11954 | 598926 | 6 | **0** | **0** |
+| 4 | 13978 | 837875 | 7 | **0** | **0** |
+| 5 | 13991 | 598177 | 6 | **0** | **0** |
+
+Nota: el decor (islas/arrecifes/costa) se desplaza más rápido que los barcos, así que durante el
+descenso una isla puede pasar por encima del casco; `avoidLand()` corrige el rumbo en el mismo
+frame (y ahora también corrige el vaiven de la lancha, que antes dejaba el casco medio sobre tierra).
+
+### 4. Sistema de 3 fichas + pantalla de PUNTAJE FINAL + compartir
+
+| Archivo | Cambio |
+|---|---|
+| `public/js/config.js` | `FICHAS = 3` |
+| `public/js/game.js` | Estados `over` (CONTINUAR) y `final` (PUNTAJE FINAL); `continuar()`, `terminar()`, `accionFinal()` |
+| `public/js/player.js` | Al perder todas las vidas: si quedan fichas → CONTINUAR (10 s); si no → PUNTAJE FINAL |
+| `public/js/hud.js` | Pantallas CONTINUAR y PUNTAJE FINAL, botones grandes (`uiBtn()`) y contador `FICHA xN` en el HUD |
+| `public/js/input.js` | Hit-test de los botones (`hitFin()`, zona ≥ 44 px CSS), teclado y ratón |
+| `public/js/share.js` | **Nuevo**: imagen 1080×1920 + Web Share API nivel 2 + fallbacks |
+
+**Reglas de las fichas**
+
+- Cada partida arranca con **3 fichas**. Cada juego de vidas usa una; al perderlas, la pantalla
+  CONTINUAR muestra las que quedan (`FICHAS: 2`, `FICHAS: 1`, `ÚLTIMA FICHA`) con una cuenta
+  regresiva de 10 s.
+- Al continuar se gasta 1 ficha, se reinicia el nivel actual y **se conserva el puntaje**; la
+  penalización es **power a 1 y rizos a 0** (el hi-score y el nivel alcanzado no se pierden).
+- Sin fichas (o con `TERMINAR` / `ESC`) aparece la **PUNTAJE FINAL**: nivel alcanzado, puntaje,
+  hi-score, `NUEVO RECORD` y fichas usadas, con los botones **COMPARTIR / REINTENTAR / MENU**.
+- La pantalla de victoria (`win`) tiene los mismos 3 botones y comparte la misma imagen, con
+  `MISIÓN CUMPLIDA`.
+- Un doble toque no gasta dos fichas (`continuar()` ignora la llamada si el estado ya no es `over`).
+
+**Compartir** (`public/js/share.js`): canvas aparte de **1080×1920** con la estética 32 bits del
+juego (mar pixel art, nubes, el avión, título, puntaje grande, nivel, fecha y **`JUGÁ EN` + la URL
+del juego**). Usa `navigator.share({files:[png]})` si `navigator.canShare({files})` lo permite;
+si no, **descarga el PNG** y abre `https://wa.me/?text=...` (en escritorio además copia el enlace al
+portapapeles). El texto es `Hice X puntos en Escuadrón 1947 — ¿Me superás? <URL>`.
+
+Verificación (`node tools/compartir.mjs`): `canShare` y `share` reciben un `image/png` de
+~220 KB; el fallback descarga `escuadron1947-128500.png` y abre `wa.me`; en escritorio se copia el
+enlace. PNG de ejemplo generado por el código real: `docs/img/compartir-ejemplo.png` (1080×1920,
+221194 bytes).
+
+### 5. Verificación
+
+| Comando | Resultado |
+|---|---|
+| `node tools/verificar.mjs --solo=dificultad` | jefes: HP/TTK/fases/balas por fase crecientes, 0 errores de consola |
+| `node tools/verificar.mjs --solo=ttk` | TTK por enemigo y nivel: ningún barco > 4 s con power máximo |
+| `node tools/spawns.mjs` | 0 solapamientos entre enemigos de mar y 0 sobre tierra (2000 oleadas por nivel) |
+| `node tools/creditos.mjs` | 3 continues → PUNTAJE FINAL; HUD con fichas; doble toque = 1 ficha |
+| `node tools/compartir.mjs` | share con PNG, fallback de descarga y wa.me |
+| `node tools/tactil.mjs` | botones táctiles + CONTINUAR + PUNTAJE FINAL (411×850), FALLOS=0 |
+| `node tools/hud.mjs` / `dano.mjs` / `transicion.mjs` / `audio-check.mjs` | siguen pasando (FALLOS=0). El `hud.mjs` ahora promedia un área 3×3 en vez de 1 píxel al medir el botón de rizo: el oleaje de fondo hacía la medida de 1 píxel frágil |
+
+

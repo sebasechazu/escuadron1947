@@ -6,5 +6,5 @@ OK    | el jefe derribado deja la pantalla de puntaje | st=clear
 OK    | la transicion se dispara una sola vez | go x1
 OK    | el nivel nuevo arranca una sola vez | play x1
 OK    | el orden es clear -> go -> play | clear>go>play
-OK    | arranca el nivel 2 | {"lvl":2,"banner":"NIVEL 2","plY":440,"entry":0}
+OK    | arranca el nivel 2 | {"lvl":2,"banner":"NIVEL 2","plY":440,"entry":-0.02}
 OK    | el banner del nivel aparece | NIVEL 2

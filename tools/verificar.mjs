@@ -139,9 +139,42 @@ if (want('dificultad')) {
       window.eShot = function(...a) { jb++; return oShot2.apply(this, a); };
       for (let i = 0; i < 30*60; i++) { boss.hp = boss.max; oUpd(dt); }
       window.eShot = oShot2;
+      // jefe: TTK con el power del nivel + balas por fase (jugador pegado al jefe)
+      startLevel(L); st = 'play';
+      en = []; eb = []; pb = []; it = []; fx = []; warn = 0; pIdx = 9; lvT = 0; spawnT = 9999;
+      pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
+      pw = pcap(); K.KeyZ = 1;
+      boss = makeBoss(LV[L].boss); boss.on = 1; boss.y = boss.ty;
+      const perPh = {}, durPh = {};
+      let jb2 = 0, lastPh = -1, phStart = 0, ttk = 0;
+      const oShot3 = window.eShot;
+      window.eShot = function(...a) {
+        jb2++;
+        const p = boss ? boss.ph: -1;
+        perPh[p] = (perPh[p] || 0) + 1;
+        return oShot3.apply(this, a)};
+      for (let i = 0; i < 120*60; i++) {
+        if (boss && boss.on && !boss.dying)pl.x = boss.x;
+        oUpd(dt);
+        const t = i/60;
+        if(!boss) { ttk = +t.toFixed(2); break}
+        if(boss.ph != lastPh) {
+          if(lastPh >= 0)durPh[lastPh] = +(t-phStart).toFixed(2);
+          lastPh = boss.ph;
+          phStart = t}
+        if(boss.hp <= 0) {
+          ttk = +t.toFixed(2);
+          durPh[lastPh] = +(t-phStart).toFixed(2);
+          break}
+      }
+      window.eShot = oShot3;
+      K.KeyZ = 0;
+      const fases = Object.keys(perPh).filter(k => k >= 0).sort((a, b) => a-b);
+      const jefe = {hp: BOSS[LV[L].boss].hp, ttk, fases: fases.length, patron: BOSS[LV[L].boss].pat,
+        bPorFase: fases.map(k => durPh[k] ? +(perPh[k]/durPh[k]).toFixed(2): 0), porSeg: +(jb2/(ttk || 1)).toFixed(2)};
       res.push({nivel: L+1, len: Lv.len, spawns: spawned, porMin: +(spawned/Lv.len*60).toFixed(1),
         pico: peak, balasPorSeg: +(bullets/Lv.len).toFixed(2), jefePorSeg: +(jb/30).toFixed(2),
-        tipos: Object.keys(tipos).sort(), detalle: tipos, hp, jefeHp: boss.max});
+        tipos: Object.keys(tipos).sort(), detalle: tipos, hp, jefeHp: boss.max, jefe});
       en = []; boss = null;
     }
     window.update = oUpd;
@@ -151,19 +184,22 @@ if (want('dificultad')) {
     const m = f => +(difRuns.reduce((a, r) => a + f(r[i]), 0)/difRuns.length).toFixed(2);
     return {...n, spawns: Math.round(m(r => r.spawns)), porMin: m(r => r.porMin), pico: Math.round(m(r => r.pico)),
       balasPorSeg: m(r => r.balasPorSeg), jefePorSeg: m(r => r.jefePorSeg),
+      jefe: {...n.jefe, ttk: m(r => r.jefe.ttk), porSeg: m(r => r.jefe.porSeg),
+        bPorFase: n.jefe.bPorFase.map((_, j) => +(difRuns.reduce((a, r) => a + r[i].jefe.bPorFase[j], 0)/difRuns.length).toFixed(2))},
       tipos: [...new Set(difRuns.flatMap(r => r[i].tipos))].sort()};
   });
   await p2.close();
-  const rows = [['Nivel', 'enem/min', 'pico vivos', 'balas enemigas/s', 'balas jefe/s', 'HP jefe', 'tipos activos']];
+  const rows = [['Nivel', 'enem/min', 'pico vivos', 'balas enemigas/s', 'HP jefe', 'fases', 'TTK jefe (s)', 'balas/s por fase', 'patron', 'tipos activos']];
   for (const n of dif)
-    rows.push([n.nivel, n.porMin, n.pico, n.balasPorSeg, n.jefePorSeg, n.jefeHp, n.tipos.join('+')]);
+    rows.push([n.nivel, n.porMin, n.pico, n.balasPorSeg, n.jefe.hp, n.jefe.fases, n.jefe.ttk, n.jefe.bPorFase.join(' / '), n.jefe.patron, n.tipos.join('+')]);
   console.log('=== DIFICULTAD ===');
   console.log(md(rows));
-  const ratios = [['Nivel', 'enem/min x', 'pico x', 'balas x', 'jefe x']];
+  const ratios = [['Nivel', 'enem/min x', 'pico x', 'balas x', 'HP jefe x', 'TTK jefe x']];
   for (let i = 0; i < dif.length; i++) {
     const p = dif[i-1], c = dif[i];
     ratios.push([c.nivel, p ? +(c.porMin/p.porMin).toFixed(2) : '-', p ? +(c.pico/p.pico).toFixed(2) : '-',
-      p ? +(c.balasPorSeg/p.balasPorSeg).toFixed(2) : '-', p ? +(c.jefePorSeg/p.jefePorSeg).toFixed(2) : '-']);
+      p ? +(c.balasPorSeg/p.balasPorSeg).toFixed(2) : '-', p ? +(c.jefe.hp/p.jefe.hp).toFixed(2) : '-',
+      p ? +(c.jefe.ttk/p.jefe.ttk).toFixed(2) : '-']);
   }
   console.log(md(ratios));
   const hpRows = [['Nivel', 'zero', 'night', 'red', 'heavy', 'boat', 'ship', 'aa', 'carrier']];
@@ -171,6 +207,48 @@ if (want('dificultad')) {
     hpRows.push([n.nivel, n.hp.zero, n.hp.night, n.hp.red, n.hp.heavy, n.hp.boat, n.hp.ship, n.hp.aa, n.hp.carrier]);
   console.log(md(hpRows));
   fs.writeFileSync(path.join(OUT, 'dificultad.json'), JSON.stringify(dif, null, 1));
+}
+
+/* ---------- 1c. tiempo-para-matar de cada enemigo con el power del nivel ---------- */
+if (want('ttk')) {
+  const ttk = await page.evaluate(() => {
+    const od = PATHS.down;
+    const medir = (lvl, tipo, pwv) => {
+      PATHS.down = e => { e.x = e.sx; e.y = H/2; };
+      startLevel(lvl); st = 'play';
+      en = []; eb = []; pb = []; it = []; fx = []; boss = null;
+      freeze = 0; warn = 0; lvT = 0; spawnT = 9999; pIdx = 9;
+      pw = pwv; pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
+      K.KeyZ = 1;
+      const e = add(tipo, 'down', {sx: W/2, sp: 0});
+      e.hp = e.max; e.sh = 1e9; e.t = 0;
+      let f = -1;
+      for (let i = 0; i < 60*60; i++) {
+        update(1/60);
+        if (e.hp <= 0 || e.gone) { f = i; break; }
+      }
+      K.KeyZ = 0;
+      return {hp: e.max, ttk: f < 0 ? null: +(f/60).toFixed(2)};
+    };
+    const tipos = ['boat', 'ship', 'carrier', 'heavy', 'red', 'zero'];
+    const out = [];
+    for (let L = 0; L < 5; L++) {
+      const row = {nivel: L+1, pcap: pcap(), tipos: {}};
+      for (const t of tipos) {
+        const a = medir(L, t, pcap());
+        const b = medir(L, t, 1);
+        row.tipos[t] = {hp: a.hp, ttkMax: a.ttk, ttk1: b.ttk};
+      }
+      out.push(row);
+    }
+    PATHS.down = od;
+    return out;
+  });
+  const rows = [['Nivel', 'tipo', 'HP', 'TTK power max (s)', 'TTK power 1 (s)']];
+  for (const n of ttk)for (const t in n.tipos)rows.push([n.nivel, t, n.tipos[t].hp, n.tipos[t].ttkMax, n.tipos[t].ttk1]);
+  console.log('=== TTK POR ENEMIGO ===');
+  console.log(md(rows));
+  fs.writeFileSync(path.join(OUT, 'ttk.json'), JSON.stringify(ttk, null, 1));
 }
 
 /* ---------- 2. spawns de barcos sobre tierra ---------- */

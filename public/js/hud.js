@@ -3,6 +3,15 @@
    Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico. */
 
 const pad = v => String(Math.floor(v)).padStart(7, '0');
+const FINB = [];                            // rectangulos de los botones de las pantallas finales
+function uiBtn(X, Y, w, h, label, sel, col) {
+  x.fillStyle = sel ? 'rgba(254,174,52,.22)': 'rgba(8,10,26,.74)';
+  x.fillRect(X, Y, w, h);
+  x.strokeStyle = sel ? '#feae34': (col || '#5a6488');
+  x.lineWidth = 1;
+  x.strokeRect(X+.5, Y+.5, w-1, h-1);
+  tx(label, X+w/2, Y+h/2+3, sel ? '#feae34': '#e8ecf5', 8);
+  FINB.push({x: X, y: Y, w, h, label})}
 function panel(X, Y, w, h) {
   x.fillStyle = 'rgba(8,10,26,.88)';
   x.fillRect(X, Y, w, h);
@@ -54,6 +63,7 @@ function hud() {
   tx(pad(score), W/2, 21);
   tx('HI', W-6, 11, '#feae34', 8, 'right');
   tx(pad(hi), W-6, 21, '#fff', 8, 'right');
+  tx('FICHA x'+Math.max(0, fichas-1), W-26, 11, '#ffe478', 8, 'right');   // fichas que quedan
   if(st == 'clear'&&tally) {
     const t = tally.t, cnt = (v, a) => v*Math.min(1, Math.max(0, (t-a)/.7));
     panel(20, H/2-70, W-40, 132);
@@ -109,6 +119,7 @@ function logo(y) {
 function render() {
   x.setTransform(QS, 0, 0, QS, 0, 0);
   x.imageSmoothingEnabled = false;
+  FINB.length = 0;                          // botones de las pantallas finales (se recalculan cada frame)
   world();
   if(st == 'title') {
     x.fillStyle = 'rgba(6,8,22,.45)';
@@ -137,26 +148,55 @@ function render() {
     x.fillRect(0, 0, W, H);
     tx(menuScr == 'pause' ? 'PAUSA': '', W/2, 110, '#fff', 16);
     drawMenu(140)}
-  if(st == 'over') {
+  if(st == 'over') {                      // pantalla CONTINUAR (quedan fichas)
+    const T0 = Math.max(24, Math.round((H-232)/2)), BX = 34, BW = W-68, BH = 32;
+    x.fillStyle = 'rgba(6,8,22,.74)';
+    x.fillRect(0, 0, W, H);
+    tx('GAME OVER', W/2, T0+16, '#e43b44', 16);
+    tx('CONTINUAR?', W/2, T0+46, '#fff', 12);
+    tx(fichas > 1 ? 'FICHAS: '+(fichas-1): 'ULTIMA FICHA', W/2, T0+72, '#ffe478', 8);
+    tx(String(Math.max(0, Math.ceil(contT))), W/2, T0+116, contT < 4 ? '#e43b44': '#9ccc65', 28);
+    uiBtn(BX, T0+140, BW, BH, 'CONTINUAR ('+(touchMode ? 'TOCA': 'ENTER')+')', true, '#3fa9e0');
+    uiBtn(BX, T0+178, BW, BH, 'TERMINAR', false);
+    tx('NIVEL '+(lvl+1)+' · PUNTAJE '+pad(score), W/2, T0+224, '#8f96a8', 8)}
+  if(st == 'final') {                    // pantalla PUNTAJE FINAL
+    const T0 = Math.max(16, Math.round((H-262)/2)), BX = 34, BW = W-68, BH = 32;
+    x.fillStyle = 'rgba(6,8,22,.8)';
+    x.fillRect(0, 0, W, H);
+    tx('PUNTAJE FINAL', W/2, T0+14, '#feae34', 14);
+    if(recordNuevo)tx('NUEVO RECORD!', W/2, T0+34, '#9ccc65', 8);
+    panel(18, T0+46, W-36, 96);
+    tx('NIVEL ALCANZADO', 30, T0+66, '#b8c4e0', 8, 'left');
+    tx('NIVEL '+(lvl+1), W-30, T0+66, '#fff', 8, 'right');
+    tx('PUNTAJE', 30, T0+86, '#b8c4e0', 8, 'left');
+    tx(pad(score), W-30, T0+86, '#9ccc65', 8, 'right');
+    tx('HI-SCORE', 30, T0+106, '#b8c4e0', 8, 'left');
+    tx(pad(hi), W-30, T0+106, '#feae34', 8, 'right');
+    tx('FICHAS USADAS', 30, T0+126, '#b8c4e0', 8, 'left');
+    tx(contUsed+'/'+FICHAS, W-30, T0+126, '#fff', 8, 'right');
+    uiBtn(BX, T0+152, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
+    uiBtn(BX, T0+190, BW, BH, 'REINTENTAR', finSel == 1);
+    uiBtn(BX, T0+228, BW, BH, 'MENU', finSel == 2);
+    if(finMsg)tx(finMsg, W/2, T0+278, '#7ff0ff', 8);
+    tx((touchMode ? 'TOCA UNA OPCION': 'ENTER · FLECHAS'), W/2, T0+278+ (finMsg ? 14: 0), '#5a6488', 8)}
+  if(st == 'win') {
+    const BX = 34, BW = W-68, BH = 32;
     x.fillStyle = 'rgba(6,8,22,.6)';
     x.fillRect(0, 0, W, H);
-    tx('GAME OVER', W/2, H/2-10, '#e43b44', 16);
-    tx((touchMode ? 'TOCA': 'ENTER')+' CONTINUAR NV'+(lvl+1), W/2, H/2+14, '#fff', 8);
-    tx('ESC MENU', W/2, H/2+28, '#b8c4e0', 8)}
-  if(st == 'win') {
-    x.fillStyle = 'rgba(6,8,22,.45)';
-    x.fillRect(0, 0, W, H);
-    tx('MISION CUMPLIDA', W/2, 70, '#feae34', 12);
-    panel(24, 90, W-48, 140);
+    tx('MISION CUMPLIDA', W/2, 40, '#feae34', 12);
+    if(recordNuevo)tx('NUEVO RECORD!', W/2, 60, '#9ccc65', 8);
+    panel(24, 70, W-48, 96);
     for(let i = 0;i<5;i++) {
-      tx('NIVEL '+(i+1), 36, 114+i*16, '#b8c4e0', 8, 'left');
-      tx(pad(lvScores[i]||0), W-36, 114+i*16, '#fff', 8, 'right')}
+      tx('NIVEL '+(i+1), 34, 84+i*13, '#b8c4e0', 8, 'left');
+      tx(pad(lvScores[i]||0), W-34, 84+i*13, '#fff', 8, 'right')}
     x.fillStyle = '#feae34';
-    x.fillRect(36, 192, W-72, 1);
-    tx('TOTAL', 36, 210, '#9ccc65', 8, 'left');
-    tx(pad(score), W-36, 210, '#9ccc65', 8, 'right');
-    tx('EL PACIFICO ES LIBRE', W/2, 256, '#9ccc65', 8);
-    if(Math.floor(T*2)%2)tx('ENTER', W/2, 276, '#fff', 8)}
+    x.fillRect(34, 150, W-68, 1);
+    tx('TOTAL', 34, 162, '#9ccc65', 8, 'left');
+    tx(pad(score), W-34, 162, '#9ccc65', 8, 'right');
+    uiBtn(BX, 178, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
+    uiBtn(BX, 216, BW, BH, 'REINTENTAR', finSel == 1);
+    uiBtn(BX, 254, BW, BH, 'MENU', finSel == 2);
+    if(finMsg)tx(finMsg, W/2, 304, '#7ff0ff', 8)}
   touchUI();
 }
 function drawMenu(y0) {

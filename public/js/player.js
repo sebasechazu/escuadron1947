@@ -3,10 +3,10 @@
    Script clasico (sin modulos ES) para que funcione en file:// y en hosting estatico. */
 
 /* ---------- jugador ---------- */
-const PCAP = [2, 3, 5, 6, 7], pcap = () => PCAP[lvl];
+const PCAP = [2, 3, 4, 6, 7], pcap = () => PCAP[lvl];   // un escalon de power por nivel (curva pareja)
 function fire() {
   const X = pl.x, Y = pl.y-8, B = (dx, a, d = 1) => pb.push({x: X+dx, y: Y, vx: Math.sin(a)*340, vy: -Math.cos(a)*340, d});
-  const m = pw >= 7 ? 1.3: 1;
+  const m = pw >= 7 ? 1.2: 1;
   pl.mf = .05;
   B(-3, 0, m);
   B(3, 0, m);
@@ -16,7 +16,7 @@ function fire() {
   if(pw >= 3) {
     B(-10, -.26, .6);
     B(10, .26, .6)}
-  if(pw >= 4)B(0, 0, pw >= 8 ? 3: 2);
+  if(pw >= 4)B(0, 0, pw >= 8 ? 3: .8);
   if(pw >= 6) {
     B(-12, -.42, .5);
     B(12, .42, .5)}
@@ -28,7 +28,7 @@ function missiles(dt) {
   pl.mc = pw >= 7?.45: .6;
   pl.ms=-(pl.ms||1);
   const S2 = pw >= 7 ? [-1, 1]: [pl.ms];
-  for(const s2 of S2)pb.push({x: pl.x+s2*8, y: pl.y, vx: s2*50, vy: -110, d: 2, ms: 1, lf: 2.2})}
+  for(const s2 of S2)pb.push({x: pl.x+s2*8, y: pl.y, vx: s2*50, vy: -110, d: 1.5, ms: 1, lf: 2.2})}
 function die() {
   boom(pl.x, pl.y, 3);
   sfx('die');
@@ -49,8 +49,19 @@ function plUpd(dt) {
     pl.dead -= dt;
     if(pl.dead <= 0) {
       if(lives<0) {
-        st = 'over';
-        setSong('over');
+        if(fichas > 0) {
+          st = 'over';             // quedan fichas: pantalla CONTINUAR
+          contT = 10;
+          finSel = 0;
+          banner = null;
+          setSong('over');
+          recordNuevo = score > hiIni} else {
+          st = 'final';             // sin fichas: PUNTAJE FINAL
+          finSel = 0;
+          banner = null;
+          recordNuevo = score > hiIni;
+          saveHi();
+          setSong('over')}
         return}
       pl.x = W/2;
       pl.y = H-40;

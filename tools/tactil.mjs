@@ -149,6 +149,32 @@ for (const V of VIEWPORTS) {
   ok(Math.abs(p1.x-p0.x) > 20 && Math.abs(p1.y-p0.y) > 10, 'arrastrar en zona libre mueve la nave',
     'pl (' + p0.x + ',' + p0.y + ') -> (' + p1.x + ',' + p1.y + ')');
 
+  /* --- CONTINUAR y PUNTAJE FINAL (pantallas de fichas) --- */
+  await page.evaluate(() => { lives = -1; pl.dead = .001; });
+  await page.waitForTimeout(800);
+  ok(await page.evaluate(() => st) == 'over', 'el game over abre la pantalla CONTINUAR', 'st=' + await page.evaluate(() => st));
+  const fb = await page.evaluate(() => ({n: FINB.length, r: FINB.map(b => ({x: b.x, y: b.y, w: b.w, h: b.h, l: b.label})), k: cv.getBoundingClientRect().width / W}));
+  ok(fb.n == 2, 'la pantalla CONTINUAR tiene 2 botones', 'botones=' + fb.n);
+  const mz = Math.max(6, 22 / fb.k);
+  const zonas = fb.r.map(b => ({l: b.l, w: +((b.w + 2 * mz) * fb.k).toFixed(1), h: +((b.h + 2 * mz) * fb.k).toFixed(1), k: fb.k}));
+  console.log('   botones CONTINUAR: ' + JSON.stringify(zonas));
+  ok(zonas.every(z => z.h >= 44 && z.w >= 44), 'los botones de CONTINUAR son >= 44 px CSS', JSON.stringify(zonas));
+  await page.screenshot({path: path.join(OUT, 'tactil-' + V.n + '-continuar.png')});
+  const bCont = fb.r[0];
+  await tapLog(page, bCont.x + bCont.w / 2, bCont.y + bCont.h / 2);
+  await page.waitForTimeout(600);
+  ok(await page.evaluate(() => st) == 'play', 'el boton CONTINUAR sigue la partida con un toque', 'st=' + await page.evaluate(() => st));
+  await page.evaluate(() => { fichas = 0; contUsed = 3; score = 123456; lvl = 2; st = 'final'; finSel = 0; banner = null; });
+  await page.waitForTimeout(500);
+  const ff = await page.evaluate(() => ({n: FINB.length, r: FINB.map(b => ({x: b.x, y: b.y, w: b.w, h: b.h, l: b.label})), k: cv.getBoundingClientRect().width / W}));
+  ok(ff.n == 3, 'la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU)', 'botones=' + ff.n);
+  const mz2 = Math.max(6, 22 / ff.k);
+  const zf = ff.r.map(b => ({l: b.l, w: +((b.w + 2 * mz2) * ff.k).toFixed(1), h: +((b.h + 2 * mz2) * ff.k).toFixed(1), k: ff.k}));
+  console.log('   botones PUNTAJE FINAL: ' + JSON.stringify(zf));
+  ok(zf.every(z => z.h >= 44 && z.w >= 44), 'los botones de PUNTAJE FINAL son >= 44 px CSS', JSON.stringify(zf));
+  ok(zf.map(z => z.l).join('|').indexOf('COMPARTIR') == 0, 'el primer boton es COMPARTIR', zf.map(z => z.l).join('|'));
+  await page.screenshot({path: path.join(OUT, 'tactil-' + V.n + '-puntaje-final.png')});
+
   /* --- persistencia del mute tras recargar --- */
   await page.reload({waitUntil: 'load'});
   await page.waitForTimeout(900);

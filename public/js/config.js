@@ -38,6 +38,15 @@ const LV = [
   {n: 'TORMENTA NOCTURNA', sea: '#121a33', s2: '#1e2a4d', s3: '#4a6290', terr: 'storm', w: {down: 3.7, swoop: 3.7, loop: 2.4, side: 2.3, red: 1.7, heavy: 1.1, boat: 1.7, ship: 1}, boss: 'b4', len: 74, tint: 'rgba(8,8,40,.38)', rain: 1},
   {n: 'LA GRAN FLOTA', sea: '#2a3f5c', s2: '#3d5878', s3: '#a8c0d8', terr: 'fleet', w: {down: 3.8, swoop: 3.8, loop: 2.5, side: 2.4, red: 1.7, heavy: 1.1, boat: 1.6, ship: 1.05, carrier: .4}, boss: 'b5', len: 78}];
 const HM = [1, 1.35, 1.8, 2.35, 3];   // multiplicador de HP por nivel: pasos de 1.35x (sin saltos > 1.5x)
+const FICHAS = 3;                      // creditos de la partida (cada uno da un juego de vidas)
+/* tabla de jefes: HP, fases, cadencia de disparo, velocidad de movimiento y bala base.
+   Escala estricta de N1 a N5 (HP x1.4 por nivel, fases 2->2->3->3->4). */
+const BOSS = {
+  b1: {hp: 340, ty: 70, fases: 2, cad: 1,   mv: .55, bsp: 90,  amp: 1,   esc: 0, pat: 'rafaga + anillo'},
+  b2: {hp: 530, ty: 74, fases: 2, cad: 1.12,mv: .62, bsp: 98,  amp: .92, esc: 0, pat: 'abanico + anillos + barrido'},
+  b3: {hp: 845, ty: 76, fases: 3, cad: 1.24,mv: .70, bsp: 104, amp: .86, esc: 0, pat: 'abanico + torres rapidas + espiral'},
+  b4: {hp: 1010,ty: 70, fases: 3, cad: 1.38,mv: .78, bsp: 112, amp: .8,  esc: 1, pat: 'molinillo + anillos + escoltas'},
+  b5: {hp: 1580,ty: 84, fases: 4, cad: 1.55,mv: .88, bsp: 120, amp: .72, esc: 2, pat: 'abanico + tridente + furia final'}};
 const BN = {b1: 'HALCON VERDE', b2: 'GIGANTE GRIS', b3: 'CONDOR', b4: 'ALA NEGRA', b5: 'LEVIATAN'};
 const BAY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 const SC = 36, clamp = (v, a, b) => v<a ? a: v>b ? b: v, rnd = Math.random;

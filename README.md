@@ -62,6 +62,24 @@ No hay que reinstalarla ni hacer hard refresh: cada versión publicada se toma s
 
 El menu principal se recorre con `Enter` / `Espacio` / `Z` y las flechas.
 
+### Fichas y pantalla de puntaje final
+
+Cada partida tiene **3 fichas**. Cada ficha da un juego de vidas; al perderlas aparece la pantalla
+**CONTINUAR** con las fichas que quedan (`FICHAS: 2`) y una cuenta regresiva de 10 s:
+
+- `Enter` / `Espacio` / `Z` o el botón **CONTINUAR**: gasta 1 ficha, reinicia el nivel actual y
+  **conserva el puntaje** (penalización: el power vuelve a 1 y se pierden los rizos).
+- **TERMINAR** / `Esc`: se termina la partida.
+
+Sin fichas aparece la **PUNTAJE FINAL** (nivel alcanzado, puntaje, hi-score, `NUEVO RECORD` y
+fichas usadas) con tres botones: **COMPARTIR**, **REINTENTAR** y **MENU** (también con flechas +
+`Enter`). La pantalla de victoria tiene los mismos botones.
+
+**COMPARTIR** genera una imagen vertical de **1080×1920** (formato estado de WhatsApp) con el
+puntaje y la usa con la Web Share API (WhatsApp, Estado, etc.). Si el navegador no puede compartir
+archivos, se **descarga el PNG** y se abre `wa.me` con el texto; en escritorio además se copia el
+enlace al portapapeles. El hi-score sigue guardándose en `localStorage`.
+
 ### Botones en pantalla
 
 Los botones táctiles se dibujan sobre el canvas, con el tamaño en px CSS medido en el
@@ -101,6 +119,7 @@ public/
     player.js         # disparo, rizo, bomba especial y daño
     game.js           # estado, arranque de nivel y bucle de actualización
     menus.js          # navegación de menús y opciones
+    share.js          # imagen 1080x1920 del puntaje + Web Share API (compartir)
     render.js         # dibujo del mundo
     hud.js            # marcador y pantallas de menú
     main.js           # bucle principal y arranque
@@ -119,7 +138,10 @@ tools/
   tactil.mjs          # prueba de los botones tactiles con Playwright (emulacion tactil)
   dano.mjs            # capturas de las 4 fases de dano + 0 canvas nuevos por frame
   transicion.mjs      # secuencia de la transicion entre niveles + log de estados
-  verificar.mjs       # simulacion de balance, assert de spawns, pico de audio y capturas
+  verificar.mjs       # simulacion de balance, curva de dificultad (jefes), TTK por enemigo, spawns de barcos, pico de audio y capturas
+  spawns.mjs          # 2000 spawns de barcos por nivel: 0 solapamientos y 0 sobre tierra
+  creditos.mjs        # sistema de 3 fichas: 3 continues -> PUNTAJE FINAL, sin doble gasto
+  compartir.mjs       # imagen 1080x1920 + Web Share API + fallbacks (descarga y wa.me)
   version.mjs         # hashea public/ y escribe VERSION + assets en public/sw.js (antes de cada deploy)
   iconos.mjs          # genera public/icons/ con el sprite del avión del juego
   pwa-verificar.mjs   # verifica la PWA: registro, instalabilidad, offline y auto-actualización

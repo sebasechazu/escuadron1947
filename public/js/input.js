@@ -34,6 +34,13 @@ document.addEventListener('visibilitychange', () => {
    mas 6 px logicos de margen, en cualquier pantalla. */
 const tscl = () => (cv.clientWidth||W)/W;
 const hitB = (b, X, Y) => Math.hypot(X-b[0], Y-b[1]) < Math.max(b[2]+6, 22/tscl());
+/* hit-test de los botones de las pantallas finales (margen tactil de 44 px CSS) */
+function hitFin(X, Y) {
+  const m = Math.max(6, 22/tscl());
+  for(let i = 0; i < FINB.length; i++) {
+    const b = FINB[i];
+    if(X >= b.x-m && X <= b.x+b.w+m && Y >= b.y-m && Y <= b.y+b.h+m)return i}
+  return -1}
 let tBtn = null;                       // boton tactil pulsado (feedback de pulsacion)
 const TB = {get roll() {
     return[26, H-58, 17]}
@@ -78,7 +85,16 @@ cv.addEventListener('pointerdown', e => {
         sfx('ok')} else
       KP.Enter = 1}
     return}
-  if(st == 'over'||st == 'win'||st == 'clear') {
+  if(st == 'over'||st == 'final'||st == 'win') {      // pantallas finales: botones grandes
+    const b = hitFin(X, Y);
+    if(b >= 0) {
+      if(st == 'over') {
+        if(b == 0)continuar();
+        else terminar()} else accionFinal(b);
+      return}
+    KP.Enter = 1;
+    return}
+  if(st == 'clear') {
     KP.Enter = 1;
     return}
   if(st == 'play') {
