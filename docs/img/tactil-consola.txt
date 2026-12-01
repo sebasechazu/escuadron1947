@@ -11,8 +11,8 @@ OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
 OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
 OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
 OK    | ya no existe un recurso separado de bombas | cargas=3
-OK    | el boton unico gasta 1 carga y activa loop + bomba a la vez | cargas 3 -> 2 pl.roll=0.8 pl.sup=2.38
-OK    | doble toque rapido: una sola carga gastada | cargas 2 -> 1 pl.roll=0.75 pl.sup=2.33
+OK    | el boton unico gasta 1 carga y activa loop + bomba a la vez | cargas 3 -> 2 pl.roll=0.78 pl.sup=2.37
+OK    | doble toque rapido: una sola carga gastada | cargas 2 -> 1 pl.roll=0.77 pl.sup=2.35
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
 OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
@@ -45,8 +45,8 @@ OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
 OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
 OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
 OK    | ya no existe un recurso separado de bombas | cargas=3
-OK    | el boton unico gasta 1 carga y activa loop + bomba a la vez | cargas 3 -> 2 pl.roll=0.77 pl.sup=2.35
-OK    | doble toque rapido: una sola carga gastada | cargas 2 -> 1 pl.roll=0.68 pl.sup=2.27
+OK    | el boton unico gasta 1 carga y activa loop + bomba a la vez | cargas 3 -> 2 pl.roll=0.75 pl.sup=2.33
+OK    | doble toque rapido: una sola carga gastada | cargas 2 -> 1 pl.roll=0.62 pl.sup=2.18
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
 OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
@@ -69,5 +69,5 @@ OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
 OK    | con mute la ganancia del bus de musica es 0 | mGate=0
 OK    | el bus de SFX queda intacto con el mute | sBus=1
-OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015679489821195602
-OK    | sin mute se escucha la musica | pico con musica=0.09291496872901917 vs mute=0.0016227180603891611
+OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015324139967560768
+OK    | sin mute se escucha la musica | pico con musica=0.09416480362415314 vs mute=0.0013725640019401908

@@ -66,11 +66,11 @@ const MEASURE = () => {
   const bandY0 = H-HB, bandY1 = H;
   const out = {
     k: +k.toFixed(3), H, HB, bandaAltoCss: +(HB*k).toFixed(1),
-    carga: scan((r2,g2,b2) => cyan(r2,g2,b2) || (r2 == 255 && g2 == 228 && b2 == 120), 156, 184, bandY0, bandY1),
+    carga: scan((r2,g2,b2) => (r2 > 200 && g2 > 90 && g2 < 245 && b2 < 150) || (r2 > 210 && g2 > 210 && b2 > 210), 154, 186, bandY0, bandY1),
     vidas: scan(plane, 4, 24, bandY0, bandY1),
     power: scan((r2,g2,b2) => gold(r2,g2,b2) || (r2 == 20 && g2 == 16 && b2 == 30), 84, 142, bandY0, bandY1),
     vidaTexto: scan((r2,g2,b2) => r2 == 156 && g2 == 204 && b2 == 101, 46, 76, bandY0, bandY1),
-    powerTexto: scan(gold, 142, 164, bandY0, bandY1),
+    powerTexto: scan(gold, 142, 161, bandY0, bandY1),
     cargaTexto: scan((r2,g2,b2) => r2 == 255 && g2 == 255 && b2 == 255, 184, 214, bandY0, bandY1),
     touch: {}, ship: null};
   for(const n of ['act', 'pause', 'mute']) {
@@ -128,7 +128,7 @@ for (const V of VIEWS) {
       ' power=' + (m.powerTexto ? m.powerTexto.w + 'x' + m.powerTexto.h : '-') +
       ' cargas=' + (m.cargaTexto ? m.cargaTexto.w + 'x' + m.cargaTexto.h : '-'));
     console.log('   nave ' + JSON.stringify(m.ship) + ' | banda ' + JSON.stringify(m.banda));
-    ok(m.carga && m.carga.w >= 14, 'icono de carga (rizo+bomba) >= 14 px css', m.carga ? m.carga.w + ' px' : 'n/d');
+    ok(m.carga && m.carga.w >= 14, 'icono de carga (P-38 en aro de loop) >= 14 px css', m.carga ? m.carga.w + ' px' : 'n/d');
     ok(m.vidas && m.vidas.w >= 14, 'mini-avion de vida >= 14 px css', m.vidas ? m.vidas.w + ' px' : 'n/d');
     ok(m.power && m.power.h >= 8, 'barra de power >= 8 px css de alto', m.power ? m.power.h + ' px' : 'n/d');
     ok(!m.solape.bandaBotones, 'la franja inferior no pisa los botones tactiles');

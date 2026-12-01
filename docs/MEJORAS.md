@@ -869,3 +869,36 @@ había tope y el extra por puntaje se acumulaba sin límite). Con el tope, el `1
 | `node tools/items.mjs` | caducidad, pop, parpadeo/aro, carga unificada, 1UP raro (1/200 niveles), posición en pantalla — FALLOS=0 |
 | `node tools/tactil.mjs` / `hud.mjs` | botón único con zona táctil ≥ 52 px y contador unificado — FALLOS=0 |
 
+## 8. Ícono de la acción única: P-38 dentro del aro del loop
+
+El ícono de la acción (botón táctil, contador del HUD e ítem de carga) ya no es una flecha
+circular con una bomba: se leía como “recargar/volver” + bomba de caricatura. Ahora es **un
+único sprite en pixel art**: un P-38 visto desde arriba dentro del aro de su trayectoria de loop.
+
+### Qué cambió
+
+- **Sprite cacheado** (`public/js/sprites.js`, `ICOACC`): grilla de 24×25 px generada una sola
+  vez al cargar y reutilizada en los tres lugares (no se crea ningún canvas por frame).
+  - Aro de trayectoria de radio 9 px, 300° con estela degradada `#a22633` → `#f77622` →
+    `#feae34` y cabeza clara `#fff6c8` arriba a la derecha. **Sin punta de flecha**.
+  - Grosor: 1 px en la estela oscura y **2 px en el tramo brillante**, para que se lea a
+    tamaño real (botón, HUD e ítem) sobre mar claro, mar oscuro (N4/N5) y la costa (N3).
+  - P-38 de 9×7 px en el centro (casco `#e6ebf5`/gris `#9aa7c0`, cabina `#3fa9e0`, capás
+    rojos `#e43b44`), 3 marcas de velocidad fuera del aro y **contorno oscuro de 1 px** para
+    separarlo del fondo.
+- **Botón táctil**: el ícono se agrandó (≈64 % del diámetro del disco, antes ~59 %) y el
+  contador `xN` sigue legible abajo.
+- **HUD inferior**: mismo ícono en el lugar de siempre (contador unificado `xN` a la derecha).
+- **Ítem de carga**: burbuja más grande y **aura/destello pulsante** para distinguirlo de los
+  otros ítems; lleva el mismo ícono.
+- Textos de ayuda coherentes: el control sigue siendo “rizo + bomba”, pero ya no se describe
+  un “ícono de rizo y bomba”.
+
+### Verificación
+
+| Comando | Resultado |
+|---|---|
+| `node tools/icono-accion.mjs` | capturas x4 del botón, del HUD y del ítem en N1 (mar), N3 (costa), N4 y N5 (oscuro) en `docs/img/icono-accion-*.png`; aro y avión con píxeles propios en los tres lugares; **0 canvas creados por frame** — FALLOS=0 |
+| `node tools/tactil.mjs` / `hud.mjs` / `items.mjs` / `accion.mjs` / `explosion.mjs` | sin cambios de comportamiento — FALLOS=0 |
+
+

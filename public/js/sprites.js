@@ -419,3 +419,40 @@ const EXP = [0, 1, 2, 3].map(i => {
   const s = shade(scale2x(c));
   s.hd = s;
   return s});
+
+/* ---------- icono de la accion unica: P-38 dentro del aro de loop ----------
+   Grilla de 24x25 px: aro de trayectoria (radio 9) con estela degradada
+   (rojo oscuro -> naranja -> amarillo) y cabeza clara arriba a la derecha,
+   P-38 de 9x7 en el centro, 3 marcas de velocidad fuera del aro y contorno
+   oscuro de 1 px. Se genera una sola vez (cacheado) y se reutiliza en el
+   boton tactil, el contador del HUD y el item de carga. */
+const ICOACC = (() => {
+  const AW = 24, AH = 25, PAD = 1, c = mk(AW+PAD*2, AH+PAD*2), g = c.getContext('2d');
+  const CX = 12, CY = 12.5;
+  const STOPS = [[162,38,51],[247,118,34],[254,174,52],[255,246,200]];
+  const estela = t => {
+    let i = 0;
+    while(i < 2 && t > (i+1)/3) i++;
+    const u = Math.max(0, Math.min(1, (t-(i+1)/3)*3)), a = STOPS[i], b = STOPS[i+1];
+    return 'rgb('+a.map((v, k) => Math.round(v+(b[k]-v)*u)).join(',')+')'};
+  const px = (i, j, cc) => {
+    g.fillStyle = cc;
+    g.fillRect(i+PAD, j+PAD, 1, 1)};
+  const A0 = 10*Math.PI/180, A1 = 310*Math.PI/180;    // cola (10) -> cabeza (310, arriba der.)
+  for(let j = 0; j < AH; j++)for(let i = 0; i < AW; i++) {
+    const dx = i+.5-CX, dy = j+.5-CY, d = Math.hypot(dx, dy);
+    let a = Math.atan2(dy, dx);
+    if(a < A0) a += 2*Math.PI;
+    if(a > A1) continue;
+    const t = (a-A0)/(A1-A0), w = t > .55 ? 2 : 1;   // 2 px de grosor en el tramo brillante
+    if(d > 9.5-w && d <= 9.5) px(i, j, estela(t))}
+  const PLANE = ['....w....', '...www...', '.r.wbw.r.', 'wwwwwwwww', '.s.www.s.', '.s..w..s.', '...sss...'];
+  const PC = {w: '#e6ebf5', s: '#9aa7c0', b: '#3fa9e0', r: '#e43b44'};
+  PLANE.forEach((row, j) => [...row].forEach((ch, i) => {
+    if(ch != '.') px(8+i, 9+j, PC[ch])}));
+  // 3 marcas de velocidad, fuera del aro (arriba a la izquierda)
+  [[2,5], [3,5], [3,3], [4,3], [5,1], [6,1]].forEach(m => px(m[0], m[1], '#ffe478'));
+  const s = scale2x(outline(c));                     // contorno oscuro de 1 px de la grilla
+  s.sc = 2;                                         // 2x: 1 px de arte = 1 px logico
+  return s})();
+

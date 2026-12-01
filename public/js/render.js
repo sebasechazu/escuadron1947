@@ -219,28 +219,38 @@ function world() {
     const on = !last || Math.floor((2-rem)/(.09+rem*.17))%2 == 0;   // parpadeo que acelera al caducar
     const cc = o.k == 'P' ? ['#ff8a5a', '#e43b44', '#7a1a24']: o.k == 'C' ? ['#d7bcff', '#7a4bd0', '#2a1550']: o.k == 'L' ? ['#c8ffd8', '#3fbf6a', '#124a28']: ['#fff3a0', '#feae34', '#8a5a10'];
     if(on) {
+      const big = o.k == 'C';                 // el item de carga lleva el icono del P-38
       x.fillStyle = '#14101e';
       x.beginPath();
-      x.arc(X, Y, 7.5, 0, 7);
+      x.arc(X, Y, big ? 11.5: 7.5, 0, 7);
       x.fill();
-      const q = x.createRadialGradient(X-2.5, Y-2.5, .5, X, Y, 7);
+      const q = x.createRadialGradient(X-2.5, Y-2.5, .5, X, Y, big ? 10: 7);
       q.addColorStop(0, '#fff');
       q.addColorStop(.3, cc[0]);
       q.addColorStop(.75, cc[1]);
       q.addColorStop(1, cc[2]);
       x.fillStyle = q;
       x.beginPath();
-      x.arc(X, Y, 6.5, 0, 7);
+      x.arc(X, Y, big ? 10: 6.5, 0, 7);
       x.fill();
       if(o.k == 'L')x.drawImage(MINI.hd, X-7, Y-4.2, 14, 8.4);   // mini-avion del 1UP
-      else if(o.k == 'C')icoCarga(X, Y, 8, '#fff');               // rizo + bomba
+      else if(o.k == 'C') {
+        const p = .5+.5*Math.sin(T*6);        // aura pulsante: distingue el item de carga
+        x.globalAlpha = .3+.35*p;
+        x.strokeStyle = '#ffe478';
+        x.lineWidth = 1.5;
+        x.beginPath();
+        x.arc(X, Y, 12.5+p*1.5, 0, 7);
+        x.stroke();
+        x.globalAlpha = 1;
+        ds(ICOACC, X, Y, 0, .8, .8)}
       else tx(o.k == 'M' ? '$': o.k, X+.5, Y+4, '#fff', 8)}
     if(last) {                            // aro que se achica: avisa que va a caducar
       x.globalAlpha = .85;
       x.strokeStyle = '#fff';
       x.lineWidth = 1;
       x.beginPath();
-      x.arc(X, Y, 7.5+rem*2.2, 0, 7);
+      x.arc(X, Y, (o.k == 'C' ? 11.5: 7.5)+rem*2.2, 0, 7);
       x.stroke();
       x.globalAlpha = 1}}
   for(const b of pb) {

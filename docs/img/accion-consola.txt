@@ -1,15 +1,15 @@
 [log] [song] PUERTO EN CALMA
 OK    | ya no existe el recurso separado de bombas | cargas=3
 OK    | un toque gasta exactamente 1 carga | cargas 3 -> 2
-OK    | loop y bomba activos a la vez | pl.roll=0.62 pl.sup=2.2
+OK    | loop y bomba activos a la vez | pl.roll=0.6 pl.sup=2.18
 OK    | el jugador es invulnerable durante la accion
 OK    | doble toque rapido: una sola activacion (1 carga) | cargas 2 -> 1
 OK    | el item unificado (C) suma +1 carga | cargas=3
 OK    | con las cargas al tope el item no las sube | cargas=5
-OK    | con las cargas al tope el item da puntos | lvScore=4400
+OK    | con las cargas al tope el item da puntos | lvScore=4000
 OK    | sin dedo apoyado: 0 balas nuevas | balas 0 -> 0
-OK    | con el dedo apoyado se dispara | balas 0 -> 12
-OK    | arrastrando sigue disparando | balas 12 -> 18
+OK    | con el dedo apoyado se dispara | balas 0 -> 10
+OK    | arrastrando sigue disparando | balas 10 -> 18
 OK    | arrastrando mueve la nave | (128,440) -> (173,404)
 OK    | multitoco: el segundo dedo activa la accion | cargas 3 -> 2
 OK    | multitoco: loop + bomba con el segundo dedo
@@ -21,4 +21,4 @@ OK    | la nave queda quieta al soltar | 173 -> 173
 OK    | touchcancel resetea el disparo | balas 54 -> 54
 OK    | visibilitychange resetea el disparo | balas 60 -> 60
 OK    | la tecla X hace la accion completa (loop + bomba, 1 carga) | cargas=2 roll=0.83 sup=2.42
-OK    | la tecla C hace la accion completa (loop + bomba, 1 carga) | cargas=2 roll=0.85 sup=2.43
+OK    | la tecla C hace la accion completa (loop + bomba, 1 carga) | cargas=2 roll=0.83 sup=2.4

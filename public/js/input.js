@@ -158,68 +158,6 @@ function btnDisc(b, col, o) {              // disco translucido (relleno ~40 %, 
   x.arc(b[0], b[1], b[2]-1.5, 0, 7);
   x.stroke();
   x.globalAlpha = 1}
-function icoCarga(X, Y, r, col) {          // icono unificado: rizo (arco) + bombita
-  x.strokeStyle = col;
-  x.lineWidth = 2.2;
-  x.lineCap = 'round';
-  const cx = X-r*.12, cy = Y-r*.2, rr = r*.42;
-  x.beginPath();
-  x.arc(cx, cy, rr, -1.1, 3.4);
-  x.stroke();
-  const a = 3.4, ax = cx+Math.cos(a)*rr, ay = cy+Math.sin(a)*rr, dx = -Math.sin(a), dy = Math.cos(a);
-  x.fillStyle = col;
-  x.beginPath();
-  x.moveTo(ax+dx*r*.22, ay+dy*r*.22);
-  x.lineTo(ax-dy*r*.2, ay+dx*r*.2);
-  x.lineTo(ax+dy*r*.2, ay-dx*r*.2);
-  x.closePath();
-  x.fill();
-  x.fillStyle = col;           // bombita abajo a la derecha
-  x.beginPath();
-  x.arc(X+r*.42, Y+r*.38, r*.22, 0, 7);
-  x.fill();
-  x.strokeStyle = '#ffe478';
-  x.lineWidth = 1.4;
-  x.beginPath();
-  x.moveTo(X+r*.5, Y+r*.2);
-  x.quadraticCurveTo(X+r*.68, Y+r*.1, X+r*.78, Y+r*.24);
-  x.stroke();
-  x.fillStyle = '#ffe478';
-  x.beginPath();
-  x.arc(X+r*.79, Y+r*.23, 1.5, 0, 7);
-  x.fill();
-  x.lineCap = 'butt'}
-function icoCarga(X, Y, r, col) {          // icono unificado: rizo (arco) + bombita
-  x.strokeStyle = col;
-  x.lineWidth = 2.2;
-  x.lineCap = 'round';
-  const cx = X-r*.12, cy = Y-r*.2, rr = r*.42;
-  x.beginPath();
-  x.arc(cx, cy, rr, -1.1, 3.4);
-  x.stroke();
-  const a = 3.4, ax = cx+Math.cos(a)*rr, ay = cy+Math.sin(a)*rr, dx = -Math.sin(a), dy = Math.cos(a);
-  x.fillStyle = col;
-  x.beginPath();
-  x.moveTo(ax+dx*r*.22, ay+dy*r*.22);
-  x.lineTo(ax-dy*r*.2, ay+dx*r*.2);
-  x.lineTo(ax+dy*r*.2, ay-dx*r*.2);
-  x.closePath();
-  x.fill();
-  x.fillStyle = col;           // bombita abajo a la derecha
-  x.beginPath();
-  x.arc(X+r*.42, Y+r*.38, r*.22, 0, 7);
-  x.fill();
-  x.strokeStyle = '#ffe478';
-  x.lineWidth = 1.4;
-  x.beginPath();
-  x.moveTo(X+r*.5, Y+r*.2);
-  x.quadraticCurveTo(X+r*.68, Y+r*.1, X+r*.78, Y+r*.24);
-  x.stroke();
-  x.fillStyle = '#ffe478';
-  x.beginPath();
-  x.arc(X+r*.79, Y+r*.23, 1.5, 0, 7);
-  x.fill();
-  x.lineCap = 'butt'}
 function icoPause(X, Y, r, play) {        // II / > (reanudar)
   x.fillStyle = '#e8ecf5';
   if(play) {
@@ -259,8 +197,8 @@ function touchUI() {
   if(touchMode&&st == 'play') {
     const r = TB.act, o = btnA('act', cargas <= 0);
     btnDisc(r, '#3fa9e0', o);
-    x.globalAlpha = o.i;
-    icoCarga(r[0], r[1]-4, r[2], '#7ff0ff');
+    x.globalAlpha = cargas > 0 ? .92: .45;
+    ds(ICOACC, r[0], r[1]-6, 0, 1.4, 1.4);   // P-38 dentro del aro de loop
     tx('x'+cargas, r[0], r[1]+r[2]-7, cargas > 0 ? '#fff': '#8f96a8', 8);
     x.globalAlpha = 1}
   if(touchMode&&(st == 'play'||st == 'pause')) {

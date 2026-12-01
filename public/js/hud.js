@@ -22,7 +22,6 @@ function panel(X, Y, w, h) {
   x.strokeRect(X+2.5, Y+2.5, w-5, h-5)}
 /* ---------- franja inferior del HUD ---------- */
 const HB = 27;                            // alto de la franja inferior (px logicos)
-const HIC = 12;                           // radio del icono unificado de cargas
 function hudBottom() {
   const CY = H-14;                        // centro de la fila de indicadores
   x.fillStyle = 'rgba(8,10,26,.42)';
@@ -44,8 +43,8 @@ function hudBottom() {
     x.fillStyle = i<pw ? (i >= 4 ? '#7ff0ff': '#feae34'): '#2b3048';
     x.fillRect(89+i*(seg+1), CY-4, seg-2, 9)}
   tx('P'+pw, 144, CY+3, pw >= 5 ? '#7ff0ff': '#feae34', 8, 'left');
-  // cargas (rizo + bomba en una sola accion): un solo icono con contador
-  icoCarga(170, CY-1, HIC, '#7ff0ff');
+  // cargas (accion unica): P-38 en aro de loop + contador
+  ds(ICOACC, 170, CY-1, 0, .9, .9);
   tx('x'+cargas, 186, CY+3, cargas > 0 ? '#fff': '#8f96a8', 8, 'left');
 }
 function hud() {

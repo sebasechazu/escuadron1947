@@ -54,7 +54,7 @@ No hay que reinstalarla ni hacer hard refresh: cada versión publicada se toma s
 |---|---|---|
 | Mover | Flechas / WASD | Arrastrar en pantalla |
 | Disparar | `Z` / `Espacio` / `J` | Mientras haya un dedo apoyado en la zona de juego (mover + disparar) |
-| Rizo + bomba (una sola acción) | `X` o `C` (también `K` / `L`) | Un solo botón (icono loop + bomba, inf. der.) |
+| Rizo + bomba (una sola acción) | `X` o `C` (también `K` / `L`) | Un solo botón (icono P-38 en aro de loop, inf. der.) |
 | Pausa | `P` / `Esc` | Botón **II** (arriba der., fijo) / **▶** para reanudar |
 | Silenciar música | `M` | Botón altavoz (arriba der. junto a la pausa) o `OPCIONES` |
 | Pantalla completa | `F` | — |
@@ -120,8 +120,11 @@ dispositivo (`q / devicePixelRatio` px por unidad lógica):
 | Pausa (ámbar) | 16 → 24 px | 44 → 66 px | arriba a la derecha (x=237, y=40), fijo |
 | Mute (altavoz) | 16 → 24 px | 44 → 66 px | arriba a la izquierda (x=19, y=40), fijo en todas las pantallas |
 
-El botón de acción es **uno solo** (rizo + bomba): 22 px lógicos de radio, con el icono del
-avión haciendo el loop y una bombita. La zona táctil nunca baja de 44 px de diámetro (40 px para
+El botón de acción es **uno solo** (rizo + bomba): 22 px lógicos de radio, con un único
+ícono en pixel art (P-38 visto desde arriba dentro del aro del loop, con la estela degradada
+rojo → naranja → amarillo y la cabeza clara arriba a la derecha). El mismo ícono cacheado se
+reutiliza en el contador del HUD y en el ítem de carga (que además lleva un aura pulsante).
+La zona táctil nunca baja de 44 px de diámetro (40 px para
 la pausa, 52 px para la acción): el hit-test suma
 6 px lógicos de margen y, si la pantalla escala poco, agranda el radio hasta llegar al
 mínimo. Mute y pausa están en **posición fija** en todas las pantallas (mute a la izquierda,
@@ -176,6 +179,7 @@ tools/
   accion.mjs          # acción única (rizo+bomba) con teclado y táctil + disparo solo con el dedo apoyado
   explosion.mjs       # explosión del jugador sin recuadro: test de sprite + esquinas + capturas DPR 2.6/2.75
   items.mjs           # items: caducidad, parpadeo/aro, carga unificada, 1UP raro y posición en pantalla
+  icono-accion.mjs    # ícono de la acción única (P-38 en aro de loop): capturas x4 y control de canvas por frame
   fase.mjs            # cambio de fase de los jefes: sin cartel a pantalla completa + señales discretas
   version.mjs         # hashea public/ y escribe VERSION + assets en public/sw.js (antes de cada deploy)
   iconos.mjs          # genera public/icons/ con el sprite del avión del juego

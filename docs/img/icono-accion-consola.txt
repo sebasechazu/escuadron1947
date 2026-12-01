@@ -1,0 +1,13 @@
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+[log] [song] COSTA EN LLAMAS
+[log] [song] TORMENTA NOCTURNA
+[log] [song] LA GRAN FLOTA
+OK    | el aro del boton se ve (pixeles naranja/amarillo) | aro=1502
+OK    | el avion del boton se ve (pixeles claros) | avion=1348
+OK    | el aro del HUD se ve | aro=972
+OK    | el avion del HUD se ve | avion=430
+OK    | el aro del item se ve | aro=489
+OK    | el avion del item se ve | avion=360
+OK    | no se crea ningun canvas por frame al dibujar el icono | creados=0
