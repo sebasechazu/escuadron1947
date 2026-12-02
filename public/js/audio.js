@@ -155,6 +155,12 @@ function sfx(k) {
     break;
     case'hit': tone(260, .03, 'square', .015, n);
     break;
+    case'kimpacto':                       // impacto contra el avion de Kaneda: golpe metalico
+      if(n < (E.kiT || 0))break;           // las balas llegan de a pares: no apilar el golpe
+      E.kiT = n+.07;
+      nz(.08, .2, n, 3800);
+      tone(190, .08, 'square', .08, n, .5);
+      break;
     case'pow': [0, 4, 7, 12].forEach((s, i) => tone(523*2 ** (s/12), .1, 'square', .07, n+i*.06));
     break;
     case'roll': tone(260, .45, 'triangle', .14, n, 3);
@@ -167,6 +173,12 @@ function sfx(k) {
     case'die': nz(1.2, .45, n, 600);
     tone(420, .8, 'sawtooth', .12, n, .1);
     break
+    case'secreto': {                    // presentacion del jefe secreto: zumbido grave
+      tone(58, 1.8, 'sawtooth', .1, n, 1.7);
+      tone(87, 1.6, 'sine', .09, n, 1.5);
+      nz(1.2, .1, n, 360);
+      tone(196, .45, 'square', .03, n+.55, 1.2);
+      break}
     case'whoosh': {                     // paso de nivel: barrido de aire ascendente
       const s = E.ctx.createBufferSource(), f = E.ctx.createBiquadFilter(), g = E.ctx.createGain();
       E.n += 3;

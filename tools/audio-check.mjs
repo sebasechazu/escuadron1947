@@ -97,11 +97,10 @@ await mark('menu');
 await page.evaluate(() => {newGame(); st = 'play'});
 await page.waitForTimeout(700);
 await mark('menu -> jugar (N1)');
-await page.evaluate(() => {lvT = LV[0].len + 8; warn = 0; en = []});
+await page.evaluate(() => {lvT = LV[0].len + 8; intro = null; en = []; eb = []; spawnT = 9999; pIdx = 9});
 await page.waitForTimeout(900);
-await mark('N1 -> aviso de jefe');
-await page.evaluate(() => {warn = .05});
-await page.waitForTimeout(900);
+await mark('N1 -> despeje del campo');
+await page.waitForTimeout(5400);          // despeje + calma + cartel: recien ahi entra el jefe
 await mark('jefe (tema jefe)');
 await page.evaluate(() => {if(boss){boss.dying = .02; boss.on = 1}});
 await page.waitForTimeout(900);

@@ -39,7 +39,10 @@ function dieBoom(X, Y) {
     fx.push({k: 'p', x: X+(rnd()-.5)*12, y: Y+(rnd()-.5)*12, vx: Math.cos(a)*v, vy: Math.sin(a)*v, t: 0, m: .45+rnd()*.55, z: 2+rnd()*3})}
   for(let i = 0; i < 9; i++)
     fx.push({k: 'sm', x: X+(rnd()-.5)*18, y: Y+(rnd()-.5)*18, vx: (rnd()-.5)*16, vy: -16-rnd()*28, t: -rnd()*.18, m: 1.1+rnd()*.8, z: 4+rnd()*4, f: 1})}
-function die() {
+function die(motivo = 'TE DERRIBARON') {
+  if(kd && lives <= 0) {   // duelo: sin vidas de reserva se pierde (no hay fichas)
+    kdLose(motivo);
+    return}
   dieBoom(pl.x, pl.y);
   sfx('die');
   pl.dead = 1.7;
@@ -99,7 +102,7 @@ function plUpd(dt) {
   tdx = 0;
   const sp = st == 'clear' ? 60: 118;
   pl.x = clamp(pl.x+dx*sp*dt, 10, W-10);
-  pl.y = clamp(pl.y+dy*sp*dt, 30, H-14);
+  pl.y = clamp(pl.y+dy*sp*dt, plYLo(), plYHi());
   pl.bank = bankT;
   pl.bk = (pl.bk||0)+(bankT*3-(pl.bk||0))*Math.min(1, dt*6);
   pl.mf = (pl.mf||0)-dt;
@@ -109,7 +112,7 @@ function plUpd(dt) {
   pl.cool -= dt;
   // en tactil se dispara SOLO mientras hay un dedo apoyado en la zona de juego (tp):
   // al soltar el dedo deja de disparar (la nave sigue quieta: el_move es por arrastre).
-  const firing = (K.KeyZ||K.Space||K.KeyJ||tp != null)&&pl.roll <= 0&&pl.sup <= 0&&st == 'play';
+  const firing = (K.KeyZ||K.Space||K.KeyJ||tp != null)&&pl.roll <= 0&&pl.sup <= 0&&st == 'play'&&!intro;
   if(firing&&pl.cool <= 0) {
     fire();
     pl.cool = .085}
@@ -118,7 +121,7 @@ function plUpd(dt) {
      El avion da la voltereta (invulnerable 1 s) y suelta la bomba en el mismo
      instante; la bomba estalla con su ritmo de siempre (nova a los ~0.7 s).
      El cooldown (pl.roll / pl.sup) evita el doble gasto por doble toque. */
-  if((KP.KeyX||KP.KeyK||KP.KeyC||KP.KeyL)&&cargas>0&&pl.roll <= 0&&pl.sup <= 0&&st == 'play') {
+  if((KP.KeyX||KP.KeyK||KP.KeyC||KP.KeyL)&&cargas>0&&pl.roll <= 0&&pl.sup <= 0&&st == 'play'&&!intro) {
     pl.roll = 1;
     pl.sup = SUP;
     pl.bombed = 0;
@@ -130,7 +133,7 @@ function plUpd(dt) {
     if(Math.random()<.6)fx.push({k: 'p', x: pl.x+(rnd()-.5)*8, y: pl.y+10*supScale(), vx: (rnd()-.5)*10, vy: 40, t: 0, m: .3, z: 2});
     if(u >= .27&&!pl.bombed) {
       pl.bombed = 1;
-      nova()}
+      if(!kd)nova()}      // en el duelo el rizo solo esquiva: no hay bomba ni dano
     pl.sup -= dt;
     if(pl.sup <= 0)pl.inv = .6}
 }

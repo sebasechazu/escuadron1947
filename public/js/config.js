@@ -41,9 +41,20 @@ const HM = [1, 1.35, 1.8, 2.35, 3];   // multiplicador de HP por nivel: pasos de
 const FICHAS = 3;                      // creditos de la partida (cada uno da un juego de vidas)
 const MAXLIVES = 5;                   // tope de vidas (extra por puntaje + item 1UP)
 const CARGAS_MAX = 5;                 // tope de cargas (rizo + bomba en una sola accion)
+const PWMIN = [1, 2, 3, 3, 4];         // piso de power por nivel (al continuar con ficha)
+const CONT_CARGAS = 2;                 // cargas al continuar con ficha
+const POW_BAJAS = 10;                  // bajas para soltar un power garantizado (rescate)
 /* items que caen: duracion (s) y velocidad de caida (px/s).
    C = carga unificada (rizo+bomba), L = 1UP (muy raro), P = power, M = medalla. */
 const ITEMS = {P: {ttl: 7, vy: 16}, M: {ttl: 6, vy: 16}, C: {ttl: 7, vy: 15}, L: {ttl: 9, vy: 14}};
+/* duelo secreto contra Kaneda (jefe final opcional) */
+const KANEDA_BASE = 350000;   // puntaje base minimo (base > KANEDA_BASE) para desbloquear el duelo
+const KANEDA_HP = 220;       // vida inicial de Kaneda
+const KANEDA_TIME = 90;       // duracion del duelo (s)
+/* ranking: URL del Worker con la tabla de los 10 mejores (D1).
+   Vacia = el juego funciona igual y el ranking dice que no esta disponible.
+   En desarrollo se puede forzar con ?ranking=http://localhost:xxxx (solo hosts de desarrollo). */
+const RANKING_URL = 'https://escuadron1947-ranking.sebastianechazu.workers.dev';
 /* tabla de jefes: HP, fases, cadencia de disparo, velocidad de movimiento y bala base.
    Escala estricta de N1 a N5 (HP x1.4 por nivel, fases 2->2->3->3->4). */
 const BOSS = {

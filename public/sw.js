@@ -3,8 +3,8 @@
    antes de cada deploy), network-first para html/js/css y cache-first para
    fuentes e iconos. Se actualiza solo: skipWaiting + clients.claim. */
 
-const VERSION = 'c348e62e408f';
-const ASSETS = ["css/style.css","fonts/PressStart2P.woff2","icons/apple-touch-icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","js/audio.js","js/bosses.js","js/config.js","js/enemies.js","js/game.js","js/hud.js","js/input.js","js/main.js","js/menus.js","js/player.js","js/pwa.js","js/render.js","js/scenery.js","js/share.js","js/songs.js","js/sprites.js","manifest.webmanifest"];
+const VERSION = 'f67e60557043';
+const ASSETS = ["css/style.css","fonts/PressStart2P.woff2","icons/apple-touch-icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","js/audio.js","js/bosses.js","js/config.js","js/enemies.js","js/game.js","js/hud.js","js/input.js","js/intro.js","js/kaneda.js","js/main.js","js/menus.js","js/player.js","js/pwa.js","js/ranking.js","js/render.js","js/scenery.js","js/share.js","js/songs.js","js/sprites.js","manifest.webmanifest"];
 
 const CACHE = 'esc1947-' + VERSION;
 const CORE = ['./'].concat((Array.isArray(ASSETS) ? ASSETS : []).map(a => './' + a));
@@ -28,8 +28,11 @@ self.addEventListener('activate', e => {
 });
 
 const inmutable = p => p.includes('/fonts/') || p.includes('/icons/');
+/* las respuestas del ranking nunca se cachean */
+const SIN_CACHE = p => p.startsWith('/top') || p.startsWith('/start') || p.startsWith('/level') || p.startsWith('/submit');
 
 async function serve(req, url) {
+  if(SIN_CACHE(url.pathname))return fetch(req);
   const cache = await caches.open(CACHE);
   if (inmutable(url.pathname)) {
     const hit = await cache.match(req);

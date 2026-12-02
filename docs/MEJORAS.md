@@ -5,6 +5,34 @@ más un asset nuevo: `public/fonts/PressStart2P.woff2`.
 
 ## Qué se implementó
 
+### Duelo secreto contra Kaneda (entrega 3)
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Desbloqueo por puntaje | `public/js/game.js` | al terminar el tally del nivel 5, si `base > KANEDA_BASE` (350 000) arranca el duelo; si no, la victoria de siempre |
+| Duelo | `public/js/kaneda.js` | `kdStart/kdUpd/kdWin/kdLose`: IA que alterna *detrás* (dispara) y *adelante* (esquiva), rodeo en horizontal al cambiar de lado, 3 etapas por vida con embestidas anunciadas, ráfagas de 4-5 pares con aviso y pausas ≥ 0,6 s |
+| Reglas del duelo | `public/js/player.js`, `public/js/game.js` | `pw=1`, sin items, las vidas con que se llega (3 aviones en práctica; sin fichas; Kaneda conserva el daño y el reloj sigue), 3 rizos que solo esquivan (sin nova), jugador limitado a `y ∈ [80, H-80]`, hitbox de Kaneda 20×18 px |
+| HUD del duelo | `public/js/kaneda.js` | contador grande de 90 s, barra de vida con el nombre KANEDA, contador de rizos y líneas de velocidad; no tapa los botones táctiles |
+| Finales | `public/js/kaneda.js`, `public/js/hud.js` | VENCISTE A KANEDA (+100 000, flag `kanedaWin`) o KANEDA GANO (con el motivo, el puntaje de campaña se conserva); COMPARTIR / REINTENTAR / MENU |
+| Modo práctica | `public/js/kaneda.js` | `?kaneda` + host permitido (`kHost()` pura: local, loopback, IP privada de LAN, `file://`, canal preview de Firebase); en cualquier otro host se ignora |
+| Compartir | `public/js/share.js` | el póster marca `VENCISTE A KANEDA` y la campaña completada |
+| Fondo | `public/js/game.js` | `bgMul` ahora acelera también islas y nubes (antes solo el mar) |
+
+Verificación: `node tools/kaneda.mjs` (desbloqueo 350000/350001, reglas del duelo, host
+permitido/prohibido, práctica sin tocar `localStorage`, simulación con bot y capturas).
+
+### Presentación propia del jefe secreto (entrega 3b)
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Cartel del jefe secreto | `public/js/intro.js` | `drawSecretIntro()`: la pantalla se oscurece del todo, "JEFE SECRETO", el retrato grande aparece como silueta negra y se revela con una luz roja, "KANEDA" en grande y la frase "¡Por fin un digno oponente!" escribiéndose más despacio. Solo para Kaneda: los otros 5 jefes siguen con su cartel de piloto |
+| Retrato de Kaneda | `public/js/intro.js` | `kanedaArt()`: retrato propio de 112×112 (el doble que los otros): rostro con rasgos, casco con visor ámbar y cuello de vuelo acolchado con volumen |
+| Duración y sonido | `public/js/intro.js`, `public/js/kaneda.js`, `public/js/audio.js` | 6 s (`INTRO_SECRET`), sin salto por toque, con pausa funcional y sonido propio sintetizado (`sfx('secreto')`) |
+| Avión de Kaneda | `public/js/kaneda.js` | `redPlane()`: remapeo por píxel del sprite del jugador (la luminosidad conserva sombras, cabina, motores y hélices) en vez de un tinte plano |
+
+Verificación: `node tools/intro.mjs` (cartel secreto: 6 s, frase exacta, retrato doble, sin salto por
+toque, pausa, cabe con H=320 y H=480) y `node tools/kaneda.mjs` (duelo).
+
 ### Bugs (P0)
 
 | # | Bug | Fix |
@@ -637,8 +665,9 @@ frame (y ahora también corrige el vaiven de la lancha, que antes dejaba el casc
 - Cada partida arranca con **3 fichas**. Cada juego de vidas usa una; al perderlas, la pantalla
   CONTINUAR muestra las que quedan (`FICHAS: 2`, `FICHAS: 1`, `ÚLTIMA FICHA`) con una cuenta
   regresiva de 10 s.
-- Al continuar se gasta 1 ficha, se reinicia el nivel actual y **se conserva el puntaje**; la
-  penalización es **power a 1 y rizos a 0** (el hi-score y el nivel alcanzado no se pierden).
+- Al continuar se gasta 1 ficha, se reinicia el nivel actual y **se pierden los puntos del nivel
+  inconcluso** (el puntaje vuelve al de los niveles completados; el hi-score y el nivel alcanzado no
+  se pierden). La penalización deja el **power en el piso del nivel** (1/2/3/3/4) y **2 cargas**.
 - Sin fichas (o con `TERMINAR` / `ESC`) aparece la **PUNTAJE FINAL**: nivel alcanzado, puntaje,
   hi-score, `NUEVO RECORD` y fichas usadas, con los botones **COMPARTIR / REINTENTAR / MENU**.
 - La pantalla de victoria (`win`) tiene los mismos 3 botones y comparte la misma imagen, con
@@ -774,15 +803,16 @@ barra con fade, **borde rojo pulsante**, sacudida suave y el SFX `'phase'`. En N
 mantiene el borde rojo pulsando suave, sin cartel.
 
 La alerta de jefe ("ALERTA") pasó de una franja a pantalla completa que parpadeaba 3 s a una caja
-compacta de **132x30 px** arriba del todo, visible **~1 s**.
+compacta de **132x30 px** arriba del todo, visible **~1 s** (esa caja quedó atrás: hoy el jefe se
+presenta con el cartel del piloto, ver sección 10).
 
 Verificación (`node tools/fase.mjs`): FALLOS=0, 0 errores de consola.
 
 | Chequeo | Resultado |
 |---|---|
 | El cambio de fase no setea `banner` (estado + código) | OK en b1..b5 |
-| La alerta ocupa < 10% del campo | 3.4% |
-| Capturas | `docs/img/fase-b1..b5.png`, `docs/img/fase-alerta.png` |
+| La alerta ocupa < 10% del campo | 3.4% (hoy: cartel del piloto, sección 10) |
+| Capturas | `docs/img/fase-b1..b5.png`, `docs/img/fase-intro.png` |
 
 #### 6.4 Verificación
 
@@ -790,7 +820,7 @@ Verificación (`node tools/fase.mjs`): FALLOS=0, 0 errores de consola.
 |---|---|
 | `node tools/compartir.mjs` | 3 posters + miniaturas, share con 1 PNG, link una sola vez, FALLOS=0 |
 | `node tools/muerte.mjs` | 6 situaciones de muerte sin glitches, FALLOS=0 |
-| `node tools/fase.mjs` | sin cartel de fase, alerta < 10%, FALLOS=0 |
+| `node tools/fase.mjs` | sin cartel de fase, panel de presentación acotado, FALLOS=0 |
 | `node tools/tactil.mjs` / `hud.mjs` / `dano.mjs` / `transicion.mjs` / `creditos.mjs` / `audio-check.mjs` | siguen pasando (FALLOS=0) |
 
 ## 7. Rizo + bomba en una sola acción, disparo táctil con el dedo, explosión sin recuadro e items que caducan
@@ -808,7 +838,7 @@ Verificación (`node tools/fase.mjs`): FALLOS=0, 0 errores de consola.
 - El consumo es único: un toque = 1 carga; el doble toque rápido no gasta dos (cooldown de
   `pl.roll`/`pl.sup`). Durante la acción el jugador es invulnerable.
 - El puntaje final de nivel mantiene el bonus (`CARGAS x1 = 2000`) y la penalización por
-  continuar con ficha deja las cargas en 0.
+  continuar con ficha deja 2 cargas.
 - La bomba estalla con su ritmo de siempre (`nova()` a los ~0.7 s) y su sonido (`big`); al
   activar se oye solo `roll` (un solo sonido, no dos desfasados).
 
@@ -900,5 +930,109 @@ circular con una bomba: se leía como “recargar/volver” + bomba de caricatur
 |---|---|
 | `node tools/icono-accion.mjs` | capturas x4 del botón, del HUD y del ítem en N1 (mar), N3 (costa), N4 y N5 (oscuro) en `docs/img/icono-accion-*.png`; aro y avión con píxeles propios en los tres lugares; **0 canvas creados por frame** — FALLOS=0 |
 | `node tools/tactil.mjs` / `hud.mjs` / `items.mjs` / `accion.mjs` / `explosion.mjs` | sin cambios de comportamiento — FALLOS=0 |
+## 9. Rescate de power y puntaje al continuar
 
+### Qué cambió
 
+| Antes | Ahora |
+|---|---|
+| al continuar se conservaba el puntaje del nivel inconcluso | se **pierden** los puntos del nivel inconcluso (`score = base`, `lvScore = 0`) |
+| la penalización dejaba power 1 y 0 cargas | power en el **piso del nivel** (`PWMIN = [1,2,3,3,4]`) y **2 cargas** (`CONT_CARGAS`) |
+| al perder una vida el power bajaba y no había forma de recuperarlo | con el power **bajo el piso**, cada **10 bajas** (`POW_BAJAS`) sueltan un `P` garantizado |
+
+- `nextX` (la vida extra cada 40 000 puntos) **no se rebaja** al continuar: como los puntos del
+  nivel inconcluso se pierden, el jugador no puede volver a ganar esa vida.
+- El rescate **no rompe** los drops existentes (grupo rojo, portaaviones, etc.): el `P` garantizado
+  se suma a lo que suelta el enemigo.
+- El contador de bajas se reinicia al **empezar nivel** y al **soltar el power**.
+
+### Verificación
+
+| Comando | Resultado |
+|---|---|
+| `node tools/creditos.mjs` | continuar en N1..N5 deja power 1/2/3/3/4, 2 cargas y 2 vidas; `score = base` y `lvScore = 0`; con el power bajo el piso 10 bajas sueltan un `P` y con el power en el piso no hay `P` extra; 0 errores de consola — FALLOS=0 |
+
+## 10. Presentación de cada jefe (despeje, calma y cartel del piloto)
+
+### Qué cambió
+
+| Antes | Ahora |
+|---|---|
+| al cumplirse el tiempo del nivel aparecía una alerta "ALERTA" que titilaba 3 s y a veces entraba el jefe con enemigos en pantalla | **despeje**: se espera a que no queden enemigos (aéreos, barcos ni terrestres) ni balas enemigas, con tope de seguridad de **18 s** |
+| la alerta era una franja que tapaba el campo | **calma de 1,5 s** y después el **cartel del piloto**: retrato pixel art, nombre de la nave y la frase escribiéndose letra por letra |
+| — | el cartel entra animado (no titila), no se saltea con un toque, no se dispara ni se gastan cargas, la pausa sigue funcionando y el avión del jugador nunca queda tapado |
+| — | al repetir contra el mismo jefe (continuar con ficha) el cartel dura **la mitad**: 2 s en vez de 4 s |
+
+- Archivos: `public/js/intro.js` (nuevo: retratos, frases y cartel), `public/js/game.js`
+  (`introStart`/`introUpd` y el estado `intro`), `public/js/hud.js` (se saca la alerta vieja),
+  `public/js/player.js` (sin disparo ni cargas durante el cartel) y `public/js/render.js`
+  (el cartel se dibuja debajo del avión del jugador, nunca encima).
+- Los 6 retratos son originales, dibujados por código con el mismo pipeline de sprites
+  (`outline(shade(...))`) en 56×56 px lógicos: casco o gorra, colores de la nave y un rasgo propio
+  por piloto. El de **Kaneda** queda listo para el jefe de la próxima entrega.
+- La tipografía `Press Start 2P` tiene tildes, `¿` e `¡`: las frases se muestran tal cual, sin
+  cuadros ni caracteres rotos (comprobado en las capturas).
+
+### Verificación
+
+| Comando | Resultado |
+|---|---|
+| `node tools/intro.mjs` | en N1..N5 el cartel aparece con 0 enemigos y 0 balas enemigas, 1,5 s de calma y el jefe entra después; el cartel dura ~4 s y cabe en pantalla con H=320 y H=480; con un enemigo que no se va el jefe igual llega; al continuar con ficha el cartel dura 2 s; 0 errores de consola — FALLOS=0 |
+| `node tools/fase.mjs` | el cambio de fase sigue sin cartel a pantalla completa y el cartel de presentación es un panel acotado (< 40% del campo) — FALLOS=0 |undefined
+
+## Ranking de los 10 mejores (entrega 4): Worker + D1
+
+### Qué se implementó
+
+| Antes | Ahora |
+|---|---|
+| el hi-score vivía solo en el `localStorage` del navegador | los 10 mejores puntajes se guardan en un **Cloudflare Worker + D1** y se ven en el juego (`MEJORES 10`) |
+| — | la partida se ata a un **ticket** de un solo uso: el servidor conoce los niveles completados, el tiempo jugado y el puntaje máximo posible |
+| — | el cliente **nunca se bloquea**: si no hay URL configurada o no hay red, el juego sigue igual y el ranking dice *NO DISPONIBLE* |
+
+- **Servidor** (`worker/`): `index.js` (módulo ES, sin dependencias), `schema.sql`,
+  `wrangler.toml` (el `database_id` queda vacío hasta crear la base) y `README.md` con los
+  pasos de alta. Endpoints: `GET /top`, `POST /start`, `POST /level`, `POST /submit`.
+  **No hay ningún endpoint para editar ni borrar.**
+- **Cliente** (`public/js/ranking.js`): pide el ticket al empezar la partida, informa cada
+  nivel con **cola con reintento** (si el servidor dice *muy rápido*, con los segundos que
+  faltan, el nivel espera y se reintenta solo), dibuja la tabla (puesto, nombre, puntaje y
+  estrella si venció a Kaneda) y pide el nombre con un **selector arcade** de hasta 5
+  caracteres A-Z 0-9 que funciona con el dedo y con el teclado (el último nombre queda
+  recordado).
+- **Al terminar**: en las pantallas finales el nombre se pide **solo**, ~2 s después y una
+  única vez (hace falta una pulsación nueva, para que el disparo apretado no la confirme);
+  cancelar vuelve a la pantalla final. La partida nueva vacía la cola y descarta las
+  respuestas en vuelo de la anterior.
+- **Menú**: `MEJORES 10` en el principal. **Pantallas finales** (puntaje final, victoria y las
+  de Kaneda): botón `RANKING` además de COMPARTIR / REINTENTAR / MENU. Todo entra con H=320.
+- El **modo práctica** (`?kaneda`) no pide ticket ni envía nada: `rkUrl()` devuelve vacío.
+- La URL del Worker vive en `public/js/config.js` (`RANKING_URL`, hoy vacía) y en desarrollo
+  se puede reemplazar con `?ranking=http://localhost:xxxx`, **solo** en hosts de desarrollo
+  (misma regla que `?kaneda`).
+
+### Anti-trampa (en el servidor)
+
+- Ticket aleatorio de un solo uso, consumido de forma **atómica** (`UPDATE ... WHERE usado=0`)
+  y con vencimiento a las 6 h.
+- Niveles **en orden 1..5**, cada uno con un **tiempo mínimo** acumulado desde `/start`
+  (`LV[n-1].len + 15` → 75 / 156 / 241 / 330 / 423 s) y un **tope de
+  puntos** generoso (80 000 / 110 000 / 165 000 / 170 000 / 235 000 ≈ 1,6× el máximo teórico
+  medido con el modelo de oleadas, jefes, medallas, items y cargas sobrantes).
+- El **puntaje final** no puede pasar la suma de los niveles registrados + el tope del
+  siguiente nivel (partida a medias) + 100 000 si venció a Kaneda.
+- **Kaneda**: solo con los 5 niveles, campaña > 350 000 y tiempo suficiente (450 s).
+- **Tasa por IP**: 30 pedidos/minuto; se guarda el **hash SHA-256** de la IP, nunca la IP.
+- **CORS** solo para el dominio público, los canales preview (`escuadron1947-sebas--*.web.app`)
+  y `localhost`; **cuerpo** de máximo 1 KB; **consultas parametrizadas**.
+
+### Verificación
+
+| Comando | Resultado |
+|---|---|
+| `node tools/worker-test.mjs` | flujo legítimo completo (5 niveles + Kaneda) aceptado y rechazado sin ticket, ticket reusado, ticket vencido, puntaje inflado, nivel salteado, nivel demasiado rápido, Kaneda sin llegar, nombre inválido, origen no permitido, exceso de pedidos (429) y ausencia de PUT/PATCH/DELETE — FALLOS=0 |
+| `node tools/ranking.mjs` | en el juego: `MEJORES 10` en el menú, tabla con los 10 mejores, botón `RANKING` en la pantalla final, selector de nombre con teclado **y** con el dedo, envío guardado en la base, sin red muestra *NO DISPONIBLE*, el modo práctica no hace ningún pedido y la pantalla entra con H=320 — FALLOS=0, 0 errores de consola |
+| `node tools/creditos.mjs` / `compartir.mjs` / `tactil.mjs` / `hud.mjs` / `intro.mjs` / `kaneda.mjs` | siguen pasando — FALLOS=0 en todos |
+
+Capturas: `docs/img/ranking-tabla.png`, `ranking-nombre.png`, `ranking-final.png`
+(+ `ranking-h320.png` y `ranking-sin-red.png`).

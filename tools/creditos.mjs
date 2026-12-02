@@ -67,7 +67,7 @@ await page.waitForTimeout(400);
 const c1 = await st();
 log.push(c1.st);
 ok(c1.st == 'play' && c1.fichas == 2, 'continuar reinicia el nivel y gasta 1 ficha', 'st=' + c1.st + ' fichas=' + c1.fichas);
-ok(c1.pw == 1 && c1.cargas == 0, 'la penalizacion deja power 1 y sin cargas', 'pw=' + c1.pw + ' cargas=' + c1.cargas);
+ok(c1.pw == 1 && c1.cargas == 2, 'la penalizacion deja power 1 (piso del nivel 1) y 2 cargas', 'pw=' + c1.pw + ' cargas=' + c1.cargas);
 ok(c1.lives == 2, 'la continuacion repone las vidas', 'lives=' + c1.lives);
 
 const g2 = await gameOver();
@@ -86,14 +86,49 @@ ok(g4.contUsed == 3, 'se gastaron 3 fichas (3 continuaciones)', 'contUsed=' + g4
 await page.screenshot({path: path.join(OUT, 'creditos-final-411.png')});
 flow.push(...log.slice(0, 5));
 
-/* --- el score se conserva al continuar --- */
+/* --- al continuar se pierden los puntos del nivel inconcluso --- */
 await page.evaluate(() => { newGame(); addScore(12345); });
 await page.waitForTimeout(300);
 await gameOver();
 await page.evaluate(() => { KP.Enter = 1; });
 await page.waitForTimeout(400);
-const sc = await page.evaluate(() => ({score, lvScore}));
-ok(sc.score >= 12345, 'al continuar se conserva el puntaje', JSON.stringify(sc));
+const sc = await page.evaluate(() => ({score, lvScore, base}));
+ok(sc.score == sc.base && sc.lvScore == 0, 'al continuar se pierden los puntos del nivel inconcluso', JSON.stringify(sc));
+
+/* --- continuar en cada nivel: power al piso, 2 cargas, vidas repuestas y puntaje limpio --- */
+for(let L = 0; L < 5; L++) {
+  const c = await page.evaluate((L) => {
+    newGame();
+    startLevel(L);
+    addScore(5000);
+    st = 'over';
+    fichas = 3;
+    continuar();
+    return {pw, cargas, lives, score, lvScore, base}}, L);
+  ok(c.pw == [1, 2, 3, 3, 4][L] && c.cargas == 2 && c.lives == 2,
+    'continuar en el nivel ' + (L+1) + ' deja power ' + [1, 2, 3, 3, 4][L] + ', 2 cargas y 2 vidas', JSON.stringify(c));
+  ok(c.score == c.base && c.lvScore == 0,
+    'continuar en el nivel ' + (L+1) + ' deja score=base y lvScore=0', JSON.stringify(c))}
+
+/* --- rescate de power: 10 bajas con el power bajo el piso sueltan un P garantizado --- */
+const resc = await page.evaluate(() => {
+  newGame();
+  startLevel(1);
+  pw = 1;                                   // bajo el piso del nivel 2 (2)
+  it = [];
+  for(let i = 0; i < 9; i++)kill(add('zero', 'down', {sx: 100, sp: 80}));
+  const n9 = it.filter(o => o.k == 'P').length;
+  kill(add('zero', 'down', {sx: 100, sp: 80}));
+  return {n9, n10: it.filter(o => o.k == 'P').length}});
+ok(resc.n9 == 0 && resc.n10 >= 1, 'con el power bajo el piso, 10 bajas sueltan un P garantizado', JSON.stringify(resc));
+const sinResc = await page.evaluate(() => {
+  newGame();
+  startLevel(1);
+  pw = 2;                                   // en el piso: no hay rescate
+  it = [];
+  for(let i = 0; i < 12; i++)kill(add('zero', 'down', {sx: 100, sp: 80}));
+  return it.filter(o => o.k == 'P').length});
+ok(sinResc == 0, 'con el power en el piso no se sueltan P extra', 'P=' + sinResc);
 
 /* --- doble toque: no debe gastar 2 fichas --- */
 await page.evaluate(() => { newGame(); });

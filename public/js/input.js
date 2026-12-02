@@ -85,7 +85,10 @@ cv.addEventListener('pointerdown', e => {
         sfx('ok')} else
       KP.Enter = 1}
     return}
-  if(st == 'over'||st == 'final'||st == 'win') {      // pantallas finales: botones grandes
+  if(st == 'rank') {                  // pantalla del ranking (tabla o selector de nombre)
+    rkToque(X, Y);
+    return}
+  if(st == 'over'||st == 'final'||st == 'win'||st == 'kdwin'||st == 'kdlose') {   // pantallas finales
     const b = hitFin(X, Y);
     if(b >= 0) {
       if(st == 'over') {
@@ -124,7 +127,7 @@ cv.addEventListener('pointermove', e => {
   tp.Y = Y;
   if(st == 'play'&&pl.dead <= 0) {
     pl.x = clamp(pl.x+dx, 10, W-10);
-    pl.y = clamp(pl.y+dy, 30, H-14);
+    pl.y = clamp(pl.y+dy, plYLo(), plYHi());
     tdx += dx}
 }
 );

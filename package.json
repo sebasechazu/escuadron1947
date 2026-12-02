@@ -2,6 +2,7 @@
   "name": "escuadron1947",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Escuadron 1947 - shoot'em up vertical en HTML/CSS/JS plano, instalable como PWA",
   "scripts": {
     "serve": "npx serve public",

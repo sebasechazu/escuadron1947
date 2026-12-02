@@ -10,7 +10,7 @@ function pause() {
   tp = null;                    // al pausar se sueltan los dedos: el disparo no queda pegado
   tBtn = null}
 function items() {
-  if(menuScr == 'main')return['COMENZAR', 'CONTROLES', 'OPCIONES'].concat(canInstall ? ['INSTALAR EN PC']: []);
+  if(menuScr == 'main')return['COMENZAR', 'CONTROLES', 'OPCIONES', 'MEJORES 10'].concat(canInstall ? ['INSTALAR EN PC']: []);
   if(menuScr == 'opts')return['MUSICA '+(musOn ? 'SI': 'NO'), 'EFECTOS '+(sfxOn ? 'SI': 'NO'), 'PANTALLA COMPLETA', 'VOLVER'];
   if(menuScr == 'ctrl')return['VOLVER'];
   return['CONTINUAR', 'OPCIONES', 'SALIR AL MENU']}
@@ -50,6 +50,7 @@ function menuUpd() {
       menuScr = 'opts';
       menuI = 0} else
     if(it == 'INSTALAR EN PC')install();
+    else if(it == 'MEJORES 10')rkAbrir();
     else if(it.startsWith('MUSICA'))toggleMus(); else
     if(it.startsWith('EFECTOS')) {
       sfxOn=!sfxOn;
@@ -64,6 +65,7 @@ function menuUpd() {
       en = [];
       eb = [];
       boss = null;
+      kdExit();          // salir del duelo limpia todo (bgMul, flags)
       setSong('title')}
   } else
   if(KP.Escape||KP.Backspace)goBack()}

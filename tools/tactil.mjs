@@ -173,7 +173,8 @@ for (const V of VIEWPORTS) {
   await page.evaluate(() => { fichas = 0; contUsed = 3; score = 123456; lvl = 2; st = 'final'; finSel = 0; banner = null; });
   await page.waitForTimeout(500);
   const ff = await page.evaluate(() => ({n: FINB.length, r: FINB.map(b => ({x: b.x, y: b.y, w: b.w, h: b.h, l: b.label})), k: cv.getBoundingClientRect().width / W}));
-  ok(ff.n == 3, 'la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU)', 'botones=' + ff.n);
+  ok(ff.n == 4, 'la pantalla PUNTAJE FINAL tiene 4 botones (COMPARTIR / REINTENTAR / RANKING / MENU)', 'botones=' + ff.n);
+  ok(ff.r.map(b => b.l).join('|') == 'COMPARTIR|REINTENTAR|RANKING|MENU', 'el orden de los botones es COMPARTIR / REINTENTAR / RANKING / MENU', ff.r.map(b => b.l).join('|'));
   const mz2 = Math.max(6, 22 / ff.k);
   const zf = ff.r.map(b => ({l: b.l, w: +((b.w + 2 * mz2) * ff.k).toFixed(1), h: +((b.h + 2 * mz2) * ff.k).toFixed(1), k: ff.k}));
   console.log('   botones PUNTAJE FINAL: ' + JSON.stringify(zf));

@@ -7,7 +7,7 @@ let hi = 0, hiDirty = 0, hiT = 0;
 try {
   hi=+localStorage.getItem('esc1947hi')||0}
 catch(e) {}
-let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, cargas = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, warn = 0, warnShow = 0, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, edgeT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1, fdt = 0, upUsed = 0;
+let st = 'title', lvl = 0, freeze = 0, score = 0, lives = 2, pw = 1, cargas = 3, T = 0, shake = 0, scroll = 0, lvT = 0, spawnT = 0, intro = null, introSeen = {}, clearT = 0, banner = null, boss = null, gid = 0, nextX = 30000, flashT = 0, edgeT = 0, islT = 0, clT = 0, goT = 0, entryT = 0, bgMul = 1, fdt = 0, upUsed = 0, powKills = 0;
 const GOF = 1.25;                           // duracion del vuelo de salida entre niveles (s)
 let COAST = null, DECO = [], menuI = 0, menuScr = 'main', optFrom = 'main', base = 0, lvScore = 0, lvScores = [], tally = null, dk = null, canInstall = false;
 let fichas = FICHAS, contUsed = 0, contT = 0, finSel = 0, finMsg = '', recordNuevo = 0, hiIni = 0;   // creditos de la partida y pantallas finales
@@ -28,10 +28,10 @@ function startLevel(i) {
   boss = null;
   lvT = 0;
   spawnT = 3;
-  warn = 0;
-  warnShow = 0;
+  intro = null;
   cargas = 3;
   upUsed = 0;                  // 1UP: como maximo 1 por nivel
+  powKills = 0;              // rescate de power: las bajas cuentan desde 0
   gr = [];
   groups = {};
   for(const d of DECO) {
@@ -57,13 +57,21 @@ function newGame() {
   recordNuevo = 0;
   hiIni = hi;                        // hi-score al empezar: sirve para avisar "NUEVO RECORD"
   lvScores = [];
+  introSeen = {};
   stKills = stShots = stHits = stBosses = stTime = 0;   // las estadisticas se resetean por partida
   lives = 2;
   pw = 1;
   nextX = 30000;
   pl = {x: W/2, y: H-40, inv: 2, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0};
   startLevel(0);
-  st = 'play'}
+  st = 'play';
+  rkEnviado = 0;
+  rkTicket = '';
+  rkGen++;             // partida nueva: las respuestas en vuelo de la anterior se descartan
+  rkCola = [];         // los niveles encolados antes usaban el ticket de la partida anterior
+  rkAutoHecho = 0;     // la carga del nombre se puede volver a pedir en esta partida
+  kanedaWin = 0;       // el flag de Kaneda es de esta partida
+  rkStart()}          // ranking: pide ticket (en practica no pide nada)
 /* ---------- fichas, continuar y puntaje final ---------- */
 const FIN_OPTS = ['COMPARTIR', 'REINTENTAR', 'MENU'];
 function continuar() {
@@ -73,17 +81,15 @@ function continuar() {
     return}
   fichas--;
   contUsed++;
-  const lv = lvScore;
   lives = 2;
-  pw = 1;                       // penalizacion: se pierde el power
+  pw = PWMIN[lvl];               // el power vuelve al piso del nivel
   pl.dead = 0;
   pl.x = W/2;
   pl.y = H-40;
   pl.inv = 2.5;
-  startLevel(lvl);              // reinicia el nivel actual
-  lvScore = lv;                 // conserva el puntaje del nivel
-  score = base+lvScore;
-  cargas = 0;                   // ... y las cargas
+  startLevel(lvl);              // reinicia el nivel actual: lvScore=0 y score=base
+  cargas = CONT_CARGAS;         // ... y las cargas
+  // nextX no se rebaja: las vidas extra por puntaje ya ganadas no se vuelven a ganar
   st = 'play';
   sfx('ok');
   banner = {a: 'NIVEL '+(lvl+1), b: LV[lvl].n, t: 2.4}}
@@ -100,8 +106,17 @@ function accionFinal(i) {
   sfx('ok');
   if(i == 0)compartirPuntaje();
   else if(i == 1) {
+    if(K_PRACT) {          // practica: REINTENTAR repite el duelo
+      kdExit();
+      kdPractice();
+      return}
+    kdExit();
     newGame();
-    st = 'play'} else {
+    st = 'play'} else
+  if(i == 2) {             // ranking: tabla de los 10 mejores (y nombre si entra al top 10)
+    rkAbrir();
+    return} else {
+    kdExit();
     st = 'menu';
     menuScr = 'main';
     menuI = 0;
@@ -142,7 +157,7 @@ const pcol = u => u<.15 ? '#ffffff': u<.35 ? '#ffe478': u<.6 ? '#f77622': u<.8 ?
 function bgUpd(dt) {
   const L = LV[lvl];
   scroll += SC*dt*bgMul;
-  for(const o of gr)o.y += SC*dt;
+  for(const o of gr)o.y += SC*dt*bgMul;   // las islas aceleran con el fondo
   keep(gr, o => o.y<H+4);
   for(const d of DECO) {
     d.t -= dt;
@@ -151,7 +166,7 @@ function bgUpd(dt) {
       gr.push({c, x: x0+rnd()*(W+20-x0)-c.width/2|0, y: -c.height});
       d.t = (3+rnd()*5)/d.rate}
   }
-  for(const o of cl)o.y += o.v*dt;
+  for(const o of cl)o.y += o.v*dt*bgMul;
   keep(cl, o => o.y<H+10);
   clT -= dt;
   if(clT <= 0) {
@@ -160,6 +175,41 @@ function bgUpd(dt) {
     clT = 1.5+rnd()*2.5}
   if(L.rain&&rnd()<dt*.18)flashT = .18;
   flashT -= dt}
+/* ---------- presentacion del jefe ---------- */
+/* Al cumplirse el tiempo del nivel: despeje (se espera a que no queden enemigos
+   ni balas enemigas), calma de 1,5 s y cartel del piloto. Despues entra el jefe.
+   Si el mismo jefe ya se presento (seudio con ficha), el cartel dura la mitad. */
+const INTRO_CLEAR = 18;      // tope de seguridad del despeje (s)
+const INTRO_CALM = 1.5;      // calma antes del cartel (s)
+function introStart() {
+  const k = LV[lvl].boss;
+  intro = {k, ph: 'clear', t: 0, fast: introSeen[k] ? 1: 0};
+  introSeen[k] = 1;
+  sfx('warn')}
+function introUpd(dt) {
+  intro.t += dt;
+  if(intro.ph == 'clear') {
+    if(!en.length&&!eb.length) {
+      intro.ph = 'calm';
+      intro.t = 0}
+    else if(intro.t >= INTRO_CLEAR) {   // tope: se retira lo que quede
+      for(const e of en)if(e.t >= 0)boom(e.x, e.y, .5);
+      en = [];
+      eb = [];
+      flashT = .2;
+      intro.ph = 'calm';
+      intro.t = 0}
+    return}
+  if(intro.ph == 'calm') {
+    if(intro.t >= INTRO_CALM) {
+      intro.ph = 'show';
+      intro.t = 0}
+    return}
+  if(intro.t >= (intro.fast ? INTRO_SHOW*.5: INTRO_SHOW)) {
+    intro = null;
+    boss = makeBoss(LV[lvl].boss);
+    setSong(5)}}
+
 /* ---------- update ---------- */
 const keep = (a, p) => {
   let j = 0;
@@ -180,18 +230,29 @@ function update(dt) {
       hiDirty = 0;
       saveHi()}
   }
+  const st0 = st;
+  rkAutoUpd(dt);       // ranking: pide el nombre solo si el puntaje entra al top 10
+  if(st != st0)return;
   if(st == 'title') {
     bgUpd(dt);
     if(KP.Enter||KP.Space||KP.KeyZ) {
+      sfx('ok');
+      if(K_PRACT) {              // modo practica: del titulo directo al duelo
+        kdPractice();
+        return}
       st = 'menu';
       menuScr = 'main';
       menuI = 0;
-      sfx('ok');
       if(!song)setSong('title')}
     return}
   if(st == 'menu') {
     bgUpd(dt);
     menuUpd();
+    return}
+  if(st == 'rank') {                 // pantalla del ranking: la tabla o el selector de nombre
+    bgUpd(dt);
+    fxUpd(fdt);
+    rkUpd(dt);
     return}
   if(st == 'pause') {
     if(KP.KeyP&&menuScr == 'pause')st = 'play';
@@ -211,7 +272,7 @@ function update(dt) {
       terminar();
       return}
     return}
-  if(st == 'final'||st == 'win') {        // pantalla PUNTAJE FINAL / victoria
+  if(st == 'final'||st == 'win'||st == 'kdwin'||st == 'kdlose') {   // pantallas finales
     bgUpd(dt);
     fxUpd(fdt);
     if(st == 'win'&&rnd()<dt*3)boom(20+rnd()*(W-40), 40+rnd()*160, 1);
@@ -226,6 +287,7 @@ function update(dt) {
       return}
     if(KP.Escape) {
       sfx('ok');
+      kdExit();
       st = 'menu';
       menuScr = 'main';
       menuI = 0;
@@ -259,29 +321,17 @@ function update(dt) {
   stTime += dt;          // tiempo jugado (contador de la imagen de compartir)
   bgUpd(dt);
   if(banner&&(banner.t -= dt) <= 0)banner = null;
-  if(st == 'play'&&!boss&&pIdx<PT.length&&lvT >= PT[pIdx]&&warn <= 0) {
+  if(st == 'play'&&!boss&&!kd&&pIdx<PT.length&&lvT >= PT[pIdx]&&!intro) {
     pIdx++;
     redGroup(rnd()<.5 ? 1: -1, 80+lvl*8)}
-  if(st == 'play'&&!boss) {
-    if(warn>0) {
-      warn -= dt;
-      warnShow -= dt;
-      if(warn <= 0) {
-        warn = 0;
-        boss = makeBoss(L.boss);
-        setSong(5)}
-    } else
-    if(lvT<L.len) {
+  if(st == 'play'&&!boss&&!kd) {
+    if(intro)introUpd(dt);
+    else if(lvT<L.len) {
       spawnT -= dt;
       if(spawnT <= 0) {
         wave();
         spawnT = Math.max(.75, 2.0-lvl*.24)*(.7+rnd()*.6)}
-    } else
-    if(warn <= 0&&(!en.some(e=>!e.D.ground)||lvT>L.len+6)) {
-      warn = 3;
-      warnShow = 1.1;   // la alerta de jefe dura ~1 s: no tapa el campo
-      sfx('warn')}
-  }
+    } else introStart()}
   if(st == 'clear'&&tally) {
     tally.t += dt;
     if(tally.t>.6&&tally.t<4.2&&(tally.tk -= dt) <= 0) {
@@ -293,6 +343,7 @@ function update(dt) {
       lvScore += tally.boss+tally.roll;
       lvScores[lvl] = lvScore;
       base += lvScore;
+      rkNivel(lvl+1, lvScore);   // ranking: informa el nivel completado
       score = base;
       if(score>hi) {
         hi = score;
@@ -306,6 +357,9 @@ function update(dt) {
         eb = [];
         sfx('whoosh');
         return} else {
+        if(base > KANEDA_BASE) {   // duelo secreto contra Kaneda
+          kdStart();
+          return}
         st = 'win';
         banner = null;
         tally = null;
@@ -313,6 +367,7 @@ function update(dt) {
     }
   }
   plUpd(dt);
+  if(kd)kUpd(dt);        // duelo: IA de Kaneda, tiempo y rafagas
   for(const e of en) {
     e.t += dt;
     if(e.t<0)continue;
@@ -324,7 +379,7 @@ function update(dt) {
       if(vx||vy)e.rot = Math.atan2(vy, vx)-Math.PI/2}
     e.fl -= dt;
     if(e.y>4&&e.y<H)e.sh -= dt;
-    if(e.sh <= 0&&e.y>8&&e.y<H*.72&&pl.dead <= 0&&st == 'play') {
+    if(e.sh <= 0&&e.y>8&&e.y<H*.72&&pl.dead <= 0&&st == 'play'&&!(intro&&intro.ph == 'clear'&&e.D.ground)) {
       shoot(e);
       e.sh = e.D.shi/(1+lvl*.15)*(.7+rnd()*.6)}
     if(e.t>1&&(e.y-(e.D.ground ? e.spr.height/2: 0)>H+20||e.y<-60||e.x<-50||e.x>W+50))e.gone = 1}
@@ -377,6 +432,13 @@ function update(dt) {
         if(boss.fl<-.08)boss.fl = .04;
         if(boss.hp <= 0)killBoss()}
     }
+    if(!b.gone&&kd&&!kd.intro&&Math.abs(b.x-kd.x)<10&&Math.abs(b.y-kd.y)<9) {
+      b.gone = 1;
+      stHits++;
+      kd.hp -= b.d;
+      spark(b.x, b.y);
+      sfx('kimpacto');
+      if(kd.hp <= 0)kdWin()}
   }
   keep(pb, b=>!b.gone);
   keep(en, e=>!e.gone&&e.hp>0);
@@ -395,7 +457,8 @@ function update(dt) {
       kill(e);
       die();
       break}
-    if(boss&&!boss.sea&&!boss.dying&&pl.dead <= 0&&Math.abs(pl.x-boss.x)<boss.w*.35&&Math.abs(pl.y-boss.y)<boss.h*.3)die()}
+    if(boss&&!boss.sea&&!boss.dying&&pl.dead <= 0&&Math.abs(pl.x-boss.x)<boss.w*.35&&Math.abs(pl.y-boss.y)<boss.h*.3)die();
+    if(kd&&!kd.intro&&pl.dead <= 0&&Math.abs(pl.x-kd.x)<11&&Math.abs(pl.y-kd.y)<10)die('CHOCASTE CON KANEDA')}
   for(const o of it) {
     o.t += dt;
     if(o.y < IFL)o.y += o.vy*dt;          // caen lento y flotan en la mitad de la pantalla

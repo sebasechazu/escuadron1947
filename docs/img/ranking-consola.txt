@@ -1,0 +1,16 @@
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[log] [song] PUERTO EN CALMA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] PUERTO EN CALMA
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[error] Failed to load resource: the server responded with a status of 400 (Bad Request)
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[log] [song] FIN DEL COMBATE

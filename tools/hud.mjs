@@ -26,7 +26,7 @@ const ok = (cond, txt, extra) => {
   if(!cond)fallos.push(txt);
   return cond};
 
-const DEV = "window.__dev={jump:(L)=>{lvl=L;base=0;lvScores=[];lives=3;pw=1;cargas=3;nextX=30000;pl={x:W/2,y:H-40,inv:2,roll:0,cool:0,dead:0,bank:0,sup:0};startLevel(L);st='play';banner=null},boss:(mt)=>{pIdx=3;warn=0;en=[];eb=[];it=[];boss=makeBoss(LV[lvl].boss);boss.on=1;boss.y=boss.ty;boss.mt=mt||0}};";
+const DEV = "window.__dev={jump:(L)=>{lvl=L;base=0;lvScores=[];lives=3;pw=1;cargas=3;nextX=30000;pl={x:W/2,y:H-40,inv:2,roll:0,cool:0,dead:0,bank:0,sup:0};startLevel(L);st='play';banner=null},boss:(mt)=>{pIdx=3;intro=null;en=[];eb=[];it=[];boss=makeBoss(LV[lvl].boss);boss.on=1;boss.y=boss.ty;boss.mt=mt||0}};";
 const browser = await chromium.launch();
 const hook = async (page) => {
   page.on('console', m => logs.push('[' + m.type() + '] ' + m.text()));

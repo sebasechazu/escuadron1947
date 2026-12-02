@@ -66,8 +66,7 @@ for (const k of ['b1', 'b2', 'b3', 'b4', 'b5']) {
   await page.evaluate(k => {
     st = 'play';
     banner = null;
-    warn = 0;
-    warnShow = 0;
+    intro = null;
     en = [];
     eb = [];
     boss = makeBoss(k);
@@ -92,13 +91,13 @@ const i0 = src.indexOf('if(ph != b.ph)'), i1 = src.indexOf('switch(b.k)');
 const bloque = src.slice(i0, i1);
 ok(!/banner/.test(bloque), 'el bloque de cambio de fase del jefe NO setea banner', bloque.replace(/\s+/g, ' ').slice(0, 120));
 
-/* --- 2. la alerta de jefe (compacta, arriba, ~1 s): se mide por diferencia de frames --- */
+/* --- 2. la presentacion del jefe: panel acotado, no a pantalla completa --- */
 await page.evaluate(() => {
   st = 'pause';
   menuScr = 'pause';
   boss = null;
   banner = null;
-  warn = 3;
+  intro = null;
   en = [];
   eb = [];
   pl = {x: W/2, y: H-40, inv: 99, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, flash: 0};
@@ -106,7 +105,7 @@ await page.evaluate(() => {
 });
 await page.waitForTimeout(150);
 const frame = async v => page.evaluate(v => {
-  warnShow = v;
+  intro = v ? {k: 'b1', ph: 'show', t: 2.7, fast: 0} : null;
   render();
   const c = document.createElement('canvas');
   c.width = cv.width;
@@ -116,7 +115,7 @@ const frame = async v => page.evaluate(v => {
   return {px: Array.from(g.getImageData(0, 0, c.width, c.height).data), w: c.width, h: c.height};
 }, v);
 const f0 = await frame(0);
-const f1 = await frame(1.1);
+const f1 = await frame(1);
 const fa = f0.px, fb2 = f1.px, cw = f0.w, chh = f0.h;
 let nA = 0, ax0 = 1e9, ay0 = 1e9, ax1 = -1, ay1 = -1;
 for (let i = 0; i < fa.length; i += 4) {
@@ -129,10 +128,10 @@ for (let i = 0; i < fa.length; i += 4) {
     if (y > ay1)ay1 = y}}
 const areaA = nA/(cw*chh);
 const bboxA = ax1 < 0 ? 0 : (ax1-ax0+1)*(ay1-ay0+1)/(cw*chh);
-await page.evaluate(() => { warnShow = 1.1; render(); });
-await page.screenshot({path: path.join(OUT, 'fase-alerta.png')});
-ok(areaA < .10, 'la alerta de jefe ocupa menos del 10% del campo', 'area=' + areaA + ' bbox=' + bboxA + ' px=' + nA);
-console.log('     | alerta: area=' + areaA + ' bbox=' + bboxA + ' px=' + nA + ' caja=' + ax0 + ',' + ay0 + '-' + ax1 + ',' + ay1);
+await page.evaluate(() => { intro = {k: 'b1', ph: 'show', t: 2.7, fast: 0}; render(); });
+await page.screenshot({path: path.join(OUT, 'fase-intro.png')});
+ok(areaA < .40, 'el cartel de presentacion es un panel acotado (no tapa el campo)', 'area=' + areaA + ' bbox=' + bboxA + ' px=' + nA);
+console.log('     | cartel: area=' + areaA + ' bbox=' + bboxA + ' px=' + nA + ' caja=' + ax0 + ',' + ay0 + '-' + ax1 + ',' + ay1);
 
 const errores = logs.filter(l => /pageerror|\[error\]/i.test(l));
 console.log('ERRORES_CONSOLA=' + errores.length);

@@ -43,7 +43,7 @@ const escena = async (tipo, tag) => {
     startLevel(0);
     st = 'play';
     en = []; eb = []; pb = []; it = []; fx = []; boss = null; banner = null;
-    spawnT = 9999; lvT = 0; warn = 0;
+    spawnT = 9999; lvT = 0; intro = null;
     pl = {x: 128, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 5, bank: 0, sup: 0, bk: 0};
     const xs = [34, 90, 146, 202], fases = [1, .63, .38, .12], out = [];
     for (let i = 0; i < 4; i++) {

@@ -1,0 +1,76 @@
+[log] [song] PUERTO EN CALMA
+[log] [song] VICTORIA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] FIN DEL COMBATE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] FIN DEL COMBATE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] FIN DEL COMBATE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] FIN DEL COMBATE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] FIN DEL COMBATE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] VICTORIA
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] FIN DEL COMBATE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] PUERTO EN CALMA

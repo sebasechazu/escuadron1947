@@ -180,7 +180,16 @@ function kill(e) {
     drop(e.x+8, e.y, 'P')} else
   if((e.type == 'aa'||e.type == 'boat')&&rnd()<.18)drop(e.x, e.y, 'M');
   else if(rnd()<.03)drop(e.x, e.y, 'M');
-  drop1UP(e.x, e.y)}
+  drop1UP(e.x, e.y);
+  rescatePow(e)}
+/* rescate de power: con el power por debajo del piso del nivel (al continuar o tras
+   perder una vida), cada 10 bajas sueltan un P garantizado. El contador se reinicia
+   al empezar nivel y al soltar el POW. */
+function rescatePow(e) {
+  if(pw >= PWMIN[lvl])return;
+  if(++powKills < POW_BAJAS)return;
+  powKills = 0;
+  drop(e.x, e.y, 'P')}
 function drop(X, Y, k) {
   // nunca fuera de pantalla ni bajo el boton de accion / la franja del HUD
   it.push({x: clamp(X, 14, W-14), y: clamp(Y, 26, H-90), k, t: 0, ttl: ITEMS[k].ttl, vy: ITEMS[k].vy})}

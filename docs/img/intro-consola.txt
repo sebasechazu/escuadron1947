@@ -1,0 +1,22 @@
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] EL JEFE
+[log] [song] ARCHIPIELAGO
+[log] [song] EL JEFE
+[log] [song] COSTA EN LLAMAS
+[log] [song] EL JEFE
+[log] [song] TORMENTA NOCTURNA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] EL JEFE
+[log] [song] MAR DEL CORAL
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[375] [log] [song] PUERTO EN CALMA
+[375] [log] [song] MAR DEL CORAL
+[375] [log] [song] LA GRAN FLOTA
+[375] [log] [song] EL JEFE

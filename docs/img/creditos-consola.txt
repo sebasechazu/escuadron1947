@@ -11,5 +11,24 @@
 [log] [song] FIN DEL COMBATE
 [log] [song] MAR DEL CORAL
 [log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] ARCHIPIELAGO
+[log] [song] ARCHIPIELAGO
+[log] [song] MAR DEL CORAL
+[log] [song] COSTA EN LLAMAS
+[log] [song] COSTA EN LLAMAS
+[log] [song] MAR DEL CORAL
+[log] [song] TORMENTA NOCTURNA
+[log] [song] TORMENTA NOCTURNA
+[log] [song] MAR DEL CORAL
+[log] [song] LA GRAN FLOTA
+[log] [song] LA GRAN FLOTA
+[log] [song] MAR DEL CORAL
+[log] [song] ARCHIPIELAGO
+[log] [song] MAR DEL CORAL
+[log] [song] ARCHIPIELAGO
+[log] [song] MAR DEL CORAL
 [log] [song] FIN DEL COMBATE
 [log] [song] MAR DEL CORAL

@@ -1,0 +1,15 @@
+# worker/wrangler.toml - configuracion del Worker del ranking
+# Alta (una sola vez):
+#   npx wrangler login
+#   npx wrangler d1 create escuadron1947-ranking      -> copia el database_id abajo
+#   npx wrangler d1 execute escuadron1947-ranking --file=worker/schema.sql --remote
+#   npx wrangler deploy
+
+name = "escuadron1947-ranking"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "escuadron1947-ranking"
+database_id = "20e5a626-e42e-45b9-b5db-7379a725be0f"   # id de `wrangler d1 create`

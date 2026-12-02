@@ -27,9 +27,10 @@ OK    | la pantalla CONTINUAR tiene 2 botones | botones=2
 OK    | los botones de CONTINUAR son >= 44 px CSS | [{"l":"CONTINUAR (TOCA)","w":232,"h":76,"k":1},{"l":"TERMINAR","w":232,"h":76,"k":1}]
 [log] [song] MAR DEL CORAL
 OK    | el boton CONTINUAR sigue la partida con un toque | st=play
-OK    | la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU) | botones=3
-OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":232,"h":76,"k":1},{"l":"REINTENTAR","w":232,"h":76,"k":1},{"l":"MENU","w":232,"h":76,"k":1}]
-OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|MENU
+OK    | la pantalla PUNTAJE FINAL tiene 4 botones (COMPARTIR / REINTENTAR / RANKING / MENU) | botones=4
+OK    | el orden de los botones es COMPARTIR / REINTENTAR / RANKING / MENU | COMPARTIR|REINTENTAR|RANKING|MENU
+OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":232,"h":72,"k":1},{"l":"REINTENTAR","w":232,"h":72,"k":1},{"l":"RANKING","w":232,"h":72,"k":1},{"l":"MENU","w":232,"h":72,"k":1}]
+OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|RANKING|MENU
 [log] [song] PUERTO EN CALMA
 OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
@@ -45,8 +46,8 @@ OK    | ambos justos debajo de la franja del HUD (y=40) | mute y=40 pausa y=40
 OK    | no tapan la barra de vida del jefe (x 44..212) | mute borde=32 pausa borde=224
 OK    | posicion fija en todas las pantallas (titulo == juego) | {"mute":[19,40,13],"pause":[237,40,13]} vs {"mute":[19,40,13],"pause":[237,40,13]}
 OK    | ya no existe un recurso separado de bombas | cargas=3
-OK    | el boton unico gasta 1 carga y activa loop + bomba a la vez | cargas 3 -> 2 pl.roll=0.75 pl.sup=2.33
-OK    | doble toque rapido: una sola carga gastada | cargas 2 -> 1 pl.roll=0.62 pl.sup=2.18
+OK    | el boton unico gasta 1 carga y activa loop + bomba a la vez | cargas 3 -> 2 pl.roll=0.77 pl.sup=2.35
+OK    | doble toque rapido: una sola carga gastada | cargas 2 -> 1 pl.roll=0.68 pl.sup=2.27
 OK    | toque PAUSA pausa el juego | st=pause
 OK    | toque MUTE cambia el estado de musica | musOn true -> false
 OK    | MUTE se guarda en localStorage | {"m":false,"s":true}
@@ -61,13 +62,14 @@ OK    | la pantalla CONTINUAR tiene 2 botones | botones=2
 OK    | los botones de CONTINUAR son >= 44 px CSS | [{"l":"CONTINUAR (TOCA)","w":326,"h":92,"k":1.5},{"l":"TERMINAR","w":326,"h":92,"k":1.5}]
 [log] [song] MAR DEL CORAL
 OK    | el boton CONTINUAR sigue la partida con un toque | st=play
-OK    | la pantalla PUNTAJE FINAL tiene 3 botones (COMPARTIR / REINTENTAR / MENU) | botones=3
-OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":326,"h":92,"k":1.5},{"l":"REINTENTAR","w":326,"h":92,"k":1.5},{"l":"MENU","w":326,"h":92,"k":1.5}]
-OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|MENU
+OK    | la pantalla PUNTAJE FINAL tiene 4 botones (COMPARTIR / REINTENTAR / RANKING / MENU) | botones=4
+OK    | el orden de los botones es COMPARTIR / REINTENTAR / RANKING / MENU | COMPARTIR|REINTENTAR|RANKING|MENU
+OK    | los botones de PUNTAJE FINAL son >= 44 px CSS | [{"l":"COMPARTIR","w":326,"h":86,"k":1.5},{"l":"REINTENTAR","w":326,"h":86,"k":1.5},{"l":"RANKING","w":326,"h":86,"k":1.5},{"l":"MENU","w":326,"h":86,"k":1.5}]
+OK    | el primer boton es COMPARTIR | COMPARTIR|REINTENTAR|RANKING|MENU
 [log] [song] PUERTO EN CALMA
 OK    | el mute persiste tras recargar | musOn=true
 [log] [song] PUERTO EN CALMA
 OK    | con mute la ganancia del bus de musica es 0 | mGate=0
 OK    | el bus de SFX queda intacto con el mute | sBus=1
-OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015324139967560768
-OK    | sin mute se escucha la musica | pico con musica=0.09416480362415314 vs mute=0.0013725640019401908
+OK    | los SFX suenan igual con la musica silenciada | pico SFX=0.015558967366814613
+OK    | sin mute se escucha la musica | pico con musica=0.0906665101647377 vs mute=0.0019273475045338273

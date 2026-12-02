@@ -164,6 +164,12 @@ function shareCanvas(o) {
     rect(540-w/2, 892, w, 6, '#fff');
     txt('¡NUEVO RECORD!', 540, 928, '#14101e', 34, 'center', 'record')}
   const PY = o.record ? 1046 : 986;                // baseline de la etiqueta
+  if(o.kaneda) {                                    // sello de "vencio a Kaneda"
+    g.font = F(34);
+    const w = g.measureText('VENCISTE A KANEDA').width + 56;
+    rect(540-w/2, PY-68, w, 52, '#e43b44');
+    rect(540-w/2, PY-68, w, 6, '#ffe478');
+    txt('VENCISTE A KANEDA', 540, PY-30, '#fff', 34, 'center', 'cta')}
   txt('PUNTAJE', 540, PY, '#b8c4e0', 42, 'center', 'label');
   const sc = String(o.score|0), fs = 230;
   g.font = F(fs);
@@ -242,7 +248,7 @@ function dataURLtoBlob(u) {
   for(let i = 0; i < n; i++)a[i] = b.charCodeAt(i);
   return new Blob([a], {type: 'image/png'})}
 function shareOpts() {
-  return {score: score|0, nivel: lvl+1, record: recordNuevo, victoria: st == 'win'}}
+  return {score: score|0, nivel: lvl+1, record: recordNuevo, victoria: st == 'win'||kanedaWin>0, kaneda: kanedaWin}}
 function descargarShare(o) {
   const c = shareCanvas(o || shareOpts());
   const a = document.createElement('a');

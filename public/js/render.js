@@ -200,6 +200,8 @@ function world() {
     x.imageSmoothingEnabled = false}
   for(const e of en)if(!e.D.ground&&e.t >= 0&&e.hp>0)drawEnemy(e);
   if(boss&&!boss.sea)drawBoss(boss);
+  if(kd)drawKaneda();        // rival del duelo
+  if(intro)drawIntro();      // cartel del piloto: debajo del avion del jugador
   if(showP)drawPlayer(ps, pc);
   for(const o of cl)if(o.hi) {
     x.globalAlpha = .42;
@@ -345,6 +347,13 @@ function world() {
     for(let i = 0;i < 28;i++) {
       const X = (i*97+13)%W, Y = (i*53+T*760)%(H+80)-40, l = 8+(i%4)*7;
       x.fillRect(X, Y, 1, l*(1+u))}
+    x.globalAlpha = 1}
+  if(kd) {                                   // lineas de velocidad del duelo
+    x.globalAlpha = .30;
+    x.fillStyle = '#fff';
+    for(let i = 0;i < 30;i++) {
+      const X = (i*97+13)%W, Y = (i*53+T*900)%(H+80)-40, l = 10+(i%4)*8;
+      x.fillRect(X, Y, 1, l)}
     x.globalAlpha = 1}
   if(flashT>0) {
     x.fillStyle = 'rgba(255,255,255,'+Math.min(.6, flashT*3)+')';

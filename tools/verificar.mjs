@@ -49,7 +49,7 @@ if (want('balance')) {
       const od = PATHS.down;
       PATHS.down = e => { e.x = e.sx; e.y = 60; };
       startLevel(lvl); st = 'play'; en = []; eb = []; pb = []; it = []; fx = []; boss = null;
-      freeze = 0; warn = 0; lvT = 0; spawnT = 9999;
+      freeze = 0; intro = null; lvT = 0; spawnT = 9999;
       pw = p; pl.dead = 0; pl.inv = 1e9; pl.x = W/2; pl.y = H-40; pl.cool = 0; pl.roll = 0; pl.sup = 0;
       const fila = [];
       for (const X of [16, 44, 72, 100, 156, 184, 212, 240]) { const e = add('zero', 'down', {sx: X, sp: 0}); e.hp = 1e9; e.sh = 1e9; fila.push(e); }
@@ -112,7 +112,7 @@ if (want('dificultad')) {
       startLevel(L);
       st = 'play';
       en = []; eb = []; pb = []; it = []; fx = []; boss = null;
-      freeze = 0; warn = 0; lvT = 0; spawnT = 3; banner = null;
+      freeze = 0; intro = null; lvT = 0; spawnT = 3; banner = null;
       pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
       pw = 1; lives = 3; cargas = 3;
       const oAdd = window.add, oShot = window.eShot;
@@ -131,7 +131,7 @@ if (want('dificultad')) {
       // jefe: 30 s con la vida al maximo (fase 1 sostenida)
       window.__rs = 7919*(L+1)+13+sb*104729;
       startLevel(L); st = 'play';
-      en = []; eb = []; pb = []; it = []; fx = []; warn = 0; pIdx = 9; lvT = 0;
+      en = []; eb = []; pb = []; it = []; fx = []; intro = null; pIdx = 9; lvT = 0;
       pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
       boss = makeBoss(LV[L].boss); boss.on = 1; boss.y = boss.ty;
       let jb = 0;
@@ -141,7 +141,7 @@ if (want('dificultad')) {
       window.eShot = oShot2;
       // jefe: TTK con el power del nivel + balas por fase (jugador pegado al jefe)
       startLevel(L); st = 'play';
-      en = []; eb = []; pb = []; it = []; fx = []; warn = 0; pIdx = 9; lvT = 0; spawnT = 9999;
+      en = []; eb = []; pb = []; it = []; fx = []; intro = null; pIdx = 9; lvT = 0; spawnT = 9999;
       pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
       pw = pcap(); K.KeyZ = 1;
       boss = makeBoss(LV[L].boss); boss.on = 1; boss.y = boss.ty;
@@ -217,7 +217,7 @@ if (want('ttk')) {
       PATHS.down = e => { e.x = e.sx; e.y = H/2; };
       startLevel(lvl); st = 'play';
       en = []; eb = []; pb = []; it = []; fx = []; boss = null;
-      freeze = 0; warn = 0; lvT = 0; spawnT = 9999; pIdx = 9;
+      freeze = 0; intro = null; lvT = 0; spawnT = 9999; pIdx = 9;
       pw = pwv; pl = {x: W/2, y: H-40, inv: 1e9, roll: 0, cool: 0, dead: 0, bank: 0, sup: 0, bk: 0};
       K.KeyZ = 1;
       const e = add(tipo, 'down', {sx: W/2, sp: 0});
@@ -265,7 +265,7 @@ if (want('spawn')) {
         for (const k in W0) W0[k] = 0;
         W0[tipos[i % 3]] = 1;
         en = []; eb = []; pb = [];
-        freeze = 0; warn = 0; lvT = 0; spawnT = 9999;
+        freeze = 0; intro = null; lvT = 0; spawnT = 9999;
         pw = 1; pl.inv = 1e9; pl.dead = 0; pl.x = W/2; pl.y = H-40;
         wave();
         for (const e of en) if (e.D.ground) spawns++;

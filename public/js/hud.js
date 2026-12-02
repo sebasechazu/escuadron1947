@@ -48,6 +48,9 @@ function hudBottom() {
   tx('x'+cargas, 186, CY+3, cargas > 0 ? '#fff': '#8f96a8', 8, 'left');
 }
 function hud() {
+  if(kd) {                 // duelo: HUD propio (tiempo, vida de Kaneda, rizos)
+    if(!(intro && intro.k == 'kaneda'))hudDuel();   // la presentacion secreta tapa el HUD
+    return}
   x.fillStyle = 'rgba(8,10,26,.5)';
   x.fillRect(0, 0, W, 26);
   x.fillStyle = 'rgba(254,174,52,.45)';
@@ -105,14 +108,6 @@ function hud() {
       x.globalAlpha = Math.min(1, boss.phT/.45);
       tx(boss.phLabel||('FASE '+(ph+1)), W/2, 36, pc, 8);
       x.globalAlpha = 1}}
-  if(warnShow > 0) {                  // alerta de jefe: compacta, arriba y ~1 s (no tapa el campo)
-    const bw = 132, bh = 30, bx = (W-bw)/2, by = 68;
-    x.fillStyle = 'rgba(162,38,51,.82)';
-    x.fillRect(bx, by, bw, bh);
-    x.fillStyle = '#feae34';
-    x.fillRect(bx, by, bw, 2);
-    tx('ALERTA', W/2, by+15, '#fff', 10);
-    tx(BN[LV[lvl].boss], W/2, by+27, '#ffe478', 8)}
   if(edgeT > 0) {                     // borde rojo pulsante: aviso de fase del jefe
     const a = Math.min(.6, edgeT*1.3)*(.45+.4*Math.sin(T*7));
     x.strokeStyle = 'rgba(228,59,68,'+a+')';
@@ -165,6 +160,10 @@ function render() {
     drawMenu(150);
     touchUI();
     return}
+  if(st == 'rank') {                  // pantalla del ranking
+    rkDibujar();
+    touchUI();
+    return}
   hud();
   if(st == 'pause') {
     x.fillStyle = 'rgba(6,8,22,.6)';
@@ -183,7 +182,7 @@ function render() {
     uiBtn(BX, T0+178, BW, BH, 'TERMINAR', false);
     tx('NIVEL '+(lvl+1)+' · PUNTAJE '+pad(score), W/2, T0+224, '#8f96a8', 8)}
   if(st == 'final') {                    // pantalla PUNTAJE FINAL
-    const T0 = Math.max(16, Math.round((H-262)/2)), BX = 34, BW = W-68, BH = 32;
+    const T0 = Math.max(8, Math.round((H-304)/2)), BX = 34, BW = W-68, BH = 28;
     x.fillStyle = 'rgba(6,8,22,.8)';
     x.fillRect(0, 0, W, H);
     tx('PUNTAJE FINAL', W/2, T0+14, '#feae34', 14);
@@ -197,13 +196,15 @@ function render() {
     tx(pad(hi), W-30, T0+106, '#feae34', 8, 'right');
     tx('FICHAS USADAS', 30, T0+126, '#b8c4e0', 8, 'left');
     tx(contUsed+'/'+FICHAS, W-30, T0+126, '#fff', 8, 'right');
-    uiBtn(BX, T0+152, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
-    uiBtn(BX, T0+190, BW, BH, 'REINTENTAR', finSel == 1);
-    uiBtn(BX, T0+228, BW, BH, 'MENU', finSel == 2);
-    if(finMsg)tx(finMsg, W/2, T0+278, '#7ff0ff', 8);
-    tx((touchMode ? 'TOCA UNA OPCION': 'ENTER · FLECHAS'), W/2, T0+278+ (finMsg ? 14: 0), '#5a6488', 8)}
+    uiBtn(BX, T0+150, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
+    uiBtn(BX, T0+182, BW, BH, 'REINTENTAR', finSel == 1);
+    uiBtn(BX, T0+214, BW, BH, 'RANKING', finSel == 2, '#7ff0ff');
+    uiBtn(BX, T0+246, BW, BH, 'MENU', finSel == 3);
+    if(finMsg)tx(finMsg, W/2, T0+282, '#7ff0ff', 8);
+    tx((touchMode ? 'TOCA UNA OPCION': 'ENTER · FLECHAS'), W/2, T0+282+ (finMsg ? 14: 0), '#5a6488', 8)}
+  if(st == 'kdwin'||st == 'kdlose')drawKdEnd();
   if(st == 'win') {
-    const BX = 34, BW = W-68, BH = 32;
+    const BX = 34, BW = W-68, BH = 28;
     x.fillStyle = 'rgba(6,8,22,.6)';
     x.fillRect(0, 0, W, H);
     tx('MISION CUMPLIDA', W/2, 40, '#feae34', 12);
@@ -216,10 +217,11 @@ function render() {
     x.fillRect(34, 150, W-68, 1);
     tx('TOTAL', 34, 162, '#9ccc65', 8, 'left');
     tx(pad(score), W-34, 162, '#9ccc65', 8, 'right');
-    uiBtn(BX, 178, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
-    uiBtn(BX, 216, BW, BH, 'REINTENTAR', finSel == 1);
-    uiBtn(BX, 254, BW, BH, 'MENU', finSel == 2);
-    if(finMsg)tx(finMsg, W/2, 304, '#7ff0ff', 8)}
+    uiBtn(BX, 170, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
+    uiBtn(BX, 202, BW, BH, 'REINTENTAR', finSel == 1);
+    uiBtn(BX, 234, BW, BH, 'RANKING', finSel == 2, '#7ff0ff');
+    uiBtn(BX, 266, BW, BH, 'MENU', finSel == 3);
+    if(finMsg)tx(finMsg, W/2, 302, '#7ff0ff', 8)}
   touchUI();
 }
 function drawMenu(y0) {
