@@ -44,15 +44,15 @@ function hitFin(X, Y) {
 let tBtn = null;                       // boton tactil pulsado (feedback de pulsacion)
 /* Una sola accion tactil: RIZO + BOMBA (esquina inferior derecha, la mas comoda
    para el pulgar). Radio 22 -> zona tactil de 84 px CSS (el minimo pedido es 52). */
-const TB = {get act() {
-    return[W-24, H-58, 22]}
-  , get pause() {                      // derecha, justo bajo la franja del HUD
-    return[W-19, 40, 13]}
+const TB = {get act() {               // los botones son translucidos y van SOBRE el area de juego
+    return[W-28, HTOP+H-28, 22]}      // 6 px del borde derecho y de la franja inferior
+  , get pause() {                      // derecha, justo bajo la franja superior
+    return[W-19, HTOP+19, 13]}
   , get mute() {                       // izquierda, misma altura que la pausa (fijo en todas las pantallas)
-    return[19, 40, 13]}};
+    return[19, HTOP+19, 13]}};
 function lp(e) {
   const r = cv.getBoundingClientRect();
-  return[(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*H]}
+  return[(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*CT()]}
 function menuY0() {
   return st == 'menu' ? 150: 140}
 cv.addEventListener('pointerdown', e => {
@@ -77,7 +77,7 @@ cv.addEventListener('pointerdown', e => {
     if(menuScr == 'ctrl') {
       KP.Escape = 1;
       return}
-    const L = items(), y0 = menuY0(), i = Math.floor((Y-(y0-8))/20);
+    const L = items(), y0 = menuY0(), i = Math.floor((Y-HTOP-(y0-8))/20);
     if(X>30&&X<W-30&&i >= 0&&i<L.length) {
       menuI = i;
       if(L[i] == 'PANTALLA COMPLETA') {
@@ -106,11 +106,11 @@ cv.addEventListener('pointerdown', e => {
         tBtn = 'pause';
         pause();
         return}
-      if(hitB(TB.act, X, Y)) {
-        tBtn = 'act';
-        KP.KeyX = 1;      // misma accion unica que las teclas X y C
-        return}
     }
+    if(hitB(TB.act, X, Y)) {          // con dedo o con mouse
+      tBtn = 'act';
+      KP.KeyX = 1;      // misma accion unica que las teclas X y C
+      return}
     if(tp == null) {
       tp = {id: e.pointerId, X, Y};
       try {
@@ -197,12 +197,11 @@ function icoMute(X, Y, r, muted) {        // altavoz (tachado si esta silenciado
       x.arc(X+1*s, Y, q*s, -.85, .85);
       x.stroke()}}}
 function touchUI() {
-  if(touchMode&&st == 'play') {
+  if(st == 'play'&&!(intro && intro.k == 'kaneda')) {   // rizos: tambien en escritorio
     const r = TB.act, o = btnA('act', cargas <= 0);
     btnDisc(r, '#3fa9e0', o);
     x.globalAlpha = cargas > 0 ? .92: .45;
-    ds(ICOACC, r[0], r[1]-6, 0, 1.4, 1.4);   // P-38 dentro del aro de loop
-    tx('x'+cargas, r[0], r[1]+r[2]-7, cargas > 0 ? '#fff': '#8f96a8', 8);
+    ds(ICOACC, r[0], r[1], 0, 1.6, 1.6);   // solo el icono: la cantidad va en la franja inferior
     x.globalAlpha = 1}
   if(touchMode&&(st == 'play'||st == 'pause')) {
     const p = TB.pause, o = btnA('pause', false);

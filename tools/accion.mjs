@@ -35,9 +35,9 @@ await page.goto(URL_, {waitUntil: 'load'});
 await page.waitForTimeout(900);
 const cdp = await ctx.newCDPSession(page);
 
-const at = async (X, Y) => page.evaluate(([X, Y]) => {
+const at = async (X, Y) => page.evaluate(([X, Y]) => {   // Y en coords del canvas
   const r = cv.getBoundingClientRect();
-  return {x: r.left + X/W*r.width, y: r.top + Y/H*r.height}}, [X, Y]);
+  return {x: r.left + X/W*r.width, y: r.top + Y/CT()*r.height}}, [X, Y]);
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: pts});
 
 /* partida estable: sin enemigos y con el jugador invulnerable */

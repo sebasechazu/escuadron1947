@@ -192,7 +192,8 @@ function rescatePow(e) {
   drop(e.x, e.y, 'P')}
 function drop(X, Y, k) {
   // nunca fuera de pantalla ni bajo el boton de accion / la franja del HUD
-  it.push({x: clamp(X, 14, W-14), y: clamp(Y, 26, H-90), k, t: 0, ttl: ITEMS[k].ttl, vy: ITEMS[k].vy})}
+  const y = clamp(Y, 26, H-90);
+  it.push({x: clamp(X, 14, W-14), y, fl: iflItem(y), k, t: 0, ttl: ITEMS[k].ttl, vy: ITEMS[k].vy})}
 /* 1UP: item muy raro (0.8 % por enemigo abatido), maximo 1 por nivel y nunca
    con las vidas ya en el tope. */
 function drop1UP(X, Y) {

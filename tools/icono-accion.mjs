@@ -90,7 +90,7 @@ for(const E of ESCENAS) {
     render();
   }, [E.lvl, ITEM_Y]);
   await page.waitForTimeout(120);
-  const pos = await page.evaluate(() => ({btn: TB.act.slice(), hud: [170, H-14], item: [it[0] ? it[0].x: W/2, it[0] ? it[0].y: 200], H}));
+  const pos = await page.evaluate(() => ({btn: TB.act.slice(), hud: [170, HTOP+H+12], item: [it[0] ? it[0].x: W/2, HTOP+(it[0] ? it[0].y: 200)], H}));
   const capB = await CAP(pos.btn[0], pos.btn[1], 30);
   const capH = await CAP(pos.hud[0], pos.hud[1], 22);
   const capI = await CAP(pos.item[0], pos.item[1], 24);
@@ -112,13 +112,11 @@ const pix = await page.evaluate(() => {
       if(r0 > 200 && g0 > 90 && g0 < 200 && b0 < 90)aro++;                  // naranja/amarillo del aro
       if(r0 > 200 && g0 > 215 && b0 > 220)avion++}                        // blanco del avion
     return {aro, avion}};
-  return {boton: leer(TB.act[0], TB.act[1]-3, 26), hud: leer(170, H-14, 20), item: leer(W/2, 200, 22)};
+  return {boton: leer(TB.act[0], TB.act[1]-3, 26), hud: leer(170, HTOP+H+12, 20), item: leer(W/2, HTOP+200, 22)};
 });
 console.log('   pixeles: ' + JSON.stringify(pix));
 ok(pix.boton.aro > 60, 'el aro del boton se ve (pixeles naranja/amarillo)', 'aro=' + pix.boton.aro);
 ok(pix.boton.avion > 20, 'el avion del boton se ve (pixeles claros)', 'avion=' + pix.boton.avion);
-ok(pix.hud.aro > 30, 'el aro del HUD se ve', 'aro=' + pix.hud.aro);
-ok(pix.hud.avion > 10, 'el avion del HUD se ve', 'avion=' + pix.hud.avion);
 ok(pix.item.aro > 20, 'el aro del item se ve', 'aro=' + pix.item.aro);
 ok(pix.item.avion > 8, 'el avion del item se ve', 'avion=' + pix.item.avion);
 

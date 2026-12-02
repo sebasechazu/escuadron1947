@@ -70,7 +70,7 @@ const blink = await page.evaluate(async () => {
   drop(W/2, 120, 'P');
   it[0].t = it[0].ttl - 1.6;       // dentro de los ultimos 2 s
   const Q = cv.width/W;
-  const cx = Math.round(it[0].x*Q), cy = Math.round(it[0].y*Q);
+  const cx = Math.round(it[0].x*Q), cy = Math.round((HTOP+it[0].y)*Q);   // el item se dibuja dentro del area de juego
   const muestras = [];
   for(let i = 0; i < 14; i++) {
     await new Promise(r => requestAnimationFrame(r));
@@ -146,15 +146,15 @@ const pos = await page.evaluate(() => {
   drop(W+50, H+50, 'M');
   drop(W/2, H-20, 'C');
   drop(W/2, 400, 'L');
-  const b = TB.act;
+  const b = TB.act, by = b[1]-HTOP;      // el boton de accion en coords del area de juego
   return it.map(o => ({k: o.k, x: +o.x.toFixed(1), y: +o.y.toFixed(1),
     enPantalla: o.x >= 0 && o.x <= W && o.y >= 0 && o.y <= H,
-    yHud: H-27, yBoton: H-90,
-    bajoBoton: o.y + 8 > b[1]-b[2] && o.x + 8 > b[0]-b[2] && o.x - 8 < b[0]+b[2]}))});
+    yBoton: H-90, yHud: H,                // el HUD esta fuera del area: el limite es el area de juego
+    bajoBoton: o.y + 8 > by-b[2] && o.x + 8 > b[0]-b[2] && o.x - 8 < b[0]+b[2]}))});
 console.log('   ' + JSON.stringify(pos));
 ok(pos.every(o => o.enPantalla), 'ningun item queda fuera de pantalla');
 ok(pos.every(o => !o.bajoBoton), 'ningun item queda bajo el boton de accion');
-ok(pos.every(o => o.y <= o.yHud), 'ningun item queda bajo la franja del HUD');
+ok(pos.every(o => o.y <= o.yHud), 'ningun item sale del area de juego (el HUD esta fuera)');
 ok(pos.every(o => o.y <= o.yBoton), 'ningun item queda bajo el boton de accion (margen de 10 px)', 'maxY=' + Math.max(...pos.map(o => o.y)));
 
 const tabla = await page.evaluate(() => ITEMS);

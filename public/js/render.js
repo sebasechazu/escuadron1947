@@ -164,6 +164,10 @@ function drawBoss(b) {
 function world() {
   const L = LV[lvl];
   x.save();
+  x.beginPath();                     // el mundo se recorta al area de juego: nunca invade las franjas
+  x.rect(0, HTOP, W, H);
+  x.clip();
+  x.translate(0, HTOP);              // las coordenadas del mundo no cambian
   if(shake>0)x.translate((rnd()-.5)*shake|0, (rnd()-.5)*shake|0);
   drawSea();
   if(lvl == 3)for(let i = 0;i<6;i++) {

@@ -214,8 +214,9 @@ function rkLetra(d) {
 /* ---------- toque ---------- */
 function rkToque(X, Y) {
   if(rkSub != 'nombre') { rkSalir(); return}
+  const SY = Y-HTOP;                   // el selector vive dentro del area de juego
   for(const b of RK_BTN) {
-    if(X >= b.x-4 && X <= b.x+b.w+4 && Y >= b.y-4 && Y <= b.y+b.h+4) {
+    if(X >= b.x-4 && X <= b.x+b.w+4 && SY >= b.y-4 && SY <= b.y+b.h+4) {
       sfx('sel');
       if(b.a == 'izq')rkCursor = (rkCursor+RK_MAX-1)%RK_MAX;
       else if(b.a == 'der')rkCursor = (rkCursor+1)%RK_MAX;

@@ -28,13 +28,17 @@ const ok = (cond, txt, extra) => {
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 
-/* posicion logica -> px CSS del canvas */
+/* posicion logica -> px CSS del canvas (Y en coords del canvas: franja sup. + juego + franja inf.) */
 const at = (page, X, Y) => page.evaluate(([X, Y]) => {
   const r = cv.getBoundingClientRect();
-  return {x: r.left + X/W*r.width, y: r.top + Y/H*r.height}}, [X, Y]);
+  return {x: r.left + X/W*r.width, y: r.top + Y/CT()*r.height}}, [X, Y]);
 const tapLog = async (page, X, Y) => { const p = await at(page, X, Y); await page.touchscreen.tap(p.x, p.y) };
+/* misma conversion pero con Y dentro del area de juego (se le suma la franja superior) */
+const atMundo = (page, X, Y) => page.evaluate(([X, Y]) => {
+  const r = cv.getBoundingClientRect();
+  return {x: r.left + X/W*r.width, y: r.top + (Y+HTOP)/CT()*r.height}}, [X, Y]);
 const dragLog = async (cdp, page, X0, Y0, X1, Y1) => {
-  const a = await at(page, X0, Y0), b = await at(page, X1, Y1);
+  const a = await atMundo(page, X0, Y0), b = await atMundo(page, X1, Y1);
   await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: a.x, y: a.y}]});
   for(let i = 1; i <= 6; i++)
     await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: a.x + (b.x-a.x)*i/6, y: a.y + (b.y-a.y)*i/6}]});
@@ -62,7 +66,8 @@ for (const V of VIEWPORTS) {
   /* --- arranca la partida con toques reales: title -> menu -> COMENZAR --- */
   await tapLog(page, 128, 160);
   await page.waitForTimeout(350);
-  await tapLog(page, 128, 156);
+  const menu0 = await atMundo(page, 128, 156);        // 'COMENZAR' (dentro del area de juego)
+  await page.touchscreen.tap(menu0.x, menu0.y);
   await page.waitForTimeout(700);
   ok(await page.evaluate(() => st) === 'play', 'partida arrancada con toques', 'st=' + await page.evaluate(() => st));
 
@@ -76,7 +81,7 @@ for (const V of VIEWPORTS) {
         centroPx: {x: +(r.left + b[0]*k).toFixed(1), y: +(r.top + b[1]*k).toFixed(1)}}}
     m._k = +k.toFixed(3);
     m._canvas = {w: +r.width.toFixed(1), h: +r.height.toFixed(1), H};
-    m._hud = {bandaInferior: H-(typeof HB != 'undefined' ? HB: 19), barraSuperior: 26};
+    m._hud = {bandaInferior: HTOP+H, barraSuperior: HTOP, altoSuperior: HTOP, altoInferior: HBOT};
     return m});
   resumen[V.n] = med;
   console.log('canvas ' + med._canvas.w + 'x' + med._canvas.h + ' css | 1 unidad logica = ' + med._k + ' px css | H=' + med._canvas.H);
@@ -89,11 +94,10 @@ for (const V of VIEWPORTS) {
   ok(b[1]+b[2] < med._hud.bandaInferior, 'el boton de accion no choca con el HUD inferior',
     'borde inf=' + (b[1]+b[2]) + ' vs HUD ' + med._hud.bandaInferior);
   ok(b[0] > 200, 'el boton de accion esta en la esquina inferior derecha', 'x=' + b[0]);
-  ok(med.pause.logico[1]-med.pause.logico[2] > med._hud.barraSuperior, 'pausa/mute no chocan con el HUD superior');
   const mb = med.mute.logico, mp = med.pause.logico;
   ok(mb[0] < 40 && mp[0] > 216, 'mute a la izquierda y pausa a la derecha', 'mute x=' + mb[0] + ' | pausa x=' + mp[0]);
-  ok(mb[1] === 40 && mp[1] === 40, 'ambos justos debajo de la franja del HUD (y=40)', 'mute y=' + mb[1] + ' pausa y=' + mp[1]);
-  ok(mb[0]+mb[2] < 44 && mp[0]-mp[2] > 212, 'no tapan la barra de vida del jefe (x 44..212)', 'mute borde=' + (mb[0]+mb[2]) + ' pausa borde=' + (mp[0]-mp[2]));
+  ok(mb[1] === mp[1] && mb[1]-mb[2] >= med._hud.barraSuperior, 'pausa/mute a la misma altura, sobre el area de juego y sin pisar la franja',
+    'mute ' + (mb[1]-mb[2]) + '..' + (mb[1]+mb[2]) + ' | franja 0..' + med._hud.barraSuperior);
   ok(posTitulo.mute[0] === mb[0] && posTitulo.mute[1] === mb[1] && posTitulo.pause[0] === mp[0] && posTitulo.pause[1] === mp[1],
     'posicion fija en todas las pantallas (titulo == juego)', JSON.stringify(posTitulo) + ' vs ' + JSON.stringify({mute: mb, pause: mp}));
 

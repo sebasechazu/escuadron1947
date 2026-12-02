@@ -264,34 +264,29 @@ function drawKaneda() {
 /* ---------- HUD del duelo ---------- */
 function hudDuel() {
   const K = kd;
-  x.fillStyle = 'rgba(8,10,26,.5)';
-  x.fillRect(0, 0, W, 26);
+  x.fillStyle = STRIP;                      // franja superior opaca
+  x.fillRect(0, 0, W, HTOP);
   x.fillStyle = 'rgba(254,174,52,.45)';
-  x.fillRect(0, 26, W, 1);
-  tx('DUELO', 6, 12, '#e43b44', 8, 'left');
-  tx(pad(score), 6, 22, '#fff', 8, 'left');
+  x.fillRect(0, HTOP-1, W, 1);
+  tx('KANEDA', 8, 10, '#ffe478', 8, 'left');
+  tx(pad(score), 8, 20, '#fff', 8, 'left');
   const s = Math.max(0, Math.ceil(K.t));
-  tx(String(s), W/2, 20, s <= 10 ? '#e43b44': '#ffe478', 16);
-  if(K_PRACT)tx('PRACTICA', W-6, 12, '#7ff0ff', 8, 'right');
-  // barra de vida de Kaneda (entre los botones de mute y pausa)
-  const bx = 44, bw = W-88, u = Math.max(0, K.hp/K.max);
+  tx(String(s), W/2, 20, s <= 10 ? '#e43b44': '#ffe478', 16);   // base 19: el reloj de 16 px entra entero
+  if(K_PRACT)tx('PRACTICA', W-8, 10, '#7ff0ff', 8, 'right');
+  // barra de vida de Kaneda, a todo el ancho de la franja
+  const bx = 6, bw = W-12, u = Math.max(0, K.hp/K.max);
   x.fillStyle = '#14101e';
-  x.fillRect(bx, 40, bw, 6);
+  x.fillRect(bx, 22, bw, 5);
   x.fillStyle = u > .66 ? '#e43b44': u > .33 ? '#f77622': '#feae34';
-  x.fillRect(bx+1, 41, (bw-2)*u, 4);
+  x.fillRect(bx+1, 23, (bw-2)*u, 3);
   for(let k = 1;k < 3;k++) {
     const mx = bx+1+(bw-2)*(1-k/3);
     x.fillStyle = '#14101e';
-    x.fillRect(mx, 38, 2, 10);
+    x.fillRect(mx, 21, 2, 7);
     x.fillStyle = '#ffe478';
-    x.fillRect(mx, 39, 1, 8)}
-  x.fillStyle = 'rgba(8,10,26,.7)';
-  x.fillRect(W/2-30, 49, 60, 11);
-  tx('KANEDA', W/2, 58, '#ffe478', 8);
-  for(let i = 0;i<lives;i++)x.drawImage(MINI.hd, 4+i*22, H-42, 20, 13);   // vidas de reserva
-  // rizos que quedan (abajo a la izquierda, lejos del boton tactil)
-  ds(ICOACC, 12, H-16, 0, .8, .8);
-  tx('x'+cargas, 24, H-12, cargas ? '#fff': '#8f96a8', 8, 'left')}
+    x.fillRect(mx, 22, 1, 5)}
+  hudBottom();                              // franja inferior: vidas de reserva
+}
 
 /* ---------- pantalla final del duelo ---------- */
 function drawKdEnd() {

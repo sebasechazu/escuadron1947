@@ -5,6 +5,21 @@ más un asset nuevo: `public/fonts/PressStart2P.woff2`.
 
 ## Qué se implementó
 
+### Franjas del HUD fuera del área de juego
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Canvas con franjas | `public/js/config.js` | `CT() = HTOP(29) + H + HBOT(27)`; `fit()` reparte la altura y el ancho se mantiene en 256 px |
+| Mundo recortado | `public/js/render.js` | `world()` recorta a `(0, HTOP, W, H)` y dibuja con `translate(0, HTOP)`: enemigos, balas, ítems y efectos nunca salen del área de juego |
+| HUD en dos franjas opacas | `public/js/hud.js` | `hudTop()` (nivel, puntaje, ficha, récord, barra y nombre del jefe) y `hudBottom()` (tres grupos con rótulo: VIDAS, RIZOS y POWER) sobre fondo opaco `#0a0d1e` |
+| Botones táctiles | `public/js/input.js` | pausa, mute y acción son translúcidos, sobre el área de juego y a 6 px de los bordes; el hit-test usa `CT()` |
+| Items que flotan en su línea | `public/js/game.js`, `public/js/enemies.js` | `iflItem()`: el que nace arriba flota en la línea general, el que nace abajo cae 24 px y flota en la suya |
+
+Verificación: `node tools/franjas.mjs` (con H=320 y H=480: las franjas no cambian con
+enemigos, balas, ítems o efectos fuera del área, son opacas, y un ítem nacido en y=10 y otro
+en y=H-100 caen y se detienen dentro del área). Capturas: `docs/img/franjas-juego.png`,
+`franjas-jefe.png`, `franjas-kaneda.png`, `franjas-h320.png`.
+
 ### Duelo secreto contra Kaneda (entrega 3)
 
 | Qué | Dónde | Cómo |

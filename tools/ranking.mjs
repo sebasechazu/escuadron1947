@@ -168,9 +168,9 @@ const mst = await page.evaluate(() => 0).catch(() => 0);
 const msub = await mp.evaluate(() => rkSub);
 ok(msub == 'nombre', 'en movil tambien se pide el nombre', msub);
 const antes = await mp.evaluate(() => rkSlots.slice());
-const punto = async (lx, ly) => await mp.evaluate(([lx, ly]) => {
+const punto = async (lx, ly) => await mp.evaluate(([lx, ly]) => {   // ly dentro del area de juego
   const r = cv.getBoundingClientRect();
-  return {x: r.left + lx/W*r.width, y: r.top + ly/H*r.height};}, [lx, ly]);
+  return {x: r.left + lx/W*r.width, y: r.top + (ly+HTOP)/CT()*r.height};}, [lx, ly]);
 let p = await punto(223, 92);                       // boton DER del cursor
 await mp.touchscreen.tap(p.x, p.y);
 await mp.waitForTimeout(250);

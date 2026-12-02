@@ -205,23 +205,33 @@ dispositivo (`q / devicePixelRatio` px por unidad lógica):
 
 | Botón | Radio dibujado | Zona táctil | Posición |
 |---|---|---|---|
-| Acción rizo + bomba (azul) | 33 → 51 px | 84 → 126 px | esquina inferior derecha (x=232, y=H-58) |
-| Pausa (ámbar) | 16 → 24 px | 44 → 66 px | arriba a la derecha (x=237, y=40), fijo |
-| Mute (altavoz) | 16 → 24 px | 44 → 66 px | arriba a la izquierda (x=19, y=40), fijo en todas las pantallas |
+| Acción rizo + bomba (azul) | 33 → 51 px | 84 → 126 px | esquina inferior derecha del área de juego (x=228, y=H-28) |
+| Pausa (ámbar) | 16 → 24 px | 44 → 66 px | arriba a la derecha del área de juego, a 6 px de los bordes, fijo |
+| Mute (altavoz) | 16 → 24 px | 44 → 66 px | arriba a la izquierda del área de juego, a 6 px de los bordes, fijo en todas las pantallas |
 
 El botón de acción es **uno solo** (rizo + bomba): 22 px lógicos de radio, con un único
 ícono en pixel art (P-38 visto desde arriba dentro del aro del loop, con la estela degradada
-rojo → naranja → amarillo y la cabeza clara arriba a la derecha). El mismo ícono cacheado se
-reutiliza en el contador del HUD y en el ítem de carga (que además lleva un aura pulsante).
+rojo → naranja → amarillo y la cabeza clara arriba a la derecha). El botón no lleva número (los rizos se cuentan en la franja
+inferior) y también se ve y se puede clickear en escritorio. El mismo ícono se reutiliza en el ítem de carga (que además lleva un aura pulsante).
 La zona táctil nunca baja de 44 px de diámetro (40 px para
 la pausa, 52 px para la acción): el hit-test suma
 6 px lógicos de margen y, si la pantalla escala poco, agranda el radio hasta llegar al
 mínimo. Mute y pausa están en **posición fija** en todas las pantallas (mute a la izquierda,
-pausa a la derecha, los dos justo debajo de la franja del HUD superior), sin tapar la
-barra de vida del jefe. El botón de mute está disponible en todos los estados (juego,
+pausa a la derecha, translúcidos sobre el área de juego, bajo la franja superior). El botón de mute está disponible en todos los estados (juego,
 pausa, título y menú), funciona con el dedo y con el mouse, y comparte estado con la
 tecla `M` y con la opción `MUSICA`: silencia **solo la música**,
 los efectos suenan igual.
+
+### Franjas del HUD fuera del área de juego
+
+El canvas ya no es el área de juego: es **franja superior (29 px) + área de juego (W × H) +
+franja inferior (27 px)**, con el mundo recortado a esa área. El HUD (puntajes, barra del jefe
+o de Kaneda arriba; abajo VIDAS, RIZOS y POWER) vive en las franjas y los enemigos, las balas, los ítems y
+los efectos se dibujan **solo** dentro del área de juego: nunca se mezclan con el HUD, que
+además es opaco. La altura jugable se ajusta entre 320 y 480 px según la pantalla.
+
+Verificación: `node tools/franjas.mjs` (franjas intactas con enemigos/balas/ítems/efectos
+fuera del área, ítems que caen y se detienen dentro, capturas `docs/img/franjas-*.png`).
 
 ## Estructura
 

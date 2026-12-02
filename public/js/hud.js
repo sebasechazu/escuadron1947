@@ -11,7 +11,7 @@ function uiBtn(X, Y, w, h, label, sel, col) {
   x.lineWidth = 1;
   x.strokeRect(X+.5, Y+.5, w-1, h-1);
   tx(label, X+w/2, Y+h/2+3, sel ? '#feae34': '#e8ecf5', 8);
-  FINB.push({x: X, y: Y, w, h, label})}
+  FINB.push({x: X, y: Y+HTOP, w, h, label})}
 function panel(X, Y, w, h) {
   x.fillStyle = 'rgba(8,10,26,.88)';
   x.fillRect(X, Y, w, h);
@@ -20,50 +20,81 @@ function panel(X, Y, w, h) {
   x.strokeRect(X+.5, Y+.5, w-1, h-1);
   x.strokeStyle = '#a22633';
   x.strokeRect(X+2.5, Y+2.5, w-5, h-5)}
-/* ---------- franja inferior del HUD ---------- */
-const HB = 27;                            // alto de la franja inferior (px logicos)
+/* ---------- franjas del HUD ---------- */
+/* El canvas es franja superior + area de juego (W x H) + franja inferior.
+   Las franjas son opacas y el mundo va recortado al area de juego: una bala,
+   un enemigo o un item nunca se mezclan con el HUD. */
+const STRIP = '#0a0d1e';                   // fondo opaco de las franjas
 function hudBottom() {
-  const CY = H-14;                        // centro de la fila de indicadores
-  x.fillStyle = 'rgba(8,10,26,.42)';
-  x.fillRect(0, H-HB, W, HB);
+  const BY = HTOP+H, L = BY+12, CY = BY+19;   // fila de rotulos y fila de indicadores
+  x.fillStyle = STRIP;
+  x.fillRect(0, BY, W, HBOT);
   x.fillStyle = 'rgba(254,174,52,.28)';
-  x.fillRect(0, H-HB, W, 1);
-  // vidas: mini-aviones de 20x13 (antes 10x6); con mas de 3 vidas va el numero
-  if(lives > 3) {
-    x.drawImage(MINI.hd, 4, CY-6, 20, 13);
-    x.drawImage(MINI.hd, 26, CY-6, 20, 13);
-    tx('x'+Math.min(lives, 99), 48, CY+3, '#9ccc65', 8, 'left')}
-  else
-  for(let i = 0;i<lives;i++)x.drawImage(MINI.hd, 4+i*22, CY-6, 20, 13);
-  // power: barra segmentada (52 px) + nivel actual
-  const n = pcap(), seg = Math.floor((52-(n-1))/n);
+  x.fillRect(0, BY, W, 1);
+  x.fillRect(80, BY+5, 1, HBOT-10);           // separadores de los tres grupos
+  x.fillRect(176, BY+5, 1, HBOT-10);
+  // vidas de reserva: avion + numero (tambien cuando es 0)
+  tx('VIDAS', 12, L, '#b8c4e0', 6, 'left');     // rotulos de 6 px: dejan aire entre las dos filas
+  x.drawImage(MINI.hd, 12, CY-4, 16, 10);
+  tx('x'+Math.min(Math.max(0, lives), 99), 34, CY+5, lives > 0 ? '#9ccc65': '#e43b44', 8, 'left');
+  // rizos que quedan: un punto celeste (color del boton) por cada uno
+  tx('RIZOS', W/2, L, '#b8c4e0', 6);
+  const nr = Math.max(3, cargas);
+  for(let i = 0;i<nr;i++) {
+    x.beginPath();
+    x.arc(W/2-(nr-1)*6+i*12, CY+1, 3.5, 0, 7);
+    x.fillStyle = i<cargas ? '#3fa9e0': '#2b3048';
+    x.fill()}
+  if(kd)return;                             // duelo: no hay power
+  // power del disparo: barra segmentada
+  const n = pcap(), seg = Math.floor((56-(n-1))/n), X0 = W-12-n*(seg+1)+1;
+  tx('POWER', W-12, L, '#b8c4e0', 6, 'right');
   for(let i = 0;i<n;i++) {
-    x.fillStyle = '#14101e';
-    x.fillRect(88+i*(seg+1), CY-5, seg, 11);
-    x.fillStyle = i<pw ? (i >= 4 ? '#7ff0ff': '#feae34'): '#2b3048';
-    x.fillRect(89+i*(seg+1), CY-4, seg-2, 9)}
-  tx('P'+pw, 144, CY+3, pw >= 5 ? '#7ff0ff': '#feae34', 8, 'left');
-  // cargas (accion unica): P-38 en aro de loop + contador
-  ds(ICOACC, 170, CY-1, 0, .9, .9);
-  tx('x'+cargas, 186, CY+3, cargas > 0 ? '#fff': '#8f96a8', 8, 'left');
+    x.fillStyle = '#4a5270';
+    x.fillRect(X0+i*(seg+1), CY-3, seg, 8);
+    x.fillStyle = i<pw ? (i >= 4 ? '#7ff0ff': '#feae34'): '#171b2e';
+    x.fillRect(X0+1+i*(seg+1), CY-2, seg-2, 6)}
 }
+function hudTop() {                       // franja superior: puntajes y barra del jefe
+  x.fillStyle = STRIP;
+  x.fillRect(0, 0, W, HTOP);
+  x.fillStyle = 'rgba(254,174,52,.45)';
+  x.fillRect(0, HTOP-1, W, 1);
+  const y1 = boss ? 10: 12, y2 = boss ? 20: 23;   // con jefe se juntan para dejar lugar a su barra
+  tx(boss ? BN[boss.k]: 'NIVEL '+(lvl+1), 8, y1, boss ? '#ffe478': '#e43b44', 8, 'left');
+  tx(pad(lvScore), 8, y2, '#fff', 8, 'left');
+  if(boss&&boss.phT > 0)tx(boss.phLabel||('FASE '+(Math.max(0, boss.ph)+1)), W/2, y1, '#f77622');
+  else tx('TOTAL', W/2, y1, '#9ccc65');
+  tx(pad(score), W/2, y2);
+  tx('FICHA x'+Math.max(0, fichas-1), W-8, y1, '#ffe478', 8, 'right');   // fichas que quedan
+  tx('HI', W-69, y2, '#feae34', 8, 'right');
+  tx(pad(hi), W-8, y2, '#fff', 8, 'right');
+  if(boss) {
+    const bx = 6, bw = W-12, u = Math.max(0, boss.hp/boss.max), nf = BOSS[boss.k].fases, ph = Math.max(0, boss.ph);
+    const pc = ph >= nf-1 ? '#e43b44': ph >= nf-2 ? '#f77622': ph >= 1 ? '#feae34': '#9ccc65';
+    x.fillStyle = '#14101e';            // barra del jefe, a todo el ancho de la franja
+    x.fillRect(bx, 22, bw, 5);
+    x.fillStyle = pc;                   // el color se intensifica con la fase
+    x.fillRect(bx+1, 23, (bw-2)*u, 3);
+    if(boss.phF > 0) {                  // destello corto al cambiar de fase
+      x.globalAlpha = Math.min(1, boss.phF/.22);
+      x.fillStyle = '#fff';
+      x.fillRect(bx+1, 23, (bw-2)*u, 3);
+      x.globalAlpha = 1}
+    for(let k = 1; k < nf; k++) {        // marcas de las fases sobre la barra
+      const mx = bx+1+(bw-2)*(1-k/nf);
+      x.fillStyle = '#14101e';
+      x.fillRect(mx, 21, 2, 7);
+      x.fillStyle = '#ffe478';
+      x.fillRect(mx, 22, 1, 5)}}}
 function hud() {
   if(kd) {                 // duelo: HUD propio (tiempo, vida de Kaneda, rizos)
     if(!(intro && intro.k == 'kaneda'))hudDuel();   // la presentacion secreta tapa el HUD
     return}
-  x.fillStyle = 'rgba(8,10,26,.5)';
-  x.fillRect(0, 0, W, 26);
-  x.fillStyle = 'rgba(254,174,52,.45)';
-  x.fillRect(0, 26, W, 1);
-  x.fillStyle = 'rgba(8,10,26,.42)';
-  x.fillRect(0, H-19, W, 19);
-  tx('NIVEL '+(lvl+1), 6, 11, '#e43b44', 8, 'left');
-  tx(pad(lvScore), 6, 21, '#fff', 8, 'left');
-  tx('TOTAL', W/2, 11, '#9ccc65');
-  tx(pad(score), W/2, 21);
-  tx('HI', W-6, 11, '#feae34', 8, 'right');
-  tx(pad(hi), W-6, 21, '#fff', 8, 'right');
-  tx('FICHA x'+Math.max(0, fichas-1), W-26, 11, '#ffe478', 8, 'right');   // fichas que quedan
+  hudTop();
+  hudBottom();
+  x.save();
+  x.translate(0, HTOP);     // los avisos (tally, borde, cartel) viven dentro del area de juego
   if(st == 'clear'&&tally) {
     const t = tally.t, cnt = (v, a) => v*Math.min(1, Math.max(0, (t-a)/.7));
     panel(20, H/2-70, W-40, 132);
@@ -82,32 +113,6 @@ function hud() {
       tx('TOTAL', 32, H/2+36, '#9ccc65', 8, 'left');
       tx(pad(base+cnt(tot-base, 2.9)), W-32, H/2+36, '#9ccc65', 8, 'right')}
     if(t>4.5&&Math.floor(T*2)%2)tx('ENTER', W/2, H/2+54, '#fff', 8)}
-  hudBottom();
-  if(boss) {
-    const bx = 44, bw = W-88, u = Math.max(0, boss.hp/boss.max), nf = BOSS[boss.k].fases, ph = Math.max(0, boss.ph);
-    const pc = ph >= nf-1 ? '#e43b44': ph >= nf-2 ? '#f77622': ph >= 1 ? '#feae34': '#9ccc65';
-    x.fillStyle = '#14101e';            // barra entre los botones de mute (izq.) y pausa (der.)
-    x.fillRect(bx, 40, bw, 6);
-    x.fillStyle = pc;                   // el color se intensifica con la fase
-    x.fillRect(bx+1, 41, (bw-2)*u, 4);
-    if(boss.phF > 0) {                  // destello corto al cambiar de fase
-      x.globalAlpha = Math.min(1, boss.phF/.22);
-      x.fillStyle = '#fff';
-      x.fillRect(bx+1, 41, (bw-2)*u, 4);
-      x.globalAlpha = 1}
-    for(let k = 1; k < nf; k++) {        // marcas de las fases sobre la barra
-      const mx = bx+1+(bw-2)*(1-k/nf);
-      x.fillStyle = '#14101e';
-      x.fillRect(mx, 38, 2, 10);
-      x.fillStyle = '#ffe478';
-      x.fillRect(mx, 39, 1, 8)}
-    x.fillStyle = 'rgba(8,10,26,.7)';
-    x.fillRect(W/2-BN[boss.k].length*4-4, 49, BN[boss.k].length*8+8, 11);
-    tx(BN[boss.k], W/2, 58, '#ffe478', 8);
-    if(boss.phT > 0) {                 // etiqueta de fase: pequena, arriba de la barra y con fade
-      x.globalAlpha = Math.min(1, boss.phT/.45);
-      tx(boss.phLabel||('FASE '+(ph+1)), W/2, 36, pc, 8);
-      x.globalAlpha = 1}}
   if(edgeT > 0) {                     // borde rojo pulsante: aviso de fase del jefe
     const a = Math.min(.6, edgeT*1.3)*(.45+.4*Math.sin(T*7));
     x.strokeStyle = 'rgba(228,59,68,'+a+')';
@@ -121,6 +126,7 @@ function hud() {
     x.fillRect(0, H/2-34, W, 54);
     tx(banner.a, W/2, H/2-10, '#feae34', banner.a.length>12 ? 10: 16);
     if(banner.b)tx(banner.b, W/2, H/2+8, '#fff', 8)}
+  x.restore();
 }
 function logo(y) {
   const s = ['ESCUADRON', '1947'];
@@ -140,6 +146,8 @@ function render() {
   FINB.length = 0;                          // botones de las pantallas finales (se recalculan cada frame)
   world();
   if(st == 'title') {
+    x.save();
+    x.translate(0, HTOP);
     x.fillStyle = 'rgba(6,8,22,.45)';
     x.fillRect(0, 0, W, H);
     logo(70);
@@ -151,27 +159,39 @@ function render() {
     if(Math.floor(T*1.6)%2)tx(touchMode ? 'TOCA PARA JUGAR': 'PULSA ENTER', W/2, 250, '#fff', 8);
     tx('HI-SCORE '+pad(hi), W/2, 20, '#feae34', 8);
     tx('1947 ESCUADRON SOFT', W/2, 306, '#5a6488', 8);
+    x.restore();
     touchUI();
     return}
   if(st == 'menu') {
+    x.save();
+    x.translate(0, HTOP);
     x.fillStyle = 'rgba(6,8,22,.5)';
     x.fillRect(0, 0, W, H);
     logo(56);
     drawMenu(150);
+    x.restore();
     touchUI();
     return}
   if(st == 'rank') {                  // pantalla del ranking
+    x.save();
+    x.translate(0, HTOP);
     rkDibujar();
+    x.restore();
     touchUI();
     return}
   hud();
   if(st == 'pause') {
+    x.save();
+    x.translate(0, HTOP);
     x.fillStyle = 'rgba(6,8,22,.6)';
     x.fillRect(0, 0, W, H);
     tx(menuScr == 'pause' ? 'PAUSA': '', W/2, 110, '#fff', 16);
-    drawMenu(140)}
+    drawMenu(140);
+    x.restore()}
   if(st == 'over') {                      // pantalla CONTINUAR (quedan fichas)
     const T0 = Math.max(24, Math.round((H-232)/2)), BX = 34, BW = W-68, BH = 32;
+    x.save();
+    x.translate(0, HTOP);
     x.fillStyle = 'rgba(6,8,22,.74)';
     x.fillRect(0, 0, W, H);
     tx('GAME OVER', W/2, T0+16, '#e43b44', 16);
@@ -180,9 +200,12 @@ function render() {
     tx(String(Math.max(0, Math.ceil(contT))), W/2, T0+116, contT < 4 ? '#e43b44': '#9ccc65', 28);
     uiBtn(BX, T0+140, BW, BH, 'CONTINUAR ('+(touchMode ? 'TOCA': 'ENTER')+')', true, '#3fa9e0');
     uiBtn(BX, T0+178, BW, BH, 'TERMINAR', false);
-    tx('NIVEL '+(lvl+1)+' · PUNTAJE '+pad(score), W/2, T0+224, '#8f96a8', 8)}
+    tx('NIVEL '+(lvl+1)+' · PUNTAJE '+pad(score), W/2, T0+224, '#8f96a8', 8);
+    x.restore()}
   if(st == 'final') {                    // pantalla PUNTAJE FINAL
     const T0 = Math.max(8, Math.round((H-304)/2)), BX = 34, BW = W-68, BH = 28;
+    x.save();
+    x.translate(0, HTOP);
     x.fillStyle = 'rgba(6,8,22,.8)';
     x.fillRect(0, 0, W, H);
     tx('PUNTAJE FINAL', W/2, T0+14, '#feae34', 14);
@@ -201,10 +224,17 @@ function render() {
     uiBtn(BX, T0+214, BW, BH, 'RANKING', finSel == 2, '#7ff0ff');
     uiBtn(BX, T0+246, BW, BH, 'MENU', finSel == 3);
     if(finMsg)tx(finMsg, W/2, T0+282, '#7ff0ff', 8);
-    tx((touchMode ? 'TOCA UNA OPCION': 'ENTER · FLECHAS'), W/2, T0+282+ (finMsg ? 14: 0), '#5a6488', 8)}
-  if(st == 'kdwin'||st == 'kdlose')drawKdEnd();
+    tx((touchMode ? 'TOCA UNA OPCION': 'ENTER · FLECHAS'), W/2, T0+282+ (finMsg ? 14: 0), '#5a6488', 8);
+    x.restore()}
+  if(st == 'kdwin'||st == 'kdlose') {
+    x.save();
+    x.translate(0, HTOP);
+    drawKdEnd();
+    x.restore()}
   if(st == 'win') {
     const BX = 34, BW = W-68, BH = 28;
+    x.save();
+    x.translate(0, HTOP);
     x.fillStyle = 'rgba(6,8,22,.6)';
     x.fillRect(0, 0, W, H);
     tx('MISION CUMPLIDA', W/2, 40, '#feae34', 12);
@@ -221,7 +251,8 @@ function render() {
     uiBtn(BX, 202, BW, BH, 'REINTENTAR', finSel == 1);
     uiBtn(BX, 234, BW, BH, 'RANKING', finSel == 2, '#7ff0ff');
     uiBtn(BX, 266, BW, BH, 'MENU', finSel == 3);
-    if(finMsg)tx(finMsg, W/2, 302, '#7ff0ff', 8)}
+    if(finMsg)tx(finMsg, W/2, 302, '#7ff0ff', 8);
+    x.restore()}
   touchUI();
 }
 function drawMenu(y0) {

@@ -2,103 +2,107 @@
  "375": {
   "act": {
    "logico": [
-    232,
-    422,
+    228,
+    481,
     22
    ],
    "radioDibujoPx": 22,
    "zonaTáctilPx": 56,
    "centroPx": {
-    "x": 291.5,
-    "y": 588
+    "x": 287.5,
+    "y": 619
    }
   },
   "pause": {
    "logico": [
     237,
-    40,
+    48,
     13
    ],
    "radioDibujoPx": 13,
    "zonaTáctilPx": 44,
    "centroPx": {
     "x": 296.5,
-    "y": 206
+    "y": 186
    }
   },
   "mute": {
    "logico": [
     19,
-    40,
+    48,
     13
    ],
    "radioDibujoPx": 13,
    "zonaTáctilPx": 44,
    "centroPx": {
     "x": 78.5,
-    "y": 206
+    "y": 186
    }
   },
   "_k": 1,
   "_canvas": {
    "w": 256,
-   "h": 480,
+   "h": 536,
    "H": 480
   },
   "_hud": {
-   "bandaInferior": 453,
-   "barraSuperior": 26
+   "bandaInferior": 509,
+   "barraSuperior": 29,
+   "altoSuperior": 29,
+   "altoInferior": 27
   }
  },
  "411": {
   "act": {
    "logico": [
-    232,
-    422,
+    228,
+    481,
     22
    ],
    "radioDibujoPx": 33,
    "zonaTáctilPx": 84,
    "centroPx": {
-    "x": 361.5,
-    "y": 698
+    "x": 355.5,
+    "y": 744.5
    }
   },
   "pause": {
    "logico": [
     237,
-    40,
+    48,
     13
    ],
    "radioDibujoPx": 19.5,
    "zonaTáctilPx": 57,
    "centroPx": {
     "x": 369,
-    "y": 125
+    "y": 95
    }
   },
   "mute": {
    "logico": [
     19,
-    40,
+    48,
     13
    ],
    "radioDibujoPx": 19.5,
    "zonaTáctilPx": 57,
    "centroPx": {
     "x": 42,
-    "y": 125
+    "y": 95
    }
   },
   "_k": 1.5,
   "_canvas": {
    "w": 384,
-   "h": 720,
+   "h": 804,
    "H": 480
   },
   "_hud": {
-   "bandaInferior": 453,
-   "barraSuperior": 26
+   "bandaInferior": 509,
+   "barraSuperior": 29,
+   "altoSuperior": 29,
+   "altoInferior": 27
   }
  }
 }

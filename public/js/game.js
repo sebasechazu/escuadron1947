@@ -138,6 +138,10 @@ function addScore(v) {
 /* linea de flotacion: los items bajan despacio y quedan flotando en la mitad
    media de la pantalla (obliga a avanzar hacia arriba para recogerlos). */
 const IFL = () => Math.round(Math.min(H-84, H*.55));
+/* linea de flotacion de un item: la general si nace arriba; si nace en la mitad
+   inferior cae igual ~24 px y flota en su propia linea (nunca pegado al borde
+   de arriba ni en una zona inalcanzable). */
+const iflItem = y0 => y0 < IFL() ? IFL(): Math.min(y0+24, H-16);
 /* ---------- efectos ---------- */
 function boom(X, Y, s = 1, jit = 8) {
   shake = Math.max(shake, s*2.5);
@@ -461,7 +465,7 @@ function update(dt) {
     if(kd&&!kd.intro&&pl.dead <= 0&&Math.abs(pl.x-kd.x)<11&&Math.abs(pl.y-kd.y)<10)die('CHOCASTE CON KANEDA')}
   for(const o of it) {
     o.t += dt;
-    if(o.y < IFL)o.y += o.vy*dt;          // caen lento y flotan en la mitad de la pantalla
+    if(o.y < o.fl)o.y += o.vy*dt;          // caen lento y flotan en su linea
     o.x += Math.sin(o.t*3)*20*dt;
     if(o.t >= o.ttl) {                    // caduca: destello "pop" y ya no se puede recoger
       o.gone = 1;

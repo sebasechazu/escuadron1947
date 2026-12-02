@@ -4,19 +4,21 @@
 
 const W = 256, cv = document.getElementById('g'), x = cv.getContext('2d'), stage = document.getElementById('stage');
 let H = 320, QS = 2;
+const HTOP = 29, HBOT = 27;                     // franjas del HUD (px logicos)
+const CT = () => HTOP + H + HBOT;              // alto del canvas: franja sup. + juego + franja inf.
 cv.width = W*QS;
-cv.height = H*QS;
+cv.height = CT()*QS;
 x.imageSmoothingEnabled = false;
 function fit() {
   const fs=!!document.fullscreenElement, aw = innerWidth-(fs ? 0: 16), ah = innerHeight-(fs ? 0: 16), dpr = window.devicePixelRatio||1;
-  const q = Math.max(1, Math.floor(Math.min(aw/W, ah/320)*dpr));
+  const q = Math.max(1, Math.floor(Math.min(aw/W, ah/(HTOP+320+HBOT))*dpr));
   QS = q;
-  H = Math.min(480, Math.max(320, Math.floor(ah*dpr/q)));
+  H = Math.min(480, Math.max(320, Math.floor(ah*dpr/q) - HTOP - HBOT));
   cv.width = W*q;
-  cv.height = H*q;
+  cv.height = CT()*q;
   x.imageSmoothingEnabled = false;
   cv.style.width = (W*q/dpr)+'px';
-  cv.style.height = (H*q/dpr)+'px'}
+  cv.style.height = (CT()*q/dpr)+'px'}
 addEventListener('resize', fit);
 document.addEventListener('fullscreenchange', fit);
 fit();

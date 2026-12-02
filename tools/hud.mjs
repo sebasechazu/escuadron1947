@@ -45,7 +45,6 @@ const hook = async (page) => {
 const MEASURE = () => {
   const r = cv.getBoundingClientRect(), k = r.width/W, q = cv.width/W;
   const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-  const band = (H-HB)*q;
   const scan = (pred, xa, xb, ya, yb) => {   // rangos en px logicos
     let mnx = 1e9, mxx = -1, mny = 1e9, mxy = -1, n = 0;
     xa = Math.round(xa*q); xb = Math.round(xb*q); ya = Math.round(ya*q); yb = Math.round(yb*q);
@@ -63,23 +62,23 @@ const MEASURE = () => {
   const pink = (r2,g2,b2) => r2 == 255 && g2 == 138 && b2 == 144;
   const gold = (r2,g2,b2) => r2 == 254 && g2 == 174 && b2 == 52;
   const plane = (r2,g2,b2) => Math.min(r2,g2,b2) > 110 && Math.max(r2,g2,b2)-Math.min(r2,g2,b2) < 70;
-  const bandY0 = H-HB, bandY1 = H;
+  const bandY0 = HTOP+H, bandY1 = HTOP+H+HBOT;    // la franja inferior vive fuera del area de juego
   const out = {
-    k: +k.toFixed(3), H, HB, bandaAltoCss: +(HB*k).toFixed(1),
-    carga: scan((r2,g2,b2) => (r2 > 200 && g2 > 90 && g2 < 245 && b2 < 150) || (r2 > 210 && g2 > 210 && b2 > 210), 154, 186, bandY0, bandY1),
-    vidas: scan(plane, 4, 24, bandY0, bandY1),
-    power: scan((r2,g2,b2) => gold(r2,g2,b2) || (r2 == 20 && g2 == 16 && b2 == 30), 84, 142, bandY0, bandY1),
-    vidaTexto: scan((r2,g2,b2) => r2 == 156 && g2 == 204 && b2 == 101, 46, 76, bandY0, bandY1),
-    powerTexto: scan(gold, 142, 161, bandY0, bandY1),
+    k: +k.toFixed(3), H, HB: HBOT, bandaAltoCss: +(HBOT*k).toFixed(1),
+    carga: scan((r2,g2,b2) => r2 == 63 && g2 == 169 && b2 == 224, 104, 152, bandY0, bandY1),   // un punto celeste por rizo
+    vidas: scan(plane, 6, 28, bandY0, bandY1),
+    power: scan((r2,g2,b2) => gold(r2,g2,b2) || (r2 == 20 && g2 == 16 && b2 == 30) || (r2 == 74 && g2 == 82 && b2 == 112), 188, 251, bandY0, bandY1),
+    vidaTexto: scan((r2,g2,b2) => r2 == 156 && g2 == 204 && b2 == 101, 28, 60, bandY0, bandY1),
+    powerTexto: scan((r2,g2,b2) => r2 == 184 && g2 == 196 && b2 == 224, 200, 251, bandY0, bandY1),
     cargaTexto: scan((r2,g2,b2) => r2 == 255 && g2 == 255 && b2 == 255, 184, 214, bandY0, bandY1),
     touch: {}, ship: null};
   for(const n of ['act', 'pause', 'mute']) {
     const b = TB[n];
     out.touch[n] = {x: +(b[0]*k).toFixed(1), y: +(b[1]*k).toFixed(1), r: +(b[2]*k).toFixed(1),
       zonaCss: +(2*Math.max(b[2]+6, 22/k)*k).toFixed(1)}}
-  const ship = {x: (pl.x-14)*k, y: (pl.y-13)*k, w: 28*k, h: 26*k};
+  const ship = {x: (pl.x-14)*k, y: (HTOP+pl.y-13)*k, w: 28*k, h: 26*k};
   out.ship = {x: +ship.x.toFixed(1), y: +ship.y.toFixed(1), w: +ship.w.toFixed(1), h: +ship.h.toFixed(1)};
-  out.banda = {x: 0, y: (H-HB)*k, w: W*k, h: HB*k};
+  out.banda = {x: 0, y: (HTOP+H)*k, w: W*k, h: HBOT*k};
   out.solape = {
     bandaBotones: out.touch.act.y + out.touch.act.r > out.banda.y,
     bandaNave: ship.y + ship.h > out.banda.y};
@@ -91,7 +90,7 @@ const MEASURE = () => {
 /* pixel dentro del disco (fuera del icono) para comparar opacidad */
 const PUNT = `() => {                 // promedio 3x3: un solo pixel depende del oleaje de fondo
   const q = cv.width/W, b = TB.act;
-  const d = cv.getContext('2d').getImageData(Math.round((b[0]-11)*q), Math.round((b[1]+8)*q), 3, 3).data;
+  const d = cv.getContext('2d').getImageData(Math.round((b[0]-18)*q), Math.round((b[1]+4)*q), 3, 3).data;
   let s = 0;
   for (let i = 0; i < d.length; i += 4) s += d[i]+d[i+1]+d[i+2];
   return Math.round(s/9)}`;
@@ -128,21 +127,21 @@ for (const V of VIEWS) {
       ' power=' + (m.powerTexto ? m.powerTexto.w + 'x' + m.powerTexto.h : '-') +
       ' cargas=' + (m.cargaTexto ? m.cargaTexto.w + 'x' + m.cargaTexto.h : '-'));
     console.log('   nave ' + JSON.stringify(m.ship) + ' | banda ' + JSON.stringify(m.banda));
-    ok(m.carga && m.carga.w >= 14, 'icono de carga (P-38 en aro de loop) >= 14 px css', m.carga ? m.carga.w + ' px' : 'n/d');
+    ok(m.carga && m.carga.w >= 14, 'indicador de rizos (puntos) >= 14 px css', m.carga ? m.carga.w + ' px' : 'n/d');
     ok(m.vidas && m.vidas.w >= 14, 'mini-avion de vida >= 14 px css', m.vidas ? m.vidas.w + ' px' : 'n/d');
     ok(m.power && m.power.h >= 8, 'barra de power >= 8 px css de alto', m.power ? m.power.h + ' px' : 'n/d');
     ok(!m.solape.bandaBotones, 'la franja inferior no pisa los botones tactiles');
     ok(!m.solape.bandaNave, 'la franja inferior no pisa la nave en su posicion inicial');
     ok(m.solapeNaveIconos.length == 0, 'ningun indicador del HUD pisa la nave', m.solapeNaveIconos.join(','));
     ok(m.vidaTexto && m.vidaTexto.w >= 14, 'contador de vidas (xN) legible', m.vidaTexto ? m.vidaTexto.w + ' px' : 'n/d');
-    ok(m.powerTexto && m.powerTexto.w >= 14, 'nivel de power legible', m.powerTexto ? m.powerTexto.w + ' px' : 'n/d');
+    ok(m.powerTexto && m.powerTexto.w >= 14, 'rotulo POWER legible', m.powerTexto ? m.powerTexto.w + ' px' : 'n/d');
   }
   if (V.movil) {
     const cdp = await ctx.newCDPSession(page);
     const b = await page.evaluate(() => TB.act);
     const pos = await page.evaluate(([X, Y]) => {
       const r = cv.getBoundingClientRect();
-      return {x: r.left + X/W*r.width, y: r.top + Y/H*r.height}}, [b[0], b[1]]);
+      return {x: r.left + X/W*r.width, y: r.top + Y/CT()*r.height}}, [b[0], b[1]]);
     const antes = await page.evaluate(eval(PUNT));
     await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: pos.x, y: pos.y}]});
     await page.waitForTimeout(120);
