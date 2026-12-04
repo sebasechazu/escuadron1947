@@ -124,6 +124,12 @@ try {
   const navsConAviso = navs;
   R.c4 = {versionAntes: vAntes, versionDespues: vDespues, aviso: (await page.textContent('#pwa-toast')).trim(), recargaDurantePartida: navsConAviso !== navsAntes};
   await page.screenshot({path: path.join(SHOTS, 'pwa-nueva-version.png')});
+  // en pantalla completa solo se ve #stage: el aviso tiene que seguir visible y tocable
+  await page.keyboard.press('KeyF');
+  await page.waitForTimeout(300);
+  R.c4.pantallaCompleta = await page.evaluate(() => { const t = document.getElementById('pwa-toast'), r = t.getBoundingClientRect(); return {activa: document.fullscreenElement?.id || null, avisoArriba: t.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))}; });
+  if (R.c4.pantallaCompleta.activa !== 'stage' || !R.c4.pantallaCompleta.avisoArriba) R.errores.push('aviso de version tapado en pantalla completa');
+  if (await page.evaluate(() => !!document.fullscreenElement)) await page.evaluate(() => document.exitFullscreen());
   await page.evaluate(() => { st = 'pause'; });
   let t = 0;
   while (navs === navsConAviso && t < 10000) { await page.waitForTimeout(200); t += 200; }

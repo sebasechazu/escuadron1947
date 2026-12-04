@@ -22,7 +22,8 @@
       e.preventDefault();
       recargar();
     });
-    document.body.appendChild(toast);
+    // dentro de #stage: en pantalla completa solo se ve ese elemento
+    (document.getElementById('stage') || document.body).appendChild(toast);
   }
 
   function recargar() {
