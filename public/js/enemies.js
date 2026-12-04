@@ -4,9 +4,9 @@
 
 /* ---------- enemigos ---------- */
 const ET = {zero: {spr: ZERO, hp: 2, r: 6, sc: 100, shi: 3.2, props: [[0, 5]]}, night: {spr: NIGHT, hp: 2, r: 6, sc: 150, shi: 2.8, props: [[0, 5]]}, red: {spr: RED, hp: 3, r: 6, sc: 200, shi: 2.4, props: [[0, 5]]},
-  heavy: {spr: MED, hp: 18, r: 11, sc: 800, shi: 1.3, norot: 1, props: [[-6.5, 5], [6.5, 5]]}, ship: {spr: DEST, hp: 20, r: 8, rh: 24, sc: 1000, shi: 1.7, norot: 1, ground: 1, tur: [[0, -12], [0, 14]], wk: 26},
-  boat: {spr: BOAT, hp: 6, r: 5, rh: 14, sc: 300, shi: 2.3, norot: 1, ground: 1, tur: [[0, -4]], wk: 15},
-  carrier: {spr: CARR, hp: 72, r: 21, rh: 58, sc: 5000, shi: 2.4, norot: 1, ground: 1, tur: [[-15, -44], [-15, 34], [13, -36], [13, 42]], wk: 62},
+  heavy: {spr: MED, hp: 18, r: 11, sc: 800, shi: 1.3, norot: 1, props: [[-6.5, 5], [6.5, 5]]}, ship: {spr: DEST, hp: 20, r: 8, rh: 24, sc: 1000, shi: 1.7, norot: 1, ground: 1, tur: [[0, -18], [0, 21]]},
+  boat: {spr: BOAT, hp: 6, r: 5, rh: 14, sc: 300, shi: 2.3, norot: 1, ground: 1, tur: [[0, -7]]},
+  carrier: {spr: CARR, hp: 72, r: 21, rh: 58, sc: 5000, shi: 2.4, norot: 1, ground: 1, tur: [[-14, -71], [-8, 44], [14, -58], [8, 64]]},
   aa: {spr: AAS, hp: 8, r: 7, sc: 400, shi: 3, norot: 1, ground: 1, tur: [[0, 0]]}};
 const shoreAt = y => {
   if(!COAST)return -99;
@@ -42,7 +42,7 @@ const PATHS = {
   ,
   ship: e => {
     e.x = e.sx;
-    e.y=-e.spr.height/2-2+e.t*(SC-6);
+    e.y=-MAR[e.type].h2-2+e.t*(SC-6);
     avoidLand(e, 0)}
   ,
   boat: e => {
@@ -61,36 +61,64 @@ const PATHS = {
 /* ---------- carriles de mar ---------- */
 /* Cada enemigo de mar ocupa un carril: no se solapa con otro barco vivo.
    El medio ancho (radio + vaiven) define el carril; el portaaviones reserva el suyo. */
-const seaHalfOf = t => Math.max(ET[t].r, ET[t].spr.width/2) + (t == 'boat' ? 8: 0);
+/* carriles y geometria de las rutas de mar: son los de antes del arte nuevo, asi los barcos
+   siguen exactamente las mismas rutas (el sprite nuevo es mas grande, el carril no cambia) */
+const MAR = {ship: {half: 20, h2: 54, vr: 6}, boat: {half: 14, h2: 32, vr: 14}, carrier: {half: 46, h2: 122, vr: 6}, aa: {half: 16, h2: 16, vr: 0}};
+const seaHalfOf = t => Math.max(ET[t].r, MAR[t].half) + (t == 'boat' ? 8: 0);
 function seaBusy(X, halfW, self) {
   for(const o of en) {
     if(o === self || !o.D.ground || o.gone || o.hp <= 0)continue;
     if(Math.abs(o.sx - X) < seaHalfOf(o.type) + halfW + 3)return true}
   return false}
-function seaX(halfW, m = 20) {
+/* ---------- esquive suave de los barcos ---------- */
+/* Los barcos navegan solo sobre agua. Ya no saltan de lado: miran hacia adelante (el mundo baja dy px sobre el casco)
+   y desvian con anticipacion hacia el lado libre mas cercano, con una deriva lateral acotada. */
+const VEV = 26;                              // px logicos/s de deriva lateral maxima: se ve como un giro, nunca como un salto
+const OJO = [0, 20, 40, 60];                 // mirada hacia adelante: px de mundo que bajan sobre el casco
+const hullCells = (spr, paso) => {           // celdas del casco dibujado (mascara de alfa), relativas al centro
+  const m = spr.m, k = 'cells'+paso;
+  if(!m[k]) {
+    const c = [];
+    for(let j = 0;j<m.h;j += paso)for(let i = 0;i<m.w;i += paso)if(m.b[j*m.w+i])c.push(i+.5-m.hw, j+.5-m.hh);
+    m[k] = c}
+  return m[k]};
+const CASCO = (e, x, dy, paso = 2) => {      // ¿el casco toca tierra si el mundo ya bajo dy px?
+  const c = hullCells(e.spr, paso);
+  for(let k = 0;k<c.length;k += 2)if(landAt(x+c[k], e.y+c[k+1]-dy))return true;
+  return false};
+const carrilLibre = (e, x, paso = 2) => OJO.every(dy => !CASCO(e, x, dy, paso));
+function seaX(type, m = 20) {                // carril de mar: libre ahora y en la mirada hacia adelante
+  const half = seaHalfOf(type), va = type == 'boat' ? 8: 0, e = {type, spr: ET[type].spr, y: -MAR[type].h2-2};
+  const ok = X => !landAt(X, 8) && !landAt(X, 24) && !landAt(X, -6) && !seaBusy(X, half) && carrilLibre(e, X) && (!va || (carrilLibre(e, X-va) && carrilLibre(e, X+va)));
   for(let i = 0; i < 48; i++) {
     const X = m+rnd()*(W-2*m);
-    if(!landAt(X, 8) && !landAt(X, 24) && !landAt(X, -6) && !seaBusy(X, halfW))return X}
-  for(let X = m; X <= W-m; X += 2)if(!landAt(X, 8) && !landAt(X, 24) && !landAt(X, -6) && !seaBusy(X, halfW))return X;
+    if(ok(X))return X}
+  for(let X = m; X <= W-m; X += 2)if(ok(X))return X;
   return -1}
-/* los barcos navegan solo sobre agua: si el casco toca tierra, corrige de rumbo */
 function avoidLand(e, off) {
   if(e.t <= 0)return;
-  const h = e.spr.height/2;
-  if(e.y+h <= 0)return;
-  const pts = [e.y-h*.4, e.y, e.y+h*.4];
-  if(!pts.some(y => landAt(e.x, y)))return;
-  const half = seaHalfOf(e.type);
-  for(let d = 2; d <= 70; d += 2)for(const s of [d, -d]) {
-    const x = e.sx+s;
-    if(x < 6 || x > W-6)continue;
-    if(seaBusy(x, half, e))continue;
-    const xa = x+off;                       // posicion real (con el vaiven de la lancha)
-    if(!pts.some(y => landAt(xa, y)) && !pts.some(y => landAt(xa, y+10))) {
-      e.sx = xa-off;
-      e.x = xa;
-      return}}
-  e.gone = 1}
+  if(e.y+MAR[e.type].h2 <= 0)return;
+  const dt = e.pt == null ? 0 : Math.min(.1, e.t-e.pt);
+  e.pt = e.t;
+  if(e.ax == null) { e.ax = 0; e.at = 0 }
+  const half = seaHalfOf(e.type), base = e.sx+off;
+  if(!carrilLibre(e, base+e.ax)) {                       // hay tierra adelante: buscar el lado libre mas cercano
+    let tgt = null;
+    for(let d = 2; d <= 90 && tgt == null; d += 2)for(const s of [d, -d]) {
+      const x = base+e.ax+s;
+      if(x < 6 || x > W-6 || seaBusy(x, half, e))continue;
+      if(carrilLibre(e, x, 4) && carrilLibre(e, x)) { tgt = s; break }}
+    if(tgt == null) {
+      if(CASCO(e, base+e.ax, 0))e.gone = 1;              // sin salida: ultimo recurso
+      e.x = base+e.ax;
+      return}
+    e.at = e.ax+tgt}
+  if(e.at !== e.ax && dt > 0) {
+    const nx = e.ax + Math.min(1, VEV*dt)*(e.at > e.ax ? 1: -1);   // nunca mas de 1 logico por cuadro
+    if(!CASCO(e, base+nx, 0) && !CASCO(e, base+nx, 20))e.ax = nx;
+    else if(CASCO(e, base+e.ax, 0)) { e.gone = 1; e.x = base+e.ax; return }   // encerrado: ultimo recurso
+  }
+  e.x = base+e.ax}
 const waterX = (m = 20) => {
   for(let i = 0; i < 30; i++) {
     const x = m+rnd()*(W-2*m);
@@ -126,19 +154,19 @@ function wave() {
   if(k == 'red')redGroup(dir, sp);
   else if(k == 'heavy')add('heavy', 'heavy', {sx});
   else if(k == 'boat') {
-    const n = 2+(rnd()*2|0), hb = seaHalfOf('boat');
+    const n = 2+(rnd()*2|0);
     for(let i = 0;i<n;i++) {
-      const bx = seaX(hb, 16);
+      const bx = seaX('boat', 16);
       if(bx < 0)continue;
       add('boat', 'boat', {sx: bx, dir}, i*.6)}} else
   if(k == 'ship') {
-    const n = lvl < 3 ? 1: rnd()<.3+lvl*.08 ? 2: 1, hs = seaHalfOf('ship');
+    const n = lvl < 3 ? 1: rnd()<.3+lvl*.08 ? 2: 1;
     for(let i = 0;i<n;i++) {
-      const bx = seaX(hs, 12);
+      const bx = seaX('ship', 12);
       if(bx < 0)continue;
       add('ship', 'ship', {sx: bx}, i*2.4)}} else
   if(k == 'carrier') {
-    const bx = seaX(seaHalfOf('carrier'), 26);
+    const bx = seaX('carrier', 26);
     if(bx >= 0)add('carrier', 'ship', {sx: bx})} else
   if(k == 'aa') {
     if(COAST&&shoreAt(-20)>30)add('aa', 'land', {})}
@@ -208,8 +236,8 @@ function drop1UP(X, Y) {
    (molinillo) y en N5 (tridente + furia final). */
 const BSPR = {b1: BS1, b2: BS2, b3: BS3, b4: BS4, b5: BS5};
 function makeBoss(k) {
-  const C = BOSS[k], spr = BSPR[k];
-  return{k, spr, hp: C.hp, max: C.hp, ty: C.ty, x: W/2, y: -spr.height/2, t: 0, mt: 0, on: 0, T: [1, 1.5, 2.5, 3], ph: 0, phT: 0, phF: 0, fl: 0, sea: 0, w: spr.width, h: spr.height, ti: 0, ts: 0, dying: 0, db: 0, sm: 0, rd: rnd()<.5 ? 1: -1, eng: spr.eng||null}
+  const C = BOSS[k], spr = BSPR[k], k4 = spr.sc || 1, w = spr.width/k4, h = spr.height/k4;   // medidas logicas (las piezas PNG son a 4x)
+  return{k, spr, hp: C.hp, max: C.hp, ty: C.ty, x: W/2, y: -h/2, t: 0, mt: 0, on: 0, T: [1, 1.5, 2.5, 3], ph: 0, phT: 0, phF: 0, fl: 0, sea: 0, w, h, ti: 0, ts: 0, dying: 0, db: 0, sm: 0, rd: rnd()<.5 ? 1: -1, eng: spr.eng||null}
 }
 const DIE = 3.2;
 const BT = [];
@@ -335,7 +363,7 @@ function bossUpd(b, dt) {
       escorts('night', 112);
       T[2] = 5}
     break;
-    case'b5': {const hw = b.w/2, EW = [18, 36, 54, 72];
+    case'b5': {const hw = b.w/2, EW = b.eng && b.eng.length ? b.eng: [[-75, 12], [75, 12], [-57, 12], [57, 12], [-39, 12], [39, 12], [-21, 12], [21, 12]];
       if(ph == 0) {                 // abanico ancho + anillos
         if(T[0] <= 0) {
           aim(b.x, nose, C.bsp+lvl*4, 9, .14);
@@ -353,7 +381,7 @@ function bossUpd(b, dt) {
             eShot(b.x+s*hw*.5, b.y+10, Math.PI/2+d*.55+Math.sin(b.mt*2.4)*.5, 78, s ? 0: 1);
           T[1] = 1.4}
         if(T[2] <= 0) {
-          for(const ex of EW)for(const s of [-1, 1])aim(b.x+s*(hw-ex), b.y+12, C.bsp, 1, 0, 1);
+          for(const e of EW)aim(b.x+e[0], b.y+e[1], C.bsp, 1, 0, 1);
           T[2] = .3}
       } else
       if(ph == 2) {                 // doble tridente + escoltas

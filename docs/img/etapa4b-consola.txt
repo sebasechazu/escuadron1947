@@ -1,0 +1,72 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x24bc009bea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+OK    | retrato cargado con su tamano: retrato-b1 | 224x224 = 56x56 logicos
+OK    | retrato cargado con su tamano: retrato-b2 | 224x224 = 56x56 logicos
+OK    | retrato cargado con su tamano: retrato-b3 | 224x224 = 56x56 logicos
+OK    | retrato cargado con su tamano: retrato-b4 | 224x224 = 56x56 logicos
+OK    | retrato cargado con su tamano: retrato-b5 | 224x224 = 56x56 logicos
+OK    | retrato cargado con su tamano: retrato-kaneda | 448x448 = 112x112 logicos
+OK    | la presentacion de Kaneda usa el retrato PNG (silueta y luz roja incluidas) | {"w":448,"h":448,"png":true,"sil":"448x448","red":"448x448"}
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x4ac009e1e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x64840040a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+OK    | sin texto solapado, cortado ni sobre marco @375: b1 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: b2 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: b3 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: b4 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: b5 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: kaneda | 3 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: duelo | 7 textos
+OK    | el reloj de 16 px del duelo no toca el marco ni la barra de vida @375 | tinta de y=4.0 a 18.0 (pozo 1-27, barra desde 22)
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x63e40040ee00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+OK    | sin texto solapado, cortado ni sobre marco @411: b1 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: b2 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: b3 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: b4 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: b5 | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: kaneda | 3 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: duelo | 7 textos
+OK    | el reloj de 16 px del duelo no toca el marco ni la barra de vida @411 | tinta de y=4.0 a 18.0 (pozo 1-27, barra desde 22)
+[log] [song] MAR DEL CORAL
+[log] [song] EL JEFE
+[log] [song] MAR DEL CORAL
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+[log] [song] LA GRAN FLOTA
+[log] [song] EL JEFE
+OK    | misma duracion que antes: cartel b1 (N1) | antes=4.017 s, despues=4.017 s
+OK    | misma duracion que antes: cartel b1 repetido (ficha) | antes=2.017 s, despues=2.017 s
+OK    | misma duracion que antes: cartel b5 (N5) | antes=4.017 s, despues=4.017 s
+OK    | misma duracion que antes: presentacion de Kaneda | antes=6.017 s, despues=6.017 s
+OK    | sin errores de consola

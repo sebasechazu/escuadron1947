@@ -174,21 +174,23 @@ function kanedaArt() {
   return outline(shade(c))}
 const KAN_W = 112;                   // el retrato secreto es el doble que los otros (56)
 const KAN_PORT = kanedaArt();
-const KAN_SIL = tint(KAN_PORT, '#0a0710');                       // silueta negra
-const KAN_RED = (() => {                                         // bajo luz roja
-  const t = mk(KAN_PORT.width, KAN_PORT.height), g = t.getContext('2d');
-  g.drawImage(KAN_PORT, 0, 0);
+let KAN_IMG = null;                    // retrato PNG a 4x (448x448) si cargo; si no, el de codigo
+function kanRetratos() {               // silueta negra y version bajo luz roja: se arman una sola vez
+  if(KAN_IMG)return KAN_IMG;
+  const im = UI['retrato-kaneda'], base = im ? png4(im) : KAN_PORT;
+  const red = mk(base.width, base.height), g = red.getContext('2d');
+  g.drawImage(base, 0, 0);
   g.globalCompositeOperation = 'source-atop';
   g.fillStyle = 'rgba(226,64,48,.62)';
-  g.fillRect(0, 0, t.width, t.height);
-  return t})();
+  g.fillRect(0, 0, red.width, red.height);
+  return KAN_IMG = {base, sil: tint(base, '#0a0710'), red}}
 
 /* ---------- cartel ---------- */
 const INTRO_SHOW = 4;                   // duracion del cartel (s)
 const INTRO_SECRET = 6;                // duracion de la presentacion del jefe secreto (s)
 const SEC_TYPE = 3.5;                   // la frase del jefe secreto empieza a escribirse aqui (s)
 const SEC_SPAN = 2.3;                   // ... y tarda 2,3 s: ~88 ms por letra (los otros, ~67 ms)
-const INTRO_CPL = 26;                   // caracteres por linea (Press Start 2P: 8 px por caracter)
+const INTRO_CPL = 25;                   // caracteres por linea (Press Start 2P: 8 px por caracter): 200 px dejan aire dentro del panel
 const INTRO_PW = W-24, INTRO_PX = 12, INTRO_PY = 58;
 function wrapTx(s, cpl) {
   const out = [];
@@ -205,7 +207,7 @@ for(const k in PILOT)PILOT[k].ln = wrapTx(PILOT[k].line, INTRO_CPL);
 function introRect() {
   if(intro && intro.k == 'kaneda'){const L = secretLayout(); return {x: INTRO_PX, y: L.labY, w: INTRO_PW, h: L.lineY - L.labY + 16}}
   const n = (intro ? PILOT[intro.k].ln : PILOT.b1.ln).length;
-  return {x: INTRO_PX, y: INTRO_PY, w: INTRO_PW, h: 78 + n*11}}
+  return {x: INTRO_PX, y: INTRO_PY, w: INTRO_PW, h: 88 + n*11}}   // marco real del panel (8 arriba, 8 abajo) + 4 px de aire + retrato de 56 + 10 + frase
 /* texto que se escribe letra por letra: arranca rapido y deja la frase entera
    antes de que se cierre el cartel */
 function introTyped(len, t, dur) {
@@ -218,7 +220,8 @@ function introTyped(len, t, dur) {
    escribe mas despacio que en los otros jefes. */
 function secretLayout() {
   const oy = Math.round((H - 320) * .35);    // en pantallas altas el bloque baja
-  return {labY: 24 + Math.round(oy * .2), portY: 32 + oy, nameY: 170 + oy, lineY: 194 + oy}}
+  const portY = 34 + oy;                    // 10 px de aire entre el rotulo, el retrato, el nombre y la frase
+  return {labY: portY - 10, portY, nameY: portY + KAN_W + 30, lineY: portY + KAN_W + 46.5}}
 function drawSecretIntro() {
   const t = intro.t, L = secretLayout();
   x.fillStyle = 'rgba(4,2,6,'+(Math.min(1, t/.55)*.97)+')';
@@ -235,8 +238,9 @@ function drawSecretIntro() {
   q.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = q;
   x.fillRect(bx - 40, by - 40, KAN_W + 80, KAN_W + 80);
+  const R = kanRetratos();
   x.globalAlpha = Math.min(1, (t-.75)/.5);
-  x.drawImage(KAN_SIL, bx, by);               // silueta negra
+  x.drawImage(R.sil, bx, by, KAN_W, KAN_W);   // silueta negra
   x.globalAlpha = 1;
   const rv = Math.max(0, Math.min(1, (t - 1.9)/1.5));
   if(rv > 0) {
@@ -245,7 +249,7 @@ function drawSecretIntro() {
     x.beginPath();
     x.arc(cx, cy, r, 0, 7);
     x.clip();
-    x.drawImage(KAN_RED, bx, by);             // revelado con luz roja
+    x.drawImage(R.red, bx, by, KAN_W, KAN_W); // revelado con luz roja
     x.restore();
     x.strokeStyle = 'rgba(255,140,100,.9)';
     x.lineWidth = 1;
@@ -268,16 +272,12 @@ function drawIntro() {
   const D = PILOT[intro.k], dur = intro.fast ? INTRO_SHOW*.5: INTRO_SHOW;
   const u = Math.min(1, intro.t/.35), r = introRect(), Y = r.y-(1-u)*20;
   x.globalAlpha = Math.min(1, u*1.4);
-  x.fillStyle = 'rgba(8,10,26,.93)';
-  x.fillRect(r.x, Y, r.w, r.h);
-  x.strokeStyle = '#feae34';
-  x.lineWidth = 1;
-  x.strokeRect(r.x+.5, Y+.5, r.w-1, r.h-1);
-  x.strokeStyle = '#a22633';
-  x.strokeRect(r.x+2.5, Y+2.5, r.w-5, r.h-5);
-  x.drawImage(PORT[intro.k], r.x+8, Y+8, 56, 56);
-  tx(D.ship, r.x+72, Y+26, '#feae34', 8, 'left');
-  tx('PILOTO '+D.pilot, r.x+72, Y+40, '#9ccc65', 8, 'left');
+  panelArte(r.x, Y, r.w, r.h);              // panel en pixel art de la maqueta (9 partes, marco real de panel.png)
+  const RX = r.x+PANEL_BORDE.izq+4, RY = Y+PANEL_BORDE.sup+4;        // retrato con 4 px de aire contra el marco
+  x.drawImage(UI['retrato-'+intro.k] || PORT[intro.k], RX, RY, 56, 56);
+  const cx = RX+60+(r.w-PANEL_BORDE.der-(RX-r.x)-60)/2;               // centro del espacio a la derecha del retrato
+  tx(D.ship, cx, RY+25, '#feae34', 8);                                // titulo y nombre centrados en su espacio, a 11 px
+  tx('PILOTO '+D.pilot, cx, RY+36, '#9ccc65', 8);
   const s = D.line.slice(0, introTyped(D.line.length, intro.t, dur));
-  wrapTx(s, INTRO_CPL).forEach((l, i) => tx(l, W/2, Y+76+i*11, '#fff', 8));
+  wrapTx(s, INTRO_CPL).forEach((l, i) => tx(l, W/2, RY+73+i*11, '#fff', 8));   // 10 px bajo el retrato, 4 px contra el marco
   x.globalAlpha = 1}

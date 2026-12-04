@@ -1,5 +1,5 @@
 /* tools/franjas.mjs
-   Verifica las franjas del HUD: el canvas es franja superior (HTOP 44) + area
+   Verifica las franjas del HUD: el canvas es franja superior (HTOP 29) + area
    de juego (W x H) + franja inferior (HBOT 27) y el mundo va recortado al area
    de juego: ningun enemigo, bala, item ni efecto fuera del area pinta las
    franjas (prueba por pixeles). Verifica tambien que los items caen y se

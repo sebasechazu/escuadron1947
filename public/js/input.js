@@ -5,6 +5,7 @@
 const K = {}, KP = {};
 let touchMode = matchMedia('(pointer:coarse)').matches, tp = null, tdx = 0;
 addEventListener('keydown', e => {
+  if(e.target && e.target.tagName == 'INPUT')return;   // escribiendo el nombre: el juego no reacciona (ni KP)
   const k = e.code;
   touchMode = false;
   if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k))e.preventDefault();
@@ -42,6 +43,7 @@ function hitFin(X, Y) {
     if(X >= b.x-m && X <= b.x+b.w+m && Y >= b.y-m && Y <= b.y+b.h+m)return i}
   return -1}
 let tBtn = null;                       // boton tactil pulsado (feedback de pulsacion)
+let finTap = 0;                        // COMPARTIR tocado: se ejecuta en pointerup (navigator.share exige activacion de usuario)
 /* Una sola accion tactil: RIZO + BOMBA (esquina inferior derecha, la mas comoda
    para el pulgar). Radio 22 -> zona tactil de 84 px CSS (el minimo pedido es 52). */
 const TB = {get act() {               // los botones son translucidos y van SOBRE el area de juego
@@ -91,6 +93,10 @@ cv.addEventListener('pointerdown', e => {
   if(st == 'over'||st == 'final'||st == 'win'||st == 'kdwin'||st == 'kdlose') {   // pantallas finales
     const b = hitFin(X, Y);
     if(b >= 0) {
+      if(st != 'over' && b == 0) {      // COMPARTIR espera al pointerup: en tactil pointerdown no da activacion de usuario
+        finTap = 1;
+        finSel = 0;
+        return}
       if(st == 'over') {
         if(b == 0)continuar();
         else terminar()} else accionFinal(b);
@@ -133,9 +139,15 @@ cv.addEventListener('pointermove', e => {
 );
 const tEnd = e => {
   if(tp&&e.pointerId === tp.id)tp = null};
-addEventListener('pointerup', () => {tBtn = null});
-addEventListener('pointercancel', () => {tBtn = null});
-cv.addEventListener('pointerup', tEnd);
+const finUp = e => {                   // COMPARTIR corre aqui, dentro del gesto (pointerup si da activacion de usuario)
+  if(finTap) {
+    finTap = 0;
+    const [X, Y] = lp(e);
+    if(hitFin(X, Y) == 0)accionFinal(0)}
+  tEnd(e)};
+addEventListener('pointerup', () => {tBtn = null; finTap = 0});
+addEventListener('pointercancel', () => {tBtn = null; finTap = 0});
+cv.addEventListener('pointerup', finUp);
 cv.addEventListener('pointercancel', tEnd);
 document.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
 /* ---------- dibujo de botones ---------- */

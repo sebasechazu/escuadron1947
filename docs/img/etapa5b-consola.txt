@@ -1,0 +1,62 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x14c001f4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+OK    | N1: 0 destellos ni anillos sobre tierra en 60 s (1800 cuadros) | destellos=3246 anillos=0 sobre tierra=0
+OK    | N1: el efecto no patina con el scroll (desvio maximo <= 1 logico) | desvio maximo=0.2 px logicos
+OK    | N1: el agua se dibuja en la capa | destellos=3246 anillos=0 sprites de agua en el ultimo cuadro=52
+[warning] [.WebGL-0x14c001f4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.
+[log] [song] ARCHIPIELAGO
+OK    | N2: 0 destellos ni anillos sobre tierra en 60 s (1800 cuadros) | destellos=3094 anillos=0 sobre tierra=0
+OK    | N2: el efecto no patina con el scroll (desvio maximo <= 1 logico) | desvio maximo=0.2 px logicos
+OK    | N2: el agua se dibuja en la capa | destellos=3094 anillos=0 sprites de agua en el ultimo cuadro=42
+[warning] [.WebGL-0x14c001f4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] COSTA EN LLAMAS
+OK    | N3: 0 destellos ni anillos sobre tierra en 60 s (1800 cuadros) | destellos=2272 anillos=0 sobre tierra=0
+OK    | N3: el efecto no patina con el scroll (desvio maximo <= 1 logico) | desvio maximo=0.2 px logicos
+OK    | N3: el agua se dibuja en la capa | destellos=2272 anillos=0 sprites de agua en el ultimo cuadro=35
+[warning] [.WebGL-0x14c001f4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] TORMENTA NOCTURNA
+OK    | N4: 0 destellos ni anillos sobre tierra en 60 s (1800 cuadros) | destellos=292 anillos=1507 sobre tierra=0
+OK    | N4: el efecto no patina con el scroll (desvio maximo <= 1 logico) | desvio maximo=0.2 px logicos
+OK    | N4: el agua se dibuja en la capa | destellos=292 anillos=1507 sprites de agua en el ultimo cuadro=126
+[warning] [.WebGL-0x14c001f4200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[log] [song] LA GRAN FLOTA
+OK    | N5: 0 destellos ni anillos sobre tierra en 60 s (1800 cuadros) | destellos=1306 anillos=0 sobre tierra=0
+OK    | N5: el efecto no patina con el scroll (desvio maximo <= 1 logico) | desvio maximo=0.2 px logicos
+OK    | N5: el agua se dibuja en la capa | destellos=1306 anillos=0 sprites de agua en el ultimo cuadro=14
+OK    | 0 errores de consola con el agua prendida | ninguno
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+OK    | BAJOS (?fx=bajos): no hay capa ni efectos de agua | {"on":false,"capa":false,"pixi":"undefined","destellos":0,"anillos":0,"vivos":0,"sprites":0,"scroll":180}
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+OK    | sin WebGL (?fx=altos): no hay capa ni efectos de agua | {"on":false,"capa":false,"pixi":"undefined","destellos":0,"anillos":0,"vivos":0,"sprites":0,"scroll":180}
+OK    | 0 errores de consola en BAJOS y sin WebGL | ninguno
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[warning] [.WebGL-0x40c4009ce600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.
+[warning] [.WebGL-0x40c4009ce600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.
+[log] [song] MAR DEL CORAL
+[log] [song] COSTA EN LLAMAS
+[log] [song] MAR DEL CORAL
+[log] [song] TORMENTA NOCTURNA
+[warning] [.WebGL-0x40c4009ce600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now. (this message will no longer repeat)
+[log] [song] MAR DEL CORAL
+OK    | el jefe lleva reflejo en la capa | {"filas":110,"sprites":46,"y":70.4543213993601,"h":110}
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | las estelas sueltan particulas | {"barco":{"x":88,"y":162},"destructor":{"x":176,"y":159},"particulas":31,"sprites":34}
+[log] [song] PUERTO EN CALMA
+[log] [song] COSTA EN LLAMAS
+[log] [song] COSTA EN LLAMAS
+[log] [song] COSTA EN LLAMAS
+[log] [song] COSTA EN LLAMAS
+OK    | ALTOS no peor de +30 % que BAJOS: escritorio 1280x800 | BAJOS=4.07 ms, ALTOS=3.75 ms, delta=-7.9 %
+[log] [song] PUERTO EN CALMA
+[log] [song] COSTA EN LLAMAS
+[log] [song] COSTA EN LLAMAS
+[log] [song] COSTA EN LLAMAS
+[log] [song] COSTA EN LLAMAS
+OK    | ALTOS no peor de +30 % que BAJOS: escritorio con CPU x4 | BAJOS=25.93 ms, ALTOS=25.94 ms, delta=0.0 %
+OK    | sin errores de consola

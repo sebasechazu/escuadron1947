@@ -11,12 +11,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070912;color:#e8ecf5;
 #stage:fullscreen{background:#000}
 canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 3px #12172b,0 0 0 6px #2b3560,0 0 0 9px #12172b,0 24px 80px #000}
 #stage:fullscreen canvas{box-shadow:none}
+/* capa de efectos (PixiJS): encima del juego, del mismo tamano, sin recibir toques */
+#fx{position:absolute;z-index:2;pointer-events:none;box-shadow:none}
 #bar{position:fixed;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:center;gap:14px;font-size:8px;color:#8fa0c8;flex-wrap:wrap;padding:0 8px}
 #stage:fullscreen #bar{display:none}
 #inst{font:inherit;font-size:8px;color:#14101e;background:#feae34;border:0;border-bottom:3px solid #f77622;padding:8px 12px;cursor:pointer;min-height:32px}
 #inst[hidden]{display:none}
 #fs{font:inherit;font-size:8px;color:#fff;background:#e43b44;border:0;border-bottom:3px solid #a22633;padding:8px 12px;cursor:pointer;min-height:32px}
 #fs:focus-visible{outline:2px solid #feae34;outline-offset:2px}
+/* campo de nombre del ranking: input real sobre el canvas (teclado del celular o de la PC) */
+#rkn{position:fixed;z-index:5;margin:0;padding:0 6px;border:2px solid #feae34;background:rgba(8,10,26,.92);color:#fff;font:16px/1 'Press Start 2P',ui-monospace,monospace;text-align:center;letter-spacing:2px;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation;animation:rkn-blink 1s steps(2,end) infinite}
+#rkn:focus{animation:none;border-color:#fff;background:rgba(8,10,26,.98)}
+@keyframes rkn-blink{50%{border-color:#5a6488}}
 /* aviso de nueva version (service worker) */
 #pwa-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:50;max-width:86vw;padding:12px 14px;text-align:center;font-size:10px;line-height:1.8;color:#ffe478;background:rgba(8,10,26,.94);border:2px solid #feae34;box-shadow:0 0 0 2px #14101e,0 10px 30px #000;cursor:pointer;animation:pwa-blink 1.2s steps(2,end) infinite}
 #pwa-toast b{color:#fff}

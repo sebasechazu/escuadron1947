@@ -8,7 +8,7 @@
    Levanta dos servers locales: el juego (public/) y el Worker (worker/index.js
    con D1 imitado por node:sqlite). Usa Playwright (el juego no lo usa).
 
-   Uso:  node tools/ranking.mjs
+   Uso:  node tools/ranking.mjs [--fx=altos|bajos]   (fuerza la capa de efectos)
 */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +25,8 @@ const { handle } = await import(pathToFileURL(path.join(ROOT, 'worker/index.js')
 const P_JUEGO = 5081, P_RANK = 5082;      // 5070 esta ocupado: no se toca
 const JUEGO = 'http://localhost:' + P_JUEGO + '/';
 const RANK = 'http://localhost:' + P_RANK;
+const FX_ARG = (process.argv.find(a => /^--fx=(altos|bajos)$/.test(a)) || '').slice(5);   // --fx=altos|bajos: fuerza la capa de efectos en todas las paginas
+const FXQ = FX_ARG ? '&fx=' + FX_ARG: '';
 const OUT = path.join(ROOT, 'docs/img');
 fs.mkdirSync(OUT, {recursive: true});
 
@@ -91,7 +93,7 @@ const enganchar = p => {
 const ctx = await browser.newContext({viewport: {width: 1280, height: 800}, deviceScaleFactor: 1});
 const page = await ctx.newPage();
 enganchar(page);
-await page.goto(JUEGO + '?ranking=' + RANK, {waitUntil: 'load'});
+await page.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
 await page.waitForTimeout(1200);
 
 const items = await page.evaluate(() => items());
@@ -139,57 +141,95 @@ for(let i = 0; i < 5; i++) {
 await page.evaluate(() => { score = 400000; st = 'final'; finSel = 2;});
 await page.keyboard.press('Enter');                 // RANKING
 await page.waitForTimeout(900);
-const st2 = await page.evaluate(() => ({sub: rkSub, slots: rkSlots.slice(), cursor: rkCursor}));
-ok(st2.sub == 'nombre', 'con puntaje de top 10 se pide el nombre', JSON.stringify(st2));
+const st2 = await page.evaluate(() => ({sub: rkSub, campo: !rkInput.hidden, foco: document.activeElement == rkInput}));
+ok(st2.sub == 'nombre' && st2.campo, 'con puntaje de top 10 se pide el nombre y aparece el campo', JSON.stringify(st2));
+ok(st2.foco, 'en PC el campo toma el foco al aparecer', JSON.stringify(st2));
 
-/* teclado */
-await page.keyboard.press('ArrowDown');
-await page.waitForTimeout(200);
-const st3 = await page.evaluate(() => rkSlots.slice());
-ok(st3[0] != st2.slots[0], 'con el teclado se cambia la letra', st2.slots[0] + ' -> ' + st3[0]);
-await page.keyboard.press('ArrowRight');
-await page.waitForTimeout(150);
-const cur = await page.evaluate(() => rkCursor);
-ok(cur == 1, 'con el teclado se mueve el cursor', cur);
-await page.evaluate(() => { rkSlots = ['S','E','B','A','S']; rkCursor = 0;});
-await page.locator('#g').screenshot({path: path.join(OUT, 'ranking-nombre.png')});
+/* teclado: se escribe directo en el campo */
+await page.keyboard.type('sebas 9!');
+const v2 = await page.evaluate(() => rkInput.value);
+ok(v2 == 'SEBAS', 'escribir "sebas 9!" deja SEBAS (mayusculas, sin simbolos, hasta 5)', v2);
+
+/* con el foco en el campo el juego no reacciona a las teclas */
+const estadoJuego = () => page.evaluate(() => ({st, sub: rkSub, valor: rkInput.value, K: Object.keys(K).filter(k => K[k]).join()}));
+const teclas = [];
+for(const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyP']) {
+  await page.keyboard.down(k);
+  await page.waitForTimeout(70);
+  teclas.push(k + '=' + JSON.stringify(await estadoJuego()));
+  await page.keyboard.up(k)}
+ok(teclas.every(t => /"K":""/.test(t) && t.includes('"sub":"nombre"') && t.includes('"valor":"SEBAS"')),
+  'con el foco en el campo, W/A/S/D/Espacio/P no llegan al juego', teclas.join(' '));
+
+/* Escape cancela: vuelve a la pantalla final, el campo se oculta y el foco vuelve al canvas */
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+const esc = await page.evaluate(() => ({st, campo: rkInput.hidden, foco: document.activeElement == cv}));
+ok(esc.st == 'final' && esc.campo && esc.foco, 'Escape cancela: vuelve a la pantalla final y el campo queda oculto', JSON.stringify(esc));
+
+/* se vuelve a abrir y se acepta con Enter (el /submit se demora para ver el GUARDANDO...) */
+await page.evaluate(() => {
+  const real = rkFetch;
+  rkFetch = async (ruta, cuerpo) => {
+    if(ruta == '/submit')await new Promise(r => setTimeout(r, 700));
+    return real(ruta, cuerpo)};
+  rkAbrir()});
+await page.waitForTimeout(900);
+await page.keyboard.type('sebas 9!');
+await page.keyboard.press('Enter');                 // ACEPTAR
+await page.waitForTimeout(120);
+const guard = await page.evaluate(() => ({sub: rkSub, aviso: rkAviso, cargando: rkCargando}));
+ok(guard.sub == 'top' && guard.aviso == 'GUARDANDO...' && guard.cargando == 1,
+  'al aceptar se muestra GUARDANDO... y la tabla todavia no se pide', JSON.stringify(guard));
 
 /* toque: el mismo selector en movil */
 const mctx = await browser.newContext({viewport: {width: 375, height: 812}, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
 const mp = await mctx.newPage();
 enganchar(mp);
-await mp.goto(JUEGO + '?ranking=' + RANK, {waitUntil: 'load'});
+await mp.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
 await mp.waitForTimeout(1000);
 await mp.evaluate(() => { score = 400000; st = 'final'; finSel = 2;});
 await mp.waitForTimeout(300);
 await mp.evaluate(() => { rkAbrir();});
 await mp.waitForTimeout(1000);
-const mst = await page.evaluate(() => 0).catch(() => 0);
-const msub = await mp.evaluate(() => rkSub);
-ok(msub == 'nombre', 'en movil tambien se pide el nombre', msub);
-const antes = await mp.evaluate(() => rkSlots.slice());
+const msub = await mp.evaluate(() => ({sub: rkSub, campo: !rkInput.hidden, foco: document.activeElement == rkInput}));
+ok(msub.sub == 'nombre' && msub.campo, 'en movil tambien se pide el nombre y aparece el campo', JSON.stringify(msub));
+ok(!msub.foco, 'en tactil el campo no toma el foco solo: el teclado se abre al tocarlo', JSON.stringify(msub));
+await mp.screenshot({path: path.join(OUT, 'nombre-movil.png')});
 const punto = async (lx, ly) => await mp.evaluate(([lx, ly]) => {   // ly dentro del area de juego
   const r = cv.getBoundingClientRect();
   return {x: r.left + lx/W*r.width, y: r.top + (ly+HTOP)/CT()*r.height};}, [lx, ly]);
-let p = await punto(223, 92);                       // boton DER del cursor
+const campo = await mp.evaluate(() => {             // el input real, en px CSS
+  const r = rkInput.getBoundingClientRect();
+  return {w: +r.width.toFixed(1), h: +r.height.toFixed(1), fs: parseFloat(getComputedStyle(rkInput).fontSize), max: rkInput.maxLength}});
+ok(campo.max == 5 && campo.fs >= 16, 'el campo tiene maxlength 5 y fuente de 16 px o mas', JSON.stringify(campo));
+const campoLog = await mp.evaluate(() => ({x: RK_CAMPO.x + RK_CAMPO.w/2, y: RK_CAMPO.y + RK_CAMPO.h/2}));   // centro del campo, en logicos
+let p = await punto(campoLog.x, campoLog.y);
 await mp.touchscreen.tap(p.x, p.y);
-await mp.waitForTimeout(250);
-const mcur = await mp.evaluate(() => rkCursor);
-ok(mcur == 1, 'con el dedo se mueve el cursor', mcur);
-p = await punto(161, 143);                          // boton SIG (letra siguiente)
+await mp.waitForTimeout(300);
+const mtap = await mp.evaluate(() => ({st, sub: rkSub, enviado: rkEnviado, foco: document.activeElement == rkInput}));
+ok(mtap.st == 'rank' && mtap.sub == 'nombre' && mtap.enviado == 0, 'tocar el campo no dispara ACEPTAR ni CANCELAR', JSON.stringify(mtap));
+ok(mtap.foco, 'al tocar el campo toma el foco (se abre el teclado)', JSON.stringify(mtap));
+await mp.keyboard.type('sebas 9!');
+const mv = await mp.evaluate(() => rkInput.value);
+ok(mv == 'SEBAS', 'en movil escribir "sebas 9!" deja SEBAS', mv);
+const canLog = await mp.evaluate(() => { const b = RK_BTN.find(b => b.a == 'no'); return {x: b.x + b.w/2, y: b.y + b.h/2}; });   // boton CANCELAR
+p = await punto(canLog.x, canLog.y);
 await mp.touchscreen.tap(p.x, p.y);
-await mp.waitForTimeout(250);
-const mletra = await mp.evaluate(() => rkSlots[1]);
-ok(mletra != antes[1], 'con el dedo se cambia la letra', antes[1] + ' -> ' + mletra);
+await mp.waitForTimeout(300);
+const mcan = await mp.evaluate(() => ({st, campo: rkInput.hidden}));
+ok(mcan.st == 'final' && mcan.campo, 'CANCELAR vuelve a la pantalla final y oculta el campo', JSON.stringify(mcan));
 
 /* ================= 4. enviar y ver la tabla ================= */
-await page.evaluate(() => { rkSlots = ['S','E','B','A','S']; rkCursor = 0;});
-await page.keyboard.press('Enter');                 // ACEPTAR
 await page.waitForTimeout(1500);
-const st3b = await page.evaluate(() => ({sub: rkSub, aviso: rkAviso, top: rkTop}));
+const st3b = await page.evaluate(() => ({st, sub: rkSub, aviso: rkAviso, top: rkTop, campo: rkInput.hidden, nuevo: rkNuevo}));
 ok(st3b.aviso == 'GUARDADO', 'el nombre se guarda en el servidor', JSON.stringify({aviso: st3b.aviso}));
+ok(st3b.st == 'rank' && st3b.sub == 'top' && st3b.campo,
+  'la tabla se refresca sin salir de la pantalla y el campo queda oculto', JSON.stringify({st: st3b.st, sub: st3b.sub, campo: st3b.campo}));
 ok(st3b.top && st3b.top[0].nombre == 'SEBAS' && st3b.top[0].puntos == 400000,
-  'el puntaje nuevo aparece primero en la tabla', JSON.stringify(st3b.top && st3b.top[0]));
+  'la tabla ya trae el nombre nuevo (SEBAS primero)', JSON.stringify(st3b.top && st3b.top[0]));
+ok(st3b.nuevo == 'SEBAS|400000', 'la fila recien guardada queda marcada para resaltarse', st3b.nuevo);
+await page.locator('#g').screenshot({path: path.join(OUT, 'nombre-guardado.png')});
 const filas = db.prepare('SELECT nombre, puntos FROM scores WHERE nombre = ?').all('SEBAS');
 ok(filas.length == 1 && filas[0].puntos == 400000, 'en la base hay una sola fila con ese nombre', JSON.stringify(filas));
 
@@ -199,7 +239,7 @@ const np = await nctx.newPage();
 const logsSinRed = [];
 np.on('console', m => logsSinRed.push('[' + m.type() + '] ' + m.text()));
 np.on('pageerror', e => logsSinRed.push('[pageerror] ' + (e && e.message)));
-await np.goto(JUEGO + '?ranking=http://localhost:5099', {waitUntil: 'load'});
+await np.goto(JUEGO + '?ranking=http://localhost:5099' + FXQ, {waitUntil: 'load'});
 await np.waitForTimeout(900);
 await np.evaluate(() => rkAbrir());
 await np.waitForTimeout(2500);
@@ -212,7 +252,7 @@ const pctx = await browser.newContext({viewport: {width: 1280, height: 800}});
 const pp = await pctx.newPage();
 enganchar(pp);
 const antesP = pedidos.length;
-await pp.goto(JUEGO + '?kaneda&ranking=' + RANK, {waitUntil: 'load'});
+await pp.goto(JUEGO + '?kaneda&ranking=' + RANK + FXQ, {waitUntil: 'load'});
 await pp.waitForTimeout(1000);
 await pp.keyboard.press('Enter');                   // arranca el duelo de practica
 await pp.waitForTimeout(2500);
@@ -229,7 +269,7 @@ ok(prac.hay === false, 'en practica el ranking no esta disponible', JSON.stringi
 const sctx = await browser.newContext({viewport: {width: 400, height: 336}, deviceScaleFactor: 1});
 const sp = await sctx.newPage();
 enganchar(sp);
-await sp.goto(JUEGO + '?ranking=' + RANK, {waitUntil: 'load'});
+await sp.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
 await sp.waitForTimeout(900);
 await sp.evaluate(() => rkAbrir());
 await sp.waitForTimeout(900);
@@ -243,7 +283,7 @@ await sp.locator('#g').screenshot({path: path.join(OUT, 'ranking-h320.png')});
   const c8 = await browser.newContext({viewport: {width: 1280, height: 800}});
   const p8 = await c8.newPage();
   enganchar(p8);
-  await p8.goto(JUEGO + '?ranking=' + RANK, {waitUntil: 'load'});
+  await p8.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
   await p8.waitForTimeout(1000);
   await p8.evaluate(() => newGame());
   await p8.waitForTimeout(700);
@@ -273,7 +313,7 @@ await sp.locator('#g').screenshot({path: path.join(OUT, 'ranking-h320.png')});
   const c9 = await browser.newContext({viewport: {width: 1280, height: 800}});
   const p9 = await c9.newPage();
   enganchar(p9);
-  await p9.goto(JUEGO + '?ranking=' + RANK, {waitUntil: 'load'});
+  await p9.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
   await p9.waitForTimeout(1000);
   await p9.evaluate(() => {              // el /start queda en vuelo (respuesta lenta)
     window.rkReal = rkFetch;
@@ -304,7 +344,7 @@ await sp.locator('#g').screenshot({path: path.join(OUT, 'ranking-h320.png')});
   const c10 = await browser.newContext({viewport: {width: 1280, height: 800}});
   const p10 = await c10.newPage();
   enganchar(p10);
-  await p10.goto(JUEGO + '?ranking=' + RANK, {waitUntil: 'load'});
+  await p10.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
   await p10.waitForTimeout(1000);
   await p10.evaluate(() => newGame());
   await p10.waitForTimeout(700);
@@ -319,8 +359,11 @@ await sp.locator('#g').screenshot({path: path.join(OUT, 'ranking-h320.png')});
   const a1 = await p10.evaluate(() => ({st, sub: rkSub, enviado: rkEnviado}));
   ok(a1.st == 'rank' && a1.sub == 'nombre', 'en la pantalla final se abre sola la carga del nombre', JSON.stringify(a1));
   ok(a1.enviado == 0, 'el disparo apretado no confirma el nombre', a1.enviado);
+  const a1b = await p10.evaluate(() => ({valor: rkInput.value, foco: document.activeElement == rkInput}));
+  ok(a1b.valor == '' && a1b.foco, 'el disparo apretado no escribe en el campo (y el campo tiene el foco)', JSON.stringify(a1b));
   await p10.keyboard.up('Space');
   await p10.waitForTimeout(200);
+  await p10.keyboard.type('sebas');       // el nombre se escribe en el campo
   await p10.keyboard.press('Enter');     // pulsacion nueva
   await p10.waitForTimeout(1500);
   const a2 = await p10.evaluate(() => ({sub: rkSub, enviado: rkEnviado, aviso: rkAviso}));
@@ -339,7 +382,7 @@ await sp.locator('#g').screenshot({path: path.join(OUT, 'ranking-h320.png')});
   const c11 = await browser.newContext({viewport: {width: 1280, height: 800}});
   const p11 = await c11.newPage();
   enganchar(p11);
-  await p11.goto(JUEGO + '?ranking=' + RANK, {waitUntil: 'load'});
+  await p11.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
   await p11.waitForTimeout(1000);
   await p11.evaluate(() => rkAbrir());
   await p11.waitForTimeout(900);
@@ -355,6 +398,31 @@ await sp.locator('#g').screenshot({path: path.join(OUT, 'ranking-h320.png')});
   const line = await p11.evaluate(() => RK_ZONA);
   ok(line >= med.boton.der, 'la linea del titulo arranca despues del boton de sonido', line);
   await p11.locator('#g').screenshot({path: path.join(OUT, 'ranking-tabla.png')});
+}
+
+/* ================= 12. el envio falla: se muestra el error y la tabla igual ================= */
+{
+  const c12 = await browser.newContext({viewport: {width: 1280, height: 800}});
+  const p12 = await c12.newPage();
+  enganchar(p12);
+  await p12.goto(JUEGO + '?ranking=' + RANK + FXQ, {waitUntil: 'load'});
+  await p12.waitForTimeout(1000);
+  await p12.evaluate(() => newGame());
+  await p12.waitForTimeout(700);
+  await p12.evaluate(() => {
+    const real = rkFetch;
+    rkFetch = async (ruta, cuerpo) => ruta == '/submit' ? {ok: false, status: 400, data: {error: 'no'}}: real(ruta, cuerpo);
+    score = 400000; st = 'final'; finSel = 2;
+  });
+  await p12.keyboard.press('Enter');                 // RANKING
+  await p12.waitForTimeout(900);
+  await p12.keyboard.type('sebas');
+  await p12.keyboard.press('Enter');                 // ACEPTAR
+  await p12.waitForTimeout(1200);
+  const e12 = await p12.evaluate(() => ({st, sub: rkSub, aviso: rkAviso, filas: rkTop ? rkTop.length: 0}));
+  ok(e12.st == 'rank' && e12.sub == 'top' && e12.aviso == 'NO SE PUDO GUARDAR' && e12.filas == 10,
+    'si el envio falla se muestra el error y la tabla igual', JSON.stringify(e12));
+  await c12.close();
 }
 
 /* ---------- cierre ---------- */

@@ -150,9 +150,13 @@ function shareCanvas(o) {
       g.fillText(s, X+4-i*2, Y+4-i*2)}
     g.fillStyle = '#fff';
     g.fillText(s, X, Y);
-    T.push({b: 'titulo', s})};
-  tit('ESCUADRON', 540, 118, 62);
-  tit('1947', 540, 272, 148);
+    if(!T.some(t => t.b == 'titulo'))T.push({b: 'titulo', s: 'ESCUADRON 1947'})};
+  if(typeof UI != 'undefined' && UI.emblema) {        // emblema del logo, una sola vez, arriba del titulo
+    g.imageSmoothingEnabled = true;
+    g.drawImage(UI.emblema, 540-130, 16, 260, 97);
+    g.imageSmoothingEnabled = false}
+  tit('ESCUADRON', 540, 168, 48);
+  tit('1947', 540, 290, 110);
 
   /* ---------- puntaje: el protagonista ---------- */
   velo(840, 1500, .82);
@@ -171,12 +175,12 @@ function shareCanvas(o) {
     rect(540-w/2, PY-68, w, 6, '#ffe478');
     txt('VENCISTE A KANEDA', 540, PY-30, '#fff', 34, 'center', 'cta')}
   txt('PUNTAJE', 540, PY, '#b8c4e0', 42, 'center', 'label');
-  const sc = String(o.score|0), fs = 230;
+  const sc = String(o.score|0);
+  let fs = 230;
   g.font = F(fs);
-  const k = Math.min(1, 960/(sc.length*fs));
+  while(g.measureText(sc).width > 960 && fs > 40) { fs -= 4; g.font = F(fs); }   // margen >= 40 px por lado: el puntaje nunca se corta
   g.save();
   g.translate(540, PY+230);
-  g.scale(k, 1);
   g.font = F(fs);
   g.textAlign = 'center';
   g.fillStyle = '#14101e';
@@ -277,19 +281,26 @@ async function copiarEnlace(u) {
     document.execCommand('copy');
     ta.remove();
     return true} catch(e) { return false}}
-function compartirPuntaje() {
-  const o = shareOpts(), url = SHARE_URL(), texto = shareText(o.score);
-  finMsg = '';
-  let file = null;
+let shareFile = null, shareClave = '';
+function sharePreparar() {             // deja el PNG del poster listo en memoria (al entrar a la pantalla final)
+  const o = shareOpts(), k = JSON.stringify(o);
+  if(shareFile && k == shareClave)return shareFile;
+  shareClave = k;
+  shareFile = null;
   try {
     const c = shareCanvas(o);
-    file = new File([dataURLtoBlob(c.toDataURL('image/png'))], 'escuadron1947.png', {type: 'image/png'})} catch(e) {}
+    shareFile = new File([dataURLtoBlob(c.toDataURL('image/png'))], 'escuadron1947.png', {type: 'image/png'})} catch(e) {}
+  return shareFile}
+async function compartirPuntaje() {     // se llama dentro del gesto (pointerup / tecla): navigator.share necesita activacion
+  const o = shareOpts(), url = SHARE_URL(), texto = shareText(o.score);
+  finMsg = '';
+  const file = sharePreparar();         // ya esta generado: share se llama de inmediato, sin trabajo previo
   if(file && navigator.canShare && navigator.canShare({files: [file]})) {
     try {
-      navigator.share({files: [file], title: 'Escuadrón 1947', text: texto});
+      await navigator.share({files: [file], title: 'Escuadrón 1947', text: texto});
       finMsg = 'COMPARTIDO';
       return 'share'} catch(e) {
-      if(e && e.name == 'AbortError') {
+      if(e && e.name == 'AbortError') {  // el usuario cerro el dialogo: no se cae al plan B
         finMsg = 'CANCELADO';
         return 'abort'}}}
   try {

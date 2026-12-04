@@ -1,0 +1,73 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x265c00997600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+OK    | cargada con su tamano: emblema | 512x192
+OK    | cargada con su tamano: panel | 800x800
+OK    | marcos del HUD por partes y panel de 9 trozos del tamano logico pedido | 256x29 | 256x27 | 736x408
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x56040040b800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0xd4c00d70a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x3d9c009ca400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | sin texto solapado, cortado ni sobre marco @375: titulo | 2 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: menu | 4 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: opts | 5 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: ctrl | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: pausa | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego-b1 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego-b2 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego-b3 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego-b4 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego-b5 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego-fase | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: juego-furia | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: over | 18 textos
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | sin texto solapado, cortado ni sobre marco @411: titulo | 2 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: menu | 4 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: opts | 5 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: ctrl | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: pausa | 15 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego-b1 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego-b2 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego-b3 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego-b4 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego-b5 | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego-fase | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: juego-furia | 11 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: over | 18 textos
+[log] [song] MAR DEL CORAL
+OK    | ms por frame no empeora mas de un 20 % respecto de la etapa 3: N1: 20 enemigos + 100 balas | antes=13.069 ms, despues=13.907 ms, delta=6.4 %
+[log] [song] COSTA EN LLAMAS
+OK    | ms por frame no empeora mas de un 20 % respecto de la etapa 3: N3: 20 enemigos + 100 balas (costa) | antes=18.942 ms, despues=20.31 ms, delta=7.2 %
+OK    | sin errores de consola

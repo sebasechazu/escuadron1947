@@ -1,4 +1,8 @@
 [log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x517c03bc7c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x517c03bc7c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x517c03bc7c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x517c03bc7c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
 [log] [song] MAR DEL CORAL
 OK    | fases de dano correctas (avion) | 0,1,2,3 | HP 18/18 11/11 7/7 2/2
 [log] [song] MAR DEL CORAL

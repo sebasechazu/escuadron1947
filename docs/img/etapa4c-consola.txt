@@ -1,0 +1,51 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x156c0097d200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+OK    | pieza cargada: item-m | 64x64
+OK    | pieza cargada: item-c | 96x96
+OK    | pieza cargada: item-l | 64x64
+OK    | pieza cargada: panel | 800x800
+OK    | pieza cargada: SPI (P/M/C/L) | P,M,C,L
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x1c00d23e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x766c00c4aa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | el poster del juego es 1080x1920 con un solo titulo y un solo puntaje | 1080x1920 titulos=1 puntaje=1
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x4adc00cbd200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] LA GRAN FLOTA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | sin texto solapado, cortado ni sobre marco @375: final | 26 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: win | 29 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: kdwin | 18 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: rank | 36 textos
+OK    | sin texto solapado, cortado ni sobre marco @375: nombre | 5 textos
+OK    | el campo del nombre (#rkn) no toca el marco del panel @375
+OK    | la tabla del ranking muestra las 10 filas @375 | 20 numeros de puesto
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] LA GRAN FLOTA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | sin texto solapado, cortado ni sobre marco @411: final | 26 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: win | 29 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: kdwin | 18 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: rank | 36 textos
+OK    | sin texto solapado, cortado ni sobre marco @411: nombre | 5 textos
+OK    | el campo del nombre (#rkn) no toca el marco del panel @411
+OK    | la tabla del ranking muestra las 10 filas @411 | 20 numeros de puesto
+OK    | sin errores de consola

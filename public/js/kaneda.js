@@ -264,17 +264,14 @@ function drawKaneda() {
 /* ---------- HUD del duelo ---------- */
 function hudDuel() {
   const K = kd;
-  x.fillStyle = STRIP;                      // franja superior opaca
-  x.fillRect(0, 0, W, HTOP);
-  x.fillStyle = 'rgba(254,174,52,.45)';
-  x.fillRect(0, HTOP-1, W, 1);
-  tx('KANEDA', 8, 10, '#ffe478', 8, 'left');
-  tx(pad(score), 8, 20, '#fff', 8, 'left');
+  x.drawImage(marcoHud('sup'), 0, 0, W, HTOP);   // mismo marco por partes del HUD (etapa 4a): la franja ya no es plana
+  tx('KANEDA', 12, 10, '#ffe478', 8, 'left');
+  tx(pad(score), 12, 20, '#fff', 8, 'left');
   const s = Math.max(0, Math.ceil(K.t));
-  tx(String(s), W/2, 20, s <= 10 ? '#e43b44': '#ffe478', 16);   // base 19: el reloj de 16 px entra entero
-  if(K_PRACT)tx('PRACTICA', W-8, 10, '#7ff0ff', 8, 'right');
+  tx(String(s), 125, 20, s <= 10 ? '#e43b44': '#ffe478', 16);   // reloj grande en el pozo central: la tinta queda en 4-18, arriba de la barra
+  if(K_PRACT)tx('PRACTICA', W-12, 10, '#7ff0ff', 8, 'right');
   // barra de vida de Kaneda, a todo el ancho de la franja
-  const bx = 6, bw = W-12, u = Math.max(0, K.hp/K.max);
+  const bx = 10, bw = W-20, u = Math.max(0, K.hp/K.max);
   x.fillStyle = '#14101e';
   x.fillRect(bx, 22, bw, 5);
   x.fillStyle = u > .66 ? '#e43b44': u > .33 ? '#f77622': '#feae34';
@@ -282,7 +279,7 @@ function hudDuel() {
   for(let k = 1;k < 3;k++) {
     const mx = bx+1+(bw-2)*(1-k/3);
     x.fillStyle = '#14101e';
-    x.fillRect(mx, 21, 2, 7);
+    x.fillRect(mx, 21, 2, 6);
     x.fillStyle = '#ffe478';
     x.fillRect(mx, 22, 1, 5)}
   hudBottom();                              // franja inferior: vidas de reserva
@@ -296,16 +293,17 @@ function drawKdEnd() {
   x.fillRect(0, 0, W, H);
   tx(win ? 'VENCISTE A KANEDA': 'KANEDA GANO', W/2, T0+16, win ? '#9ccc65': '#e43b44', win ? 12: 16);
   if(!win)tx('MOTIVO: '+K.reason, W/2, T0+36, '#ffe478', 8);
-  panel(18, T0+46, W-36, 72);
-  tx('PUNTAJE', 30, T0+66, '#b8c4e0', 8, 'left');
-  tx(pad(score), W-30, T0+66, '#9ccc65', 8, 'right');
-  tx(win ? 'BONO': 'CAMPANA', 30, T0+86, '#b8c4e0', 8, 'left');
-  tx(win ? '+'+KD_BONUS: 'SE CONSERVA', W-30, T0+86, '#fff', 8, 'right');
-  tx('TIEMPO', 30, T0+106, '#b8c4e0', 8, 'left');
-  tx(Math.ceil(K.tot)+'s', W-30, T0+106, '#fff', 8, 'right');
-  uiBtn(BX, T0+126, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
-  uiBtn(BX, T0+158, BW, BH, 'REINTENTAR', finSel == 1);
-  uiBtn(BX, T0+190, BW, BH, 'RANKING', finSel == 2, '#7ff0ff');
-  uiBtn(BX, T0+222, BW, BH, 'MENU', finSel == 3);
-  if(K_PRACT)tx('MODO PRACTICA - NO SE GUARDA NADA', W/2, T0+262, '#7ff0ff', 8);
-  else tx((touchMode ? 'TOCA UNA OPCION': 'ENTER · FLECHAS'), W/2, T0+262, '#5a6488', 8)}
+  const PY = T0+44, Y0 = PY + PANEL_BORDE.sup + 11;     // 4 px de aire arriba y abajo contra el marco
+  panelArte(14, PY, W-28, 73);
+  tx('PUNTAJE', 30, Y0, '#b8c4e0', 8, 'left');
+  tx(pad(score), W-30, Y0, '#9ccc65', 8, 'right');
+  tx(win ? 'BONO': 'CAMPANA', 30, Y0+20, '#b8c4e0', 8, 'left');
+  tx(win ? '+'+KD_BONUS: 'SE CONSERVA', W-30, Y0+20, '#fff', 8, 'right');
+  tx('TIEMPO', 30, Y0+40, '#b8c4e0', 8, 'left');
+  tx(Math.ceil(K.tot)+'s', W-30, Y0+40, '#fff', 8, 'right');
+  uiBtn(BX, T0+122, BW, BH, 'COMPARTIR', finSel == 0, '#3fa9e0');
+  uiBtn(BX, T0+154, BW, BH, 'REINTENTAR', finSel == 1);
+  uiBtn(BX, T0+186, BW, BH, 'RANKING', finSel == 2, '#7ff0ff');
+  uiBtn(BX, T0+218, BW, BH, 'MENU', finSel == 3);
+  if(K_PRACT)tx('MODO PRACTICA - NO SE GUARDA NADA', W/2, T0+259, '#7ff0ff', 8);
+  else tx((touchMode ? 'TOCA UNA OPCION': 'ENTER · FLECHAS'), W/2, T0+259, '#5a6488', 8)}   // 6 px de aire bajo el boton MENU

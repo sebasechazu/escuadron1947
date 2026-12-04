@@ -30,7 +30,7 @@ function toggleFS() {
       p&&p.catch(() => {})}
   }
   catch(e) {}}
-stage.addEventListener('click', () => cv.focus());
+stage.addEventListener('click', e => { if(e.target == cv || e.target == stage)cv.focus() });   // tocar el campo de nombre no roba el foco
 const P = {b: '#c8d0dc', c: '#f4f8ff', d: '#7a8698', e: '#4a5568', w: '#3fa9e0', W: '#b8f0ff', r: '#e43b44', R: '#a22633', y: '#feae34', o: '#f77622', g: '#5f9e3a', h: '#9ccc65', k: '#2e5a26', s: '#a8a8b4', t: '#6d6d7a', u: '#3d3d4a', n: '#262b44', q: '#c06ac0', v: '#ffe478'};
 /* ---------- niveles ---------- */
 const LV = [

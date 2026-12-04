@@ -48,23 +48,30 @@ function turret(X, Y, big) {
   x.fillStyle = '#7a7a8a';
   x.fillRect(-.5, 1, 1, big ? 8.5: 6);
   x.restore()}
-function wake(X, Y, w) {
-  x.fillStyle = 'rgba(235,245,255,.6)';
-  for(let i = 0;i<14;i++) {
-    const s = (i*7+T*30)%20;
-    x.fillRect(X-w/2-s*.6+((i*13)%5), Y+s*2, 2, 1);
-    x.fillRect(X+w/2+s*.6-((i*13)%5), Y+s*2, 2, 1)}
-}
+/* estela en pixel art (1 px logico): espuma de proa en la punta de abajo y dos brazos en V
+   que se abren hacia arriba, detras del barco, con huecos que se mueven */
+function wake(X, Y, w, h) {
+  const top = Math.round(Y-h/2), bot = Math.round(Y+h/2), hw = Math.round(w/2)-1, t = Math.floor(T*18);
+  x.fillStyle = '#eef6ff';
+  for(let i = 0;i<12;i++) {                             // V: dos brazos que se abren hacia arriba
+    const s = (i*5+t)%32;
+    if(s > 24||(i+t)%4 == 0)continue;
+    const d = 1+s*.5;
+    x.globalAlpha = Math.max(.3, .9-s*.025);
+    x.fillRect(X-hw-d, top-s, 2, 1);
+    x.fillRect(X+hw+d-2, top-s, 2, 1)}
+  x.globalAlpha = .9;
+  for(let i = 0;i<5;i++) {                              // espuma de proa: un arco quebrado en la punta
+    const k = i-2;
+    x.fillRect(X+k*3-1, bot+1+(i == 2 ? 1: 0), 2, 1);
+    x.fillRect(X+k*4-1, bot-1-Math.abs(k)*2, 2, 1)}
+  x.globalAlpha = 1}
 function drawSea() {
-  const L = LV[lvl], lay = (mult, al, dx) => {
-    const o = hp2((scroll*mult)%64);
-    x.globalAlpha = al;
-    for(let y=-64;y<H;y += 64)for(let X=-64;X<W+64;X += 64)x.drawImage(SEA.hd, X+dx, y+o, 64, 64);
-    x.globalAlpha = 1}
-  ;
-  lay(1, 1, 0);
-  lay(.62, .3, 32);
-  lay(.3, .16, 16);
+  const o = hp2(scroll%SH), o2 = hp2((scroll*1.3)%SH);      // mar prerenderizado de 256x960: se envuelve sin costura
+  x.drawImage(SEA.hd, 0, o-SH, W, SH);
+  x.drawImage(SEA.hd, 0, o, W, SH);
+  x.drawImage(SEA.crest.hd, 0, o2-SH, W, SH);             // oleaje: crestas que se mueven con otro ritmo
+  x.drawImage(SEA.crest.hd, 0, o2, W, SH);
   for(let i = 0;i<28;i++) {
     const X = (i*73.3)%W, Y = ((i*131.7)+scroll)%H, a = Math.sin(T*2.5+i*1.7);
     if(a>.6) {
@@ -113,28 +120,28 @@ function prop(X, Y, k = 1) {
 function pframe() {
   return Math.max(0, Math.min(6, Math.round((pl.bk||0)+3)))}
 function drawPlayer(ps, pc) {
-  const fi = pframe(), bx = 1, rf = (pl.bk||0)/3, ws = 1-Math.abs(rf)*.26;
+  const fi = pframe(), rf = (pl.bk||0)/3, bx = 1-Math.abs(rf)*.26;   // sin arte por inclinacion: el avion se angosta al inclinarse
   x.save();
   x.translate(hp2(pl.x), hp2(pl.y));
   x.scale(ps*bx, ps*pc);
   x.imageSmoothingEnabled = true;
   x.drawImage(pl.flash>0 ? PFW[fi]: PF[fi], -14, -13, 28, 26);
   x.imageSmoothingEnabled = false;
-  prop((-5.5+rf*1.3)*ws, -7.9, .62);
-  prop((5.5+rf*1.3)*ws, -7.9, .62);
+  prop(-5.5+rf*1.3, -7.9, .62);
+  prop(5.5+rf*1.3, -7.9, .62);
   for(const s2 of [-1, 1]) {
-    const ex = (s2*5.5+rf*1.3)*ws, f = .55+Math.sin(T*40+s2)*.25, q = x.createRadialGradient(ex, 3.6, 0, ex, 3.6, 2.2);
+    const ex = s2*5.5+rf*1.3, f = .55+Math.sin(T*40+s2)*.25, q = x.createRadialGradient(ex, 3.6, 0, ex, 3.6, 2.2);
     q.addColorStop(0, 'rgba(255,240,180,'+f+')');
     q.addColorStop(1, 'rgba(255,120,40,0)');
     x.fillStyle = q;
     x.fillRect(ex-2.5, 1.2, 5, 5)}
   const on = Math.floor(T*2.5)%2;
   for(const [s2, c] of [[-1, '255,60,60'], [1, '80,255,120']]) {
-    const a = on?.95: .25, q = x.createRadialGradient(s2*10.9*ws, -.6, 0, s2*10.9*ws, -.6, 2.4);
+    const a = on?.95: .25, q = x.createRadialGradient(s2*10.9, -.6, 0, s2*10.9, -.6, 2.4);
     q.addColorStop(0, 'rgba('+c+','+a+')');
     q.addColorStop(1, 'rgba('+c+',0)');
     x.fillStyle = q;
-    x.fillRect(s2*10.9*ws-2.5, -3, 5, 5)}
+    x.fillRect(s2*10.9-2.5, -3, 5, 5)}
   if(pl.mf>0) {
     const q = x.createRadialGradient(0, -11, 0, 0, -11, 5);
     q.addColorStop(0, '#fff');
@@ -144,8 +151,8 @@ function drawPlayer(ps, pc) {
     x.fillRect(-6, -16, 12, 10)}
   x.restore()}
 function drawBoss(b) {
-  const u = b.dying>0 ? 1-b.dying/DIE: 0, s = b.sea ? 1-u*.15: 1-u*.4, r = b.sea ? 0: u*.5*b.rd, ww = b.spr.width/2, hh = b.spr.height/2;
-  if(b.sea&&!b.dying)wake(b.x, b.y+b.h/2-4, b.w);
+  const u = b.dying>0 ? 1-b.dying/DIE: 0, s = b.sea ? 1-u*.15: 1-u*.4, r = b.sea ? 0: u*.5*b.rd, ww = b.w/2, hh = b.h/2;
+  if(b.sea&&!b.dying)wake(b.x, b.y, b.w, b.h);
   x.save();
   x.translate(hp2(b.x), hp2(b.y));
   x.rotate(r);
@@ -158,7 +165,7 @@ function drawBoss(b) {
     x.globalAlpha = Math.min(.7, u*.9);
     x.drawImage(b.spr.k, -ww, -hh, ww*2, hh*2)}
   x.globalAlpha = 1;
-  if(b.eng&&!b.dying)for(const e of b.eng)prop(e[0], e[1]);
+  if(b.eng&&!b.dying&&!b.spr.arte)for(const e of b.eng)prop(e[0], e[1]);
   x.restore();
   if(b.sea&&!b.dying)for(const q of BT)turret(b.x+q[0], b.y+q[1], 1)}
 function world() {
@@ -182,9 +189,12 @@ function world() {
     x.drawImage(COAST.hd, 0, off, W, CH)}
   for(const o of gr)dimg(o.c, o.x, hp2(o.y));
   for(const e of en)if(e.D.ground&&e.t >= 0&&e.hp>0) {
-    if(e.D.wk)wake(e.x, e.y+e.D.wk, e.spr.width-6);
+    if(e.type != 'aa')wake(e.x, e.y, lw(e.spr), lh(e.spr));
     drawEnemy(e)}
   if(boss&&boss.sea)drawBoss(boss);
+  for(const o of cl)if(!o.hi&&o.c.s) {                 // sombra de las nubes bajas sobre el agua
+    x.globalAlpha = .2;
+    dimg(o.c.s, o.x+8, hp2(o.y)+12)}
   for(const o of cl)if(!o.hi) {
     x.globalAlpha = .88;
     dimg(o.c, o.x, hp2(o.y))}
@@ -224,7 +234,18 @@ function world() {
     const X = hp2(o.x), Y = hp2(o.y), rem = Math.max(0, o.ttl-o.t), last = rem < 2;
     const on = !last || Math.floor((2-rem)/(.09+rem*.17))%2 == 0;   // parpadeo que acelera al caducar
     const cc = o.k == 'P' ? ['#ff8a5a', '#e43b44', '#7a1a24']: o.k == 'C' ? ['#d7bcff', '#7a4bd0', '#2a1550']: o.k == 'L' ? ['#c8ffd8', '#3fbf6a', '#124a28']: ['#fff3a0', '#feae34', '#8a5a10'];
-    if(on) {
+    const im = SPI && SPI[o.k], s = o.k == 'C' ? 24: 16;       // pieza PNG del item (etapa 4c: P, M, C y L)
+    if(on && o.k == 'C') {                    // aura pulsante: distingue el item de carga
+      const p = .5+.5*Math.sin(T*6);
+      x.globalAlpha = .3+.35*p;
+      x.strokeStyle = '#ffe478';
+      x.lineWidth = 1.5;
+      x.beginPath();
+      x.arc(X, Y, 12.5+p*1.5, 0, 7);
+      x.stroke();
+      x.globalAlpha = 1}
+    if(on && im)x.drawImage(im, X-s/2, Y-s/2, s, s);
+    else if(on) {
       const big = o.k == 'C';                 // el item de carga lleva el icono del P-38
       x.fillStyle = '#14101e';
       x.beginPath();
@@ -240,16 +261,7 @@ function world() {
       x.arc(X, Y, big ? 10: 6.5, 0, 7);
       x.fill();
       if(o.k == 'L')x.drawImage(MINI.hd, X-7, Y-4.2, 14, 8.4);   // mini-avion del 1UP
-      else if(o.k == 'C') {
-        const p = .5+.5*Math.sin(T*6);        // aura pulsante: distingue el item de carga
-        x.globalAlpha = .3+.35*p;
-        x.strokeStyle = '#ffe478';
-        x.lineWidth = 1.5;
-        x.beginPath();
-        x.arc(X, Y, 12.5+p*1.5, 0, 7);
-        x.stroke();
-        x.globalAlpha = 1;
-        ds(ICOACC, X, Y, 0, .8, .8)}
+      else if(o.k == 'C')ds(ICOACC, X, Y, 0, .8, .8)
       else tx(o.k == 'M' ? '$': o.k, X+.5, Y+4, '#fff', 8)}
     if(last) {                            // aro que se achica: avisa que va a caducar
       x.globalAlpha = .85;
@@ -280,6 +292,9 @@ function world() {
       x.fillRect(-1.75, 1.5, 3.5, 1);
       x.restore();
       continue}
+    if(SPB) {                              // pieza PNG, girada segun la direccion del disparo
+      ds(SPB, b.x, b.y, Math.atan2(b.vy, b.vx)+Math.PI/2);
+      continue}
     const g2 = b.d >= 2;
     x.fillStyle = g2 ? 'rgba(127,240,255,.35)': 'rgba(255,220,110,.35)';
     x.fillRect(b.x-(g2 ? 2.5: 1.5), b.y-5, g2 ? 5: 3, 10);
@@ -287,9 +302,12 @@ function world() {
     x.fillRect(b.x-(g2 ? 1.5: .75), b.y-4.5, g2 ? 3: 1.5, 8);
     x.fillStyle = '#fff';
     x.fillRect(b.x-.5, b.y-4, 1, 5)}
-  for(const b of eb)x.drawImage(EBS[b.c], hp2(b.x)-4, hp2(b.y)-4, 8, 8);
+  for(const b of eb) {
+    const c = SPE ? SPE[b.c]: EBS[b.c], s = SPE ? 6: 8;   // pieza PNG de 6x6 logicos (o el orbe viejo)
+    x.drawImage(c, hp2(b.x)-s/2, hp2(b.y)-s/2, s, s)}
   for(const f of fx) {
     if(f.t<0)continue;
+    if(FXC.on&&(f.k == 'p'||f.k == 'sm'))continue;   // chispas y humo los dibuja la capa PixiJS
     const u = f.t/f.m;
     if(f.k == 'tr') {
       if(pl.sup>0||pl.dead>0)continue;
@@ -301,6 +319,11 @@ function world() {
       const z = Math.max(.5, f.z*(1-u*.6));
       x.fillStyle = pcol(u);
       x.fillRect(f.x-z/2, f.y-z/2, z, z)} else
+    if(f.k == 'fb' && EXPX) {              // tira de 6 cuadros: 24x24 o 38x38 logicos segun lo que explota
+      const s = f.big ? 38: 24, fr = (f.big ? EXPX.g: EXPX.c)[Math.min(5, (u*6)|0)];
+      x.globalAlpha = Math.min(1, (1-u)*2.4);
+      x.drawImage(fr, f.x-s/2, f.y-s/2, s, s);
+      x.globalAlpha = 1} else
     if(f.k == 'fb') {
       const fr = EXP[Math.min(3, (u*4)|0)], s = 22*(f.r/9)*(.55+u*.75);
       x.globalAlpha = Math.min(1, (1-u)*2.4);
@@ -362,4 +385,19 @@ function world() {
   if(flashT>0) {
     x.fillStyle = 'rgba(255,255,255,'+Math.min(.6, flashT*3)+')';
     x.fillRect(0, 0, W, H)}
+  if(CHOQUES) {                                  // ?choques: contorno de la zona de choque de cada cosa
+    const borde = (m, X, Y, rot = 0) => {
+      if(!m||!m.c)return;
+      x.save();
+      x.translate(X, Y);
+      if(rot)x.rotate(rot);
+      x.drawImage(m.c, -m.hw, -m.hh, m.w, m.h);
+      x.restore()};
+    for(const e of en)if(e.t >= 0&&e.hp>0)borde(e.spr.m, hp2(e.x), hp2(e.y), e.rot);
+    if(boss&&!boss.dying)borde(boss.spr.m, hp2(boss.x), hp2(boss.y));
+    if(showP)borde(ZONAS.cabina, hp2(pl.x), hp2(pl.y));
+    for(const o of it)borde(ZONAS.item[o.k], hp2(o.x), hp2(o.y));
+    for(const b of pb)borde(ZONAS.balaJug, hp2(b.x), hp2(b.y), Math.atan2(b.vy, b.vx)+Math.PI/2);
+    for(const b of eb)borde(ZONAS.balaEne[b.c], hp2(b.x), hp2(b.y));
+  }
   x.restore()}

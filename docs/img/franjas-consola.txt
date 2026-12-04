@@ -1,29 +1,71 @@
 [log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x2ec03c81200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2ec03c81200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2ec03c81200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2ec03c81200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
 [log] [song] MAR DEL CORAL
 [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
 OK    | la altura jugable es la forcada (H=320) | H=320
-OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 9593376 vs 9593376
-OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 7126877 vs 7126877
+OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 15097128 vs 15097128
+OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 13289478 vs 13289478
 OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
-OK    | el area de juego si dibuja el mundo | 282526861 vs 282216857
+OK    | el area de juego si dibuja el mundo | 266668192 vs 266382939
 [log] [song] MAR DEL CORAL
 OK    | la altura jugable es la forcada (H=480) | H=480
-OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 9593376 vs 9593376
-OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 7126877 vs 7126877
+OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 15097128 vs 15097128
+OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 13289478 vs 13289478
 OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
-OK    | el area de juego si dibuja el mundo | 423024562 vs 422986394
+OK    | el area de juego si dibuja el mundo | 394452234 vs 394319458
 [log] [song] MAR DEL CORAL
 OK    | los dos items siguen vivos | n=2
 OK    | el item nacido arriba flota en la linea general | fl=176 IFL=176
 OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=244
-OK    | el item #0 cae (y 10 -> 177.48999999999992)
-OK    | el item #0 se detiene en su linea de flotacion | y=177.48999999999992 linea=176 tol=9
-OK    | el item #0 ya no cae (se quedo quieto) | y medio=177.48999999999992 y final=177.48999999999992
-OK    | el item #0 queda dentro del area de juego | x=139.78252378242868 y=177.48999999999992 H=320
-OK    | el item #1 cae (y 220 -> 244.26560000000035)
-OK    | el item #1 se detiene en su linea de flotacion | y=244.26560000000035 linea=244 tol=2
-OK    | el item #1 ya no cae (se quedo quieto) | y medio=244.26560000000035 y final=244.26560000000035
-OK    | el item #1 queda dentro del area de juego | x=139.78252378242868 y=244.26560000000035 H=320
+OK    | el item #0 cae (y 10 -> 182.5)
+OK    | el item #0 se detiene en su linea de flotacion | y=182.5 linea=176 tol=9
+OK    | el item #0 ya no cae (se quedo quieto) | y medio=182.5 y final=182.5
+OK    | el item #0 queda dentro del area de juego | x=134.8003920957974 y=182.5 H=320
+OK    | el item #1 cae (y 220 -> 244.00000000000034)
+OK    | el item #1 se detiene en su linea de flotacion | y=244.00000000000034 linea=244 tol=2
+OK    | el item #1 ya no cae (se quedo quieto) | y medio=244.00000000000034 y final=244.00000000000034
+OK    | el item #1 queda dentro del area de juego | x=134.8003920957974 y=244.00000000000034 H=320
+[log] [song] MAR DEL CORAL
+OK    | los dos items siguen vivos | n=2
+OK    | el item nacido arriba flota en la linea general | fl=264 IFL=264
+OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=404
+OK    | el item #0 cae (y 10 -> 264.98500000000007)
+OK    | el item #0 se detiene en su linea de flotacion | y=264.98500000000007 linea=264 tol=9
+OK    | el item #0 ya no cae (se quedo quieto) | y medio=264.98500000000007 y final=264.98500000000007
+OK    | el item #0 queda dentro del area de juego | x=139.9745614598102 y=264.98500000000007 H=480
+OK    | el item #1 cae (y 380 -> 404.2656000000001)
+OK    | el item #1 se detiene en su linea de flotacion | y=404.2656000000001 linea=404 tol=2
+OK    | el item #1 ya no cae (se quedo quieto) | y medio=404.2656000000001 y final=404.2656000000001
+OK    | el item #1 queda dentro del area de juego | x=139.9745614598102 y=404.2656000000001 H=480
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+OK    | la altura jugable es la forcada (H=320) | H=320
+OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 6793002 vs 6793002
+OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 5878154 vs 5878154
+OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
+OK    | el area de juego si dibuja el mundo | 118445265 vs 118315636
+[log] [song] MAR DEL CORAL
+OK    | la altura jugable es la forcada (H=480) | H=480
+OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 6793002 vs 6793002
+OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 5878154 vs 5878154
+OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
+OK    | el area de juego si dibuja el mundo | 174124382 vs 173996055
+[log] [song] MAR DEL CORAL
+OK    | los dos items siguen vivos | n=2
+OK    | el item nacido arriba flota en la linea general | fl=176 IFL=176
+OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=244
+OK    | el item #0 cae (y 10 -> 177.46000000000004)
+OK    | el item #0 se detiene en su linea de flotacion | y=177.46000000000004 linea=176 tol=9
+OK    | el item #0 ya no cae (se quedo quieto) | y medio=177.46000000000004 y final=177.46000000000004
+OK    | el item #0 queda dentro del area de juego | x=139.99771653988637 y=177.46000000000004 H=320
+OK    | el item #1 cae (y 220 -> 244.5280000000003)
+OK    | el item #1 se detiene en su linea de flotacion | y=244.5280000000003 linea=244 tol=2
+OK    | el item #1 ya no cae (se quedo quieto) | y medio=244.5280000000003 y final=244.5280000000003
+OK    | el item #1 queda dentro del area de juego | x=139.99771653988637 y=244.5280000000003 H=320
 [log] [song] MAR DEL CORAL
 OK    | los dos items siguen vivos | n=2
 OK    | el item nacido arriba flota en la linea general | fl=264 IFL=264
@@ -31,87 +73,49 @@ OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=404
 OK    | el item #0 cae (y 10 -> 264.98499999999996)
 OK    | el item #0 se detiene en su linea de flotacion | y=264.98499999999996 linea=264 tol=9
 OK    | el item #0 ya no cae (se quedo quieto) | y medio=264.98499999999996 y final=264.98499999999996
-OK    | el item #0 queda dentro del area de juego | x=139.77998202854658 y=264.98499999999996 H=480
+OK    | el item #0 queda dentro del area de juego | x=140.35034393325148 y=264.98499999999996 H=480
 OK    | el item #1 cae (y 380 -> 404.26560000000035)
 OK    | el item #1 se detiene en su linea de flotacion | y=404.26560000000035 linea=404 tol=2
 OK    | el item #1 ya no cae (se quedo quieto) | y medio=404.26560000000035 y final=404.26560000000035
-OK    | el item #1 queda dentro del area de juego | x=139.77998202854658 y=404.26560000000035 H=480
+OK    | el item #1 queda dentro del area de juego | x=140.35034393325148 y=404.26560000000035 H=480
 [log] [song] PUERTO EN CALMA
 [log] [song] MAR DEL CORAL
 [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
 OK    | la altura jugable es la forcada (H=320) | H=320
-OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 4349094 vs 4349094
-OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 3136452 vs 3136452
+OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 26673004 vs 26673004
+OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 23380727 vs 23380727
 OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
-OK    | el area de juego si dibuja el mundo | 125692012 vs 125666053
+OK    | el area de juego si dibuja el mundo | 472738787 vs 472340215
 [log] [song] MAR DEL CORAL
 OK    | la altura jugable es la forcada (H=480) | H=480
-OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 4349094 vs 4349094
-OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 3136452 vs 3136452
+OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 26673004 vs 26673004
+OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 23380727 vs 23380727
 OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
-OK    | el area de juego si dibuja el mundo | 188797626 vs 188777189
+OK    | el area de juego si dibuja el mundo | 697787137 vs 697289922
 [log] [song] MAR DEL CORAL
 OK    | los dos items siguen vivos | n=2
 OK    | el item nacido arriba flota en la linea general | fl=176 IFL=176
 OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=244
-OK    | el item #0 cae (y 10 -> 177.50499999999997)
-OK    | el item #0 se detiene en su linea de flotacion | y=177.50499999999997 linea=176 tol=9
-OK    | el item #0 ya no cae (se quedo quieto) | y medio=177.50499999999997 y final=177.50499999999997
-OK    | el item #0 queda dentro del area de juego | x=140.1676323311686 y=177.50499999999997 H=320
+OK    | el item #0 cae (y 10 -> 182.5)
+OK    | el item #0 se detiene en su linea de flotacion | y=182.5 linea=176 tol=9
+OK    | el item #0 ya no cae (se quedo quieto) | y medio=182.5 y final=182.5
+OK    | el item #0 queda dentro del area de juego | x=130.30905167165957 y=182.5 H=320
 OK    | el item #1 cae (y 220 -> 244.00000000000034)
 OK    | el item #1 se detiene en su linea de flotacion | y=244.00000000000034 linea=244 tol=2
 OK    | el item #1 ya no cae (se quedo quieto) | y medio=244.00000000000034 y final=244.00000000000034
-OK    | el item #1 queda dentro del area de juego | x=140.1676323311686 y=244.00000000000034 H=320
+OK    | el item #1 queda dentro del area de juego | x=130.30905167165957 y=244.00000000000034 H=320
 [log] [song] MAR DEL CORAL
 OK    | los dos items siguen vivos | n=2
 OK    | el item nacido arriba flota en la linea general | fl=264 IFL=264
 OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=404
-OK    | el item #0 cae (y 10 -> 264.9700000000002)
-OK    | el item #0 se detiene en su linea de flotacion | y=264.9700000000002 linea=264 tol=9
-OK    | el item #0 ya no cae (se quedo quieto) | y medio=264.9700000000002 y final=264.9700000000002
-OK    | el item #0 queda dentro del area de juego | x=139.97332273932028 y=264.9700000000002 H=480
-OK    | el item #1 cae (y 380 -> 404.26400000000035)
-OK    | el item #1 se detiene en su linea de flotacion | y=404.26400000000035 linea=404 tol=2
-OK    | el item #1 ya no cae (se quedo quieto) | y medio=404.26400000000035 y final=404.26400000000035
-OK    | el item #1 queda dentro del area de juego | x=139.97332273932028 y=404.26400000000035 H=480
-[log] [song] PUERTO EN CALMA
-[log] [song] MAR DEL CORAL
-[warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
-OK    | la altura jugable es la forcada (H=320) | H=320
-OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 16884148 vs 16884148
-OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 12413934 vs 12413934
-OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
-OK    | el area de juego si dibuja el mundo | 502901458 vs 502800396
-[log] [song] MAR DEL CORAL
-OK    | la altura jugable es la forcada (H=480) | H=480
-OK    | la franja superior no cambia con enemigos/balas/items/efectos fuera del area | 16884148 vs 16884148
-OK    | la franja inferior no cambia con enemigos/balas/items/efectos fuera del area | 12413934 vs 12413934
-OK    | las franjas son opacas (ningun pixel transparente) | transp sup=0 inf=0
-OK    | el area de juego si dibuja el mundo | 753173840 vs 753081852
-[log] [song] MAR DEL CORAL
-OK    | los dos items siguen vivos | n=2
-OK    | el item nacido arriba flota en la linea general | fl=176 IFL=176
-OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=244
-OK    | el item #0 cae (y 10 -> 177.48999999999992)
-OK    | el item #0 se detiene en su linea de flotacion | y=177.48999999999992 linea=176 tol=9
-OK    | el item #0 ya no cae (se quedo quieto) | y medio=177.48999999999992 y final=177.48999999999992
-OK    | el item #0 queda dentro del area de juego | x=139.98725739557798 y=177.48999999999992 H=320
-OK    | el item #1 cae (y 220 -> 244.00000000000034)
-OK    | el item #1 se detiene en su linea de flotacion | y=244.00000000000034 linea=244 tol=2
-OK    | el item #1 ya no cae (se quedo quieto) | y medio=244.00000000000034 y final=244.00000000000034
-OK    | el item #1 queda dentro del area de juego | x=139.98725739557798 y=244.00000000000034 H=320
-[log] [song] MAR DEL CORAL
-OK    | los dos items siguen vivos | n=2
-OK    | el item nacido arriba flota en la linea general | fl=264 IFL=264
-OK    | el item nacido abajo flota 24 px mas abajo de donde nacio | fl=404
-OK    | el item #0 cae (y 10 -> 264.98499999999996)
-OK    | el item #0 se detiene en su linea de flotacion | y=264.98499999999996 linea=264 tol=9
-OK    | el item #0 ya no cae (se quedo quieto) | y medio=264.98499999999996 y final=264.98499999999996
-OK    | el item #0 queda dentro del area de juego | x=139.92440647214184 y=264.98499999999996 H=480
-OK    | el item #1 cae (y 380 -> 404.53120000000035)
-OK    | el item #1 se detiene en su linea de flotacion | y=404.53120000000035 linea=404 tol=2
-OK    | el item #1 ya no cae (se quedo quieto) | y medio=404.53120000000035 y final=404.53120000000035
-OK    | el item #1 queda dentro del area de juego | x=139.92440647214184 y=404.53120000000035 H=480
+OK    | el item #0 cae (y 10 -> 264.9999999999999)
+OK    | el item #0 se detiene en su linea de flotacion | y=264.9999999999999 linea=264 tol=9
+OK    | el item #0 ya no cae (se quedo quieto) | y medio=264.9999999999999 y final=264.9999999999999
+OK    | el item #0 queda dentro del area de juego | x=140.16877701834923 y=264.9999999999999 H=480
+OK    | el item #1 cae (y 380 -> 404.26560000000035)
+OK    | el item #1 se detiene en su linea de flotacion | y=404.26560000000035 linea=404 tol=2
+OK    | el item #1 ya no cae (se quedo quieto) | y medio=404.26560000000035 y final=404.26560000000035
+OK    | el item #1 queda dentro del area de juego | x=140.16877701834923 y=404.26560000000035 H=480
 [log] [song] PUERTO EN CALMA
 [log] [song] MAR DEL CORAL
 [log] [song] PUERTO EN CALMA

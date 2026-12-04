@@ -146,7 +146,7 @@ const iflItem = y0 => y0 < IFL() ? IFL(): Math.min(y0+24, H-16);
 function boom(X, Y, s = 1, jit = 8) {
   shake = Math.max(shake, s*2.5);
   sfx(s>1 ? 'big': 'boom');
-  for(let i = 0;i<2+s;i++)fx.push({k: 'fb', x: X+(rnd()-.5)*jit*s, y: Y+(rnd()-.5)*jit*s, t: -i*.06, m: .42+.15*s, r: 6*s+rnd()*4});
+  for(let i = 0;i<2+s;i++)fx.push({k: 'fb', x: X+(rnd()-.5)*jit*s, y: Y+(rnd()-.5)*jit*s, t: -i*.06, m: .42+.15*s, r: 6*s+rnd()*4, big: s >= 2});
   fx.push({k: 'ring', x: X, y: Y, t: 0, m: .3*s, r: 9*s});
   for(let i = 0;i<8*s;i++) {
     const a = rnd()*6.28, v = 25+rnd()*70*s;
@@ -180,15 +180,22 @@ function bgUpd(dt) {
   if(L.rain&&rnd()<dt*.18)flashT = .18;
   flashT -= dt}
 /* ---------- presentacion del jefe ---------- */
-/* Al cumplirse el tiempo del nivel: despeje (se espera a que no queden enemigos
-   ni balas enemigas), calma de 1,5 s y cartel del piloto. Despues entra el jefe.
-   Si el mismo jefe ya se presento (seudio con ficha), el cartel dura la mitad. */
+/* Al cumplirse el tiempo del nivel suena la alarma y todo lo que queda en pantalla
+   explota en ese mismo frame (con sus puntos), calma de 1,5 s y cartel del piloto.
+   Despues entra el jefe. Si el mismo jefe ya se presento (seudio con ficha), el
+   cartel dura la mitad. */
 const INTRO_CLEAR = 18;      // tope de seguridad del despeje (s)
 const INTRO_CALM = 1.5;      // calma antes del cartel (s)
 function introStart() {
   const k = LV[lvl].boss;
   intro = {k, ph: 'clear', t: 0, fast: introSeen[k] ? 1: 0};
   introSeen[k] = 1;
+  /* la alarma: lo que quedo en pantalla explota ya y da sus puntos por el mismo camino
+     que una baja del jugador (kill); lo que todavia no entro se descarta sin puntos */
+  for(const e of en)if(e.t >= 0&&!e.gone)kill(e);
+  en = [];
+  eb = [];
+  flashT = .2;
   sfx('warn')}
 function introUpd(dt) {
   intro.t += dt;
@@ -235,10 +242,12 @@ function update(dt) {
       saveHi()}
   }
   const st0 = st;
-  rkAutoUpd(dt);       // ranking: pide el nombre solo si el puntaje entra al top 10
+  rkAutoUpd();         // ranking: pide el nombre solo si el puntaje entra al top 10
+  rkCampo();           // ranking: el campo de nombre sigue al canvas (posicion, escala, foco)
   if(st != st0)return;
   if(st == 'title') {
     bgUpd(dt);
+    if(!listo)return;                             // todavia cargando las piezas PNG
     if(KP.Enter||KP.Space||KP.KeyZ) {
       sfx('ok');
       if(K_PRACT) {              // modo practica: del titulo directo al duelo
@@ -279,6 +288,7 @@ function update(dt) {
   if(st == 'final'||st == 'win'||st == 'kdwin'||st == 'kdlose') {   // pantallas finales
     bgUpd(dt);
     fxUpd(fdt);
+    sharePreparar();   // el PNG del poster queda listo en memoria: compartir no espera a generarlo
     if(st == 'win'&&rnd()<dt*3)boom(20+rnd()*(W-40), 40+rnd()*160, 1);
     if(KP.ArrowUp||KP.KeyW) {
       finSel = (finSel+FIN_OPTS.length-1)%FIN_OPTS.length;
@@ -386,7 +396,7 @@ function update(dt) {
     if(e.sh <= 0&&e.y>8&&e.y<H*.72&&pl.dead <= 0&&st == 'play'&&!(intro&&intro.ph == 'clear'&&e.D.ground)) {
       shoot(e);
       e.sh = e.D.shi/(1+lvl*.15)*(.7+rnd()*.6)}
-    if(e.t>1&&(e.y-(e.D.ground ? e.spr.height/2: 0)>H+20||e.y<-60||e.x<-50||e.x>W+50))e.gone = 1}
+    if(e.t>1&&(e.y-(e.D.ground ? MAR[e.type].h2: 0)>H+20||e.y<-60||e.x<-50||e.x>W+50))e.gone = 1}
   if(boss)bossUpd(boss, dt);
   for(const b of pb) {
     if(b.ms) {
@@ -418,7 +428,7 @@ function update(dt) {
       continue}
     for(const e of en) {
       if(e.t<0||e.hp <= 0)continue;
-      if(Math.abs(b.x-e.x)<e.D.r+2&&Math.abs(b.y-e.y)<(e.D.rh||e.D.r)+3) {
+      if(hitMask(ZONAS.balaJug, b.x, b.y, Math.atan2(b.vy, b.vx)+Math.PI/2, e.spr.m, e.x, e.y, e.rot)) {
         stHits++;
         e.hp -= b.d;
         e.fl = .06;
@@ -427,7 +437,7 @@ function update(dt) {
         if(e.hp <= 0)kill(e);
         break}
     }
-    if(!b.gone&&boss&&!boss.dying&&Math.abs(b.x-boss.x)<boss.w*.42&&Math.abs(b.y-boss.y)<boss.h*.4) {
+    if(!b.gone&&boss&&!boss.dying&&hitMask(ZONAS.balaJug, b.x, b.y, Math.atan2(b.vy, b.vx)+Math.PI/2, boss.spr.m, boss.x, boss.y, 0)) {
       b.gone = 1;
       spark(b.x, b.y);
       if(boss.on) {
@@ -450,18 +460,18 @@ function update(dt) {
     b.x += b.vx*dt;
     b.y += b.vy*dt;
     if(b.x<-8||b.x>W+8||b.y<-8||b.y>H+8)b.gone = 1;
-    else if(vuln()&&Math.hypot(b.x-pl.x, b.y-pl.y)<4.5) {
+    else if(vuln()&&hitMask(ZONAS.balaEne[b.c], b.x, b.y, 0, ZONAS.cabina, pl.x, pl.y, 0)) {
       b.gone = 1;
       die()}
   }
   keep(eb, b=>!b.gone);
   if(vuln()) {
-    for(const e of en)if(e.t >= 0&&!e.D.ground&&Math.hypot(e.x-pl.x, e.y-pl.y)<e.D.r+3) {
+    for(const e of en)if(e.t >= 0&&!e.D.ground&&hitMask(ZONAS.cabina, pl.x, pl.y, 0, e.spr.m, e.x, e.y, e.rot)) {
       e.hp = 0;
       kill(e);
       die();
       break}
-    if(boss&&!boss.sea&&!boss.dying&&pl.dead <= 0&&Math.abs(pl.x-boss.x)<boss.w*.35&&Math.abs(pl.y-boss.y)<boss.h*.3)die();
+    if(boss&&!boss.sea&&!boss.dying&&pl.dead <= 0&&hitMask(ZONAS.cabina, pl.x, pl.y, 0, boss.spr.m, boss.x, boss.y, 0))die();
     if(kd&&!kd.intro&&pl.dead <= 0&&Math.abs(pl.x-kd.x)<11&&Math.abs(pl.y-kd.y)<10)die('CHOCASTE CON KANEDA')}
   for(const o of it) {
     o.t += dt;
@@ -471,7 +481,7 @@ function update(dt) {
       o.gone = 1;
       fx.push({k: 'ring', x: o.x, y: o.y, t: 0, m: .28, r: 7});
       continue}
-    if(pl.dead <= 0&&Math.hypot(o.x-pl.x, o.y-pl.y)<13) {
+    if(pl.dead <= 0&&hitMask(ZONAS.item[o.k], o.x, o.y, 0, ZONAS.jug, pl.x, pl.y, 0)) {
       o.gone = 1;
       sfx('pow');
       if(o.k == 'P') {

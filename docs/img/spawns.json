@@ -2,33 +2,33 @@
  {
   "nivel": 1,
   "oleadas": 2000,
-  "spawns": 8,
-  "paresRevisados": 403043,
-  "maxVivos": 6,
+  "spawns": 11,
+  "paresRevisados": 396074,
+  "maxVivos": 5,
   "solapes": 0,
   "spawnSobreTierra": 0,
-  "sobreTierraDuranteDescenso": 1888,
+  "sobreTierraDuranteDescenso": 1952,
   "ejSolape": [],
   "ejTierra": [
    {
     "tipo": "boat",
-    "x": 235.1,
-    "y": 230.6
+    "x": 24.3,
+    "y": 66
    },
    {
     "tipo": "boat",
-    "x": 235.1,
-    "y": 230.6
+    "x": 24.3,
+    "y": 66
    },
    {
     "tipo": "boat",
-    "x": 235.1,
-    "y": 230.6
+    "x": 24.3,
+    "y": 66
    },
    {
     "tipo": "boat",
-    "x": 235.1,
-    "y": 230.6
+    "x": 24.3,
+    "y": 66
    }
   ],
   "ejSpawn": []
@@ -36,33 +36,33 @@
  {
   "nivel": 2,
   "oleadas": 2000,
-  "spawns": 8,
-  "paresRevisados": 598914,
-  "maxVivos": 6,
+  "spawns": 5,
+  "paresRevisados": 239364,
+  "maxVivos": 4,
   "solapes": 0,
   "spawnSobreTierra": 0,
-  "sobreTierraDuranteDescenso": 18150,
+  "sobreTierraDuranteDescenso": 13039,
   "ejSolape": [],
   "ejTierra": [
    {
-    "tipo": "ship",
-    "x": 140.7,
-    "y": 74.5
+    "tipo": "boat",
+    "x": 85.4,
+    "y": 143.7
    },
    {
-    "tipo": "ship",
-    "x": 140.7,
-    "y": 74.5
+    "tipo": "boat",
+    "x": 85.4,
+    "y": 143.7
    },
    {
-    "tipo": "ship",
-    "x": 140.7,
-    "y": 74.5
+    "tipo": "boat",
+    "x": 85.4,
+    "y": 143.7
    },
    {
-    "tipo": "ship",
-    "x": 140.7,
-    "y": 74.5
+    "tipo": "boat",
+    "x": 85.4,
+    "y": 143.7
    }
   ],
   "ejSpawn": []
@@ -70,33 +70,33 @@
  {
   "nivel": 3,
   "oleadas": 2000,
-  "spawns": 6,
-  "paresRevisados": 598926,
-  "maxVivos": 6,
+  "spawns": 8,
+  "paresRevisados": 236514,
+  "maxVivos": 4,
   "solapes": 0,
   "spawnSobreTierra": 0,
-  "sobreTierraDuranteDescenso": 37829,
+  "sobreTierraDuranteDescenso": 44335,
   "ejSolape": [],
   "ejTierra": [
    {
-    "tipo": "boat",
-    "x": 65.1,
-    "y": 115.5
+    "tipo": "ship",
+    "x": 49.4,
+    "y": -55.5
    },
    {
-    "tipo": "boat",
-    "x": 65.1,
-    "y": 115.5
+    "tipo": "ship",
+    "x": 49.4,
+    "y": -55
    },
    {
-    "tipo": "boat",
-    "x": 65.1,
-    "y": 115.5
+    "tipo": "ship",
+    "x": 49.4,
+    "y": -54.5
    },
    {
-    "tipo": "boat",
-    "x": 65.1,
-    "y": 115.5
+    "tipo": "ship",
+    "x": 49.4,
+    "y": -54
    }
   ],
   "ejSpawn": []
@@ -104,33 +104,33 @@
  {
   "nivel": 4,
   "oleadas": 2000,
-  "spawns": 8,
-  "paresRevisados": 837875,
-  "maxVivos": 7,
+  "spawns": 4,
+  "paresRevisados": 239730,
+  "maxVivos": 4,
   "solapes": 0,
   "spawnSobreTierra": 0,
-  "sobreTierraDuranteDescenso": 4023,
+  "sobreTierraDuranteDescenso": 1895,
   "ejSolape": [],
   "ejTierra": [
    {
-    "tipo": "ship",
-    "x": 240.7,
-    "y": 160
+    "tipo": "boat",
+    "x": 104.6,
+    "y": 100.4
    },
    {
-    "tipo": "ship",
-    "x": 240.7,
-    "y": 160
+    "tipo": "boat",
+    "x": 104.6,
+    "y": 100.4
    },
    {
-    "tipo": "ship",
-    "x": 240.7,
-    "y": 160
+    "tipo": "boat",
+    "x": 104.6,
+    "y": 100.4
    },
    {
-    "tipo": "ship",
-    "x": 240.7,
-    "y": 160
+    "tipo": "boat",
+    "x": 104.6,
+    "y": 100.4
    }
   ],
   "ejSpawn": []
@@ -138,33 +138,33 @@
  {
   "nivel": 5,
   "oleadas": 2000,
-  "spawns": 7,
-  "paresRevisados": 598177,
-  "maxVivos": 6,
+  "spawns": 4,
+  "paresRevisados": 239697,
+  "maxVivos": 4,
   "solapes": 0,
   "spawnSobreTierra": 0,
-  "sobreTierraDuranteDescenso": 1043,
+  "sobreTierraDuranteDescenso": 539,
   "ejSolape": [],
   "ejTierra": [
    {
-    "tipo": "boat",
-    "x": 68.5,
-    "y": 117.3
+    "tipo": "ship",
+    "x": 229.2,
+    "y": 130.5
    },
    {
-    "tipo": "boat",
-    "x": 68.5,
-    "y": 117.3
+    "tipo": "ship",
+    "x": 229.2,
+    "y": 130.5
    },
    {
-    "tipo": "boat",
-    "x": 68.5,
-    "y": 117.3
+    "tipo": "ship",
+    "x": 229.2,
+    "y": 130.5
    },
    {
-    "tipo": "boat",
-    "x": 68.5,
-    "y": 117.3
+    "tipo": "ship",
+    "x": 229.2,
+    "y": 130.5
    }
   ],
   "ejSpawn": []

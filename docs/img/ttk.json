@@ -5,33 +5,33 @@
   "tipos": {
    "boat": {
     "hp": 6,
-    "ttkMax": 0.48,
-    "ttk1": 0.58
+    "ttkMax": 0.37,
+    "ttk1": 0.47
    },
    "ship": {
     "hp": 20,
-    "ttkMax": 1.25,
-    "ttk1": 1.25
+    "ttkMax": 0.02,
+    "ttk1": 1.13
    },
    "carrier": {
     "hp": 72,
-    "ttkMax": 1.95,
-    "ttk1": 3.75
+    "ttkMax": 1.8,
+    "ttk1": 3.55
    },
    "heavy": {
     "hp": 18,
-    "ttkMax": 1.18,
-    "ttk1": 1.18
+    "ttkMax": 1.1,
+    "ttk1": 1.1
    },
    "red": {
     "hp": 3,
-    "ttkMax": 0.5,
-    "ttk1": 0.5
+    "ttkMax": 0.4,
+    "ttk1": 0.4
    },
    "zero": {
     "hp": 2,
-    "ttkMax": 0.4,
-    "ttk1": 0.4
+    "ttkMax": 0.3,
+    "ttk1": 0.3
    }
   }
  },
@@ -41,33 +41,33 @@
   "tipos": {
    "boat": {
     "hp": 8,
-    "ttkMax": 0.68,
-    "ttk1": 0.68
+    "ttkMax": 0.57,
+    "ttk1": 0.57
    },
    "ship": {
     "hp": 27,
-    "ttkMax": 1.65,
-    "ttk1": 1.65
+    "ttkMax": 2.23,
+    "ttk1": 0.02
    },
    "carrier": {
     "hp": 97,
-    "ttkMax": 9.98,
-    "ttk1": 5.05
+    "ttkMax": 2.45,
+    "ttk1": 4.85
    },
    "heavy": {
     "hp": 24,
-    "ttkMax": 1.48,
-    "ttk1": 1.48
+    "ttkMax": 1.4,
+    "ttk1": 1.4
    },
    "red": {
     "hp": 4,
-    "ttkMax": 0.5,
-    "ttk1": 0.5
+    "ttkMax": 0.4,
+    "ttk1": 0.4
    },
    "zero": {
     "hp": 3,
-    "ttkMax": 0.5,
-    "ttk1": 0.5
+    "ttkMax": 0.4,
+    "ttk1": 0.4
    }
   }
  },
@@ -77,33 +77,33 @@
   "tipos": {
    "boat": {
     "hp": 11,
-    "ttkMax": 0.88,
-    "ttk1": 0.88
+    "ttkMax": 0.77,
+    "ttk1": 0.77
    },
    "ship": {
     "hp": 36,
-    "ttkMax": 1.55,
-    "ttk1": 2.05
+    "ttkMax": 1.43,
+    "ttk1": 1.93
    },
    "carrier": {
     "hp": 130,
-    "ttkMax": 2.95,
-    "ttk1": 6.65
+    "ttkMax": 0,
+    "ttk1": 4.53
    },
    "heavy": {
     "hp": 32,
-    "ttkMax": 1.48,
-    "ttk1": 1.88
+    "ttkMax": 1.4,
+    "ttk1": 1.8
    },
    "red": {
     "hp": 5,
-    "ttkMax": 0.5,
-    "ttk1": 0.6
+    "ttkMax": 0.4,
+    "ttk1": 0.5
    },
    "zero": {
     "hp": 4,
-    "ttkMax": 0.5,
-    "ttk1": 0.5
+    "ttkMax": 0.4,
+    "ttk1": 0.4
    }
   }
  },
@@ -113,33 +113,33 @@
   "tipos": {
    "boat": {
     "hp": 14,
-    "ttkMax": 1.68,
-    "ttk1": 0.98
+    "ttkMax": 0.67,
+    "ttk1": 0.87
    },
    "ship": {
     "hp": 47,
-    "ttkMax": 1.85,
-    "ttk1": 2.65
+    "ttkMax": 2.23,
+    "ttk1": 46.98
    },
    "carrier": {
     "hp": 169,
-    "ttkMax": 3.55,
-    "ttk1": 8.65
+    "ttkMax": 3.35,
+    "ttk1": 0.02
    },
    "heavy": {
     "hp": 42,
-    "ttkMax": 1.68,
-    "ttk1": 2.38
+    "ttkMax": 1.6,
+    "ttk1": 2.3
    },
    "red": {
     "hp": 7,
-    "ttkMax": 0.6,
-    "ttk1": 0.7
+    "ttkMax": 0.5,
+    "ttk1": 0.6
    },
    "zero": {
     "hp": 5,
-    "ttkMax": 0.5,
-    "ttk1": 0.6
+    "ttkMax": 0.4,
+    "ttk1": 0.5
    }
   }
  },
@@ -149,33 +149,33 @@
   "tipos": {
    "boat": {
     "hp": 18,
-    "ttkMax": 0.88,
-    "ttk1": 1.18
+    "ttkMax": 0.77,
+    "ttk1": 1.07
    },
    "ship": {
     "hp": 60,
-    "ttkMax": 1.85,
-    "ttk1": 3.25
+    "ttkMax": 1.73,
+    "ttk1": 0.02
    },
    "carrier": {
     "hp": 216,
-    "ttkMax": 3.65,
-    "ttk1": 10.95
+    "ttkMax": 3.5,
+    "ttk1": 10.75
    },
    "heavy": {
     "hp": 54,
-    "ttkMax": 1.78,
-    "ttk1": 2.98
+    "ttkMax": 1.68,
+    "ttk1": 2.9
    },
    "red": {
     "hp": 9,
-    "ttkMax": 0.6,
-    "ttk1": 0.8
+    "ttkMax": 0.5,
+    "ttk1": 0.7
    },
    "zero": {
     "hp": 6,
-    "ttkMax": 0.5,
-    "ttk1": 0.6
+    "ttkMax": 0.4,
+    "ttk1": 0.5
    }
   }
  }

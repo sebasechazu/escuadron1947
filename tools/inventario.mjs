@@ -46,7 +46,7 @@ const DEV = `window.__inv = {
              {puesto: 3, nombre: 'ACE', puntos: 90000, kaneda: 0},
              {puesto: 4, nombre: 'ZAPA', puntos: 70000, kaneda: 0},
              {puesto: 5, nombre: 'LEVI', puntos: 50000, kaneda: 0}]; },
-  nombre: () => { st = 'rank'; rkSub = 'nombre'; rkSlots = ['P', 'I', 'L', 'O', 'T']; rkCursor = 0; },
+  nombre: () => { st = 'rank'; rkSub = 'nombre'; rkInput.value = 'PILOT'; },
   share: () => shareCanvas({score: 123456, nivel: 3, record: true, victoria: false, kaneda: true}).toDataURL('image/png')
 };`;
 

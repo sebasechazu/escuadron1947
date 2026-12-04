@@ -11,7 +11,7 @@ function pause() {
   tBtn = null}
 function items() {
   if(menuScr == 'main')return['COMENZAR', 'CONTROLES', 'OPCIONES', 'MEJORES 10'].concat(canInstall ? ['INSTALAR EN PC']: []);
-  if(menuScr == 'opts')return['MUSICA '+(musOn ? 'SI': 'NO'), 'EFECTOS '+(sfxOn ? 'SI': 'NO'), 'PANTALLA COMPLETA', 'VOLVER'];
+  if(menuScr == 'opts')return['MUSICA '+(musOn ? 'SI': 'NO'), 'SONIDO '+(sfxOn ? 'SI': 'NO'), 'EFECTOS: '+(fxAltos ? 'ALTOS': 'BAJOS'), 'PANTALLA COMPLETA', 'VOLVER'];
   if(menuScr == 'ctrl')return['VOLVER'];
   return['CONTINUAR', 'OPCIONES', 'SALIR AL MENU']}
 function goBack() {
@@ -52,9 +52,10 @@ function menuUpd() {
     if(it == 'INSTALAR EN PC')install();
     else if(it == 'MEJORES 10')rkAbrir();
     else if(it.startsWith('MUSICA'))toggleMus(); else
-    if(it.startsWith('EFECTOS')) {
+    if(it.startsWith('SONIDO')) {
       sfxOn=!sfxOn;
       saveSet()} else
+    if(it.startsWith('EFECTOS'))fxSet(!fxAltos); else
     if(it == 'PANTALLA COMPLETA')toggleFS();
     else if(it == 'VOLVER')goBack();
     else if(it == 'CONTINUAR')st = 'play';

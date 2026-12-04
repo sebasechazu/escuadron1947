@@ -80,6 +80,11 @@ const jefe = (maxMs) => page.evaluate(async (maxMs) => {
     await new Promise(r => setTimeout(r, 20))}
   return {ok: false, motivo: 'timeout'}}, maxMs);
 
+/* la capa de efectos (PixiJS, etapas 4-5b) se inicializa con el primer nivel: los primeros ~2,5 s corren a
+   ~40 ms por frame y la calma de 1,5 s de juego se estira en reloj real. Se calienta antes de medir. */
+await page.evaluate(() => { startLevel(0); st = 'play'; spawnT = 9999; });
+await page.waitForTimeout(3000);
+
 /* ---------- 1. cada nivel: despeje -> calma -> cartel -> jefe ---------- */
 const BOSSES = ['b1', 'b2', 'b3', 'b4', 'b5'];      // los jefes de los niveles 1..5
 for (let L = 0; L < 5; L++) {

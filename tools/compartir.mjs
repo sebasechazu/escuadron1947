@@ -97,13 +97,13 @@ for (const [n, o, e] of CASOS) {
   console.log('PNG=' + path.join(OUT, 'compartir-ejemplo-' + n + '.png') + ' bytes=' + buf.length + ' mini=' + r.mw + 'x' + r.mh + ' bloques=' + bloques.length + ' verdes=' + r.verdes + ' nivel=' + r.nivel + ' claros=' + r.claros);}
 
 /* --- 2. share con archivo (mock de navigator.share) --- */
-const sh = await page.evaluate(() => {
+const sh = await page.evaluate(async () => {
   const calls = [];
   navigator.canShare = o => { calls.push({tipo: 'canShare', archivos: o.files ? o.files.length : 0, archivo: o.files && o.files[0] && o.files[0].name, tipoMime: o.files && o.files[0] && o.files[0].type, bytes: o.files && o.files[0] && o.files[0].size}); return true; };
   navigator.share = o => { calls.push({tipo: 'share', archivos: o.files ? o.files.length : 0, archivo: o.files && o.files[0] && o.files[0].name, tipoMime: o.files && o.files[0] && o.files[0].type, bytes: o.files && o.files[0] && o.files[0].size, texto: o.text, url: o.url, titulo: o.title}); return Promise.resolve(); };
   score = 128500; lvl = 3; hi = 210000; recordNuevo = 1; contUsed = 2; st = 'final';
   stKills = 132; stBosses = 2; stShots = 980; stHits = 522; stTime = 421;
-  const r = compartirPuntaje();
+  const r = await compartirPuntaje();
   return {r, calls, finMsg};
 });
 ok(sh.r == 'share', 'compartirPuntaje() usa la Web Share API', 'r=' + sh.r);
@@ -116,7 +116,7 @@ ok(links == 1, 'el texto tiene el link UNA sola vez', 'links=' + links);
 ok(!!call && call.url === undefined, 'el link no se pasa aparte en url (no se duplica en WhatsApp)', 'url=' + call.url);
 
 /* --- 3. fallback: sin share con archivos --- */
-const fb = await page.evaluate(() => {
+const fb = await page.evaluate(async () => {
   navigator.canShare = () => false;
   navigator.share = () => Promise.reject(new Error('no share'));
   const urls = [];
@@ -126,7 +126,7 @@ const fb = await page.evaluate(() => {
   const oc = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function() { if (this.download) descarga = {download: this.download, href: this.href.slice(0, 30)}; };
   touchMode = true;
-  const r = compartirPuntaje();
+  const r = await compartirPuntaje();
   HTMLAnchorElement.prototype.click = oc;
   window.open = w;
   return {r, urls, descarga, finMsg};
@@ -147,7 +147,7 @@ const ds = await page.evaluate(async () => {
   Object.defineProperty(navigator, 'clipboard', {value: {writeText: t => { copiado = t; return Promise.resolve(); }}, configurable: true});
   const oc = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function() {};
-  const r = compartirPuntaje();
+  const r = await compartirPuntaje();
   HTMLAnchorElement.prototype.click = oc;
   return {r, copiado};
 });
@@ -158,6 +158,67 @@ await page.evaluate(() => { newGame(); addScore(54321); lvl = 2; st = 'final'; f
 await page.waitForTimeout(500);
 await page.screenshot({path: path.join(OUT, 'compartir-pantalla-411.png')});
 ok(true, 'captura de la pantalla PUNTAJE FINAL');
+
+/* --- 6. un solo toque en COMPARTIR: share con activacion de usuario --- */
+const tapComp = async () => {
+  const b = await page.evaluate(() => {
+    const b = FINB[0], r = cv.getBoundingClientRect();
+    return {x: r.left + (b.x + b.w/2)/W*r.width, y: r.top + (b.y + b.h/2)/CT()*r.height}});
+  await page.touchscreen.tap(b.x, b.y);
+};
+await page.evaluate(() => {
+  window.__share = [];
+  window.__fb = 0;
+  window.__gesto = 0;                   // 1 solo dentro del manejador de pointerup / click (como la activacion en Chrome/Android)
+  const gesto = () => { window.__gesto = 1; setTimeout(() => window.__gesto = 0, 0) };
+  cv.addEventListener('pointerup', gesto, true);
+  cv.addEventListener('click', gesto, true);
+  navigator.canShare = () => true;
+  navigator.share = o => {              // rechaza si no hay activacion de usuario o si no corre dentro del gesto
+    const activacion = !!(navigator.userActivation && navigator.userActivation.isActive);
+    const act = activacion && window.__gesto == 1;
+    window.__share.push({act, activacion, gesto: window.__gesto, archivos: o.files.length});
+    return act ? Promise.resolve(): Promise.reject(Object.assign(new Error('sin activacion'), {name: 'NotAllowedError'}))};
+  /* la causa: share llamado desde pointerdown (como antes) se rechaza */
+  window.__causa = new Promise(res => cv.addEventListener('pointerdown', () => {
+    navigator.share({files: [new File(['x'], 'a.png', {type: 'image/png'})]}).then(() => res('resuelto'), e => res(e.name));
+  }, {once: true, capture: true}));
+  newGame(); addScore(54321); lvl = 2; st = 'final'; finSel = 0; finMsg = '';
+});
+await page.waitForTimeout(500);
+ok(await page.evaluate(() => !!shareFile), 'el PNG del poster ya esta en memoria al entrar a la pantalla final');
+await tapComp();
+await page.waitForTimeout(500);
+const causa = await page.evaluate(() => window.__causa);
+ok(causa == 'NotAllowedError', 'causa confirmada: share llamado desde pointerdown se rechaza por falta de activacion', causa);
+const t0 = await page.evaluate(() => ({calls: window.__share, finMsg}));
+ok(t0.finMsg == 'COMPARTIDO', 'el mismo toque, desde pointerup, si comparte', JSON.stringify(t0.calls));
+await page.evaluate(() => { window.__share = []; finMsg = ''; });
+await tapComp();
+await page.waitForTimeout(500);
+const t1 = await page.evaluate(() => ({calls: window.__share, finMsg}));
+ok(t1.calls.length == 1 && t1.calls[0].act && t1.calls[0].gesto == 1,
+  'un solo toque (pointerdown + pointerup) llama a share una vez, con activacion y dentro del gesto', JSON.stringify(t1.calls));
+ok(t1.finMsg == 'COMPARTIDO', 'y muestra COMPARTIDO', t1.finMsg);
+
+/* share que rechaza con AbortError: CANCELADO, sin plan B */
+await page.evaluate(() => {
+  window.__share = []; window.__fb = 0; finMsg = '';
+  window.open = () => { window.__fb++; return null };
+  HTMLAnchorElement.prototype.click = function() { window.__fb++ };
+  navigator.share = () => Promise.reject(Object.assign(new Error('cancelado'), {name: 'AbortError'}));
+});
+await tapComp();
+await page.waitForTimeout(500);
+const t2 = await page.evaluate(() => ({n: window.__share.length, fb: window.__fb, finMsg}));
+ok(t2.finMsg == 'CANCELADO' && t2.fb == 0, 'share con AbortError muestra CANCELADO y no cae al plan B', JSON.stringify(t2));
+
+/* otro error: plan B (PNG + WhatsApp) */
+await page.evaluate(() => { finMsg = ''; navigator.share = () => Promise.reject(new Error('otro')); });
+await tapComp();
+await page.waitForTimeout(500);
+const t3 = await page.evaluate(() => ({fb: window.__fb, finMsg}));
+ok(t3.finMsg == 'PNG DESCARGADO' && t3.fb > 0, 'otro error de share cae al plan B (PNG + WhatsApp)', JSON.stringify(t3));
 
 const errores = logs.filter(l => /pageerror|\[error\]|reqfail/i.test(l));
 console.log('ERRORES_CONSOLA=' + errores.length);

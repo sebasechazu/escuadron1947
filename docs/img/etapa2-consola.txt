@@ -1,0 +1,134 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x5be400a52a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+OK    | cargada y con el tamano logico de TAMANOS.md: Jugador P-38 | 112x104 -> 28x26
+OK    | cargada y con el tamano logico de TAMANOS.md: Zero | 84x72 -> 21x18
+OK    | cargada y con el tamano logico de TAMANOS.md: Zero rojo | 84x72 -> 21x18
+OK    | cargada y con el tamano logico de TAMANOS.md: Zero nocturno | 84x72 -> 21x18
+OK    | cargada y con el tamano logico de TAMANOS.md: MED | 144x120 -> 36x30
+OK    | cargada y con el tamano logico de TAMANOS.md: Destructor | 120x320 -> 30x80
+OK    | cargada y con el tamano logico de TAMANOS.md: Barco | 96x216 -> 24x54
+OK    | cargada y con el tamano logico de TAMANOS.md: Portaaviones | 304x784 -> 76x196
+OK    | cargada y con el tamano logico de TAMANOS.md: Torreta | 88x88 -> 22x22
+OK    | cargada y con el tamano logico de TAMANOS.md: Jefe 1 | 600x440 -> 150x110
+OK    | cargada y con el tamano logico de TAMANOS.md: Jefe 2 | 792x560 -> 198x140
+OK    | cargada y con el tamano logico de TAMANOS.md: Jefe 3 | 864x572 -> 216x143
+OK    | cargada y con el tamano logico de TAMANOS.md: Jefe 4 | 928x472 -> 232x118
+OK    | cargada y con el tamano logico de TAMANOS.md: Jefe 5 | 960x528 -> 240x132
+OK    | cargada y con el tamano logico de TAMANOS.md: Bala del jugador | 12x36 -> 3x9
+OK    | cargada y con el tamano logico de TAMANOS.md: Bala enemiga | 24x24 -> 6x6
+OK    | cargada y con el tamano logico de TAMANOS.md: Bala de jefe | 24x24 -> 6x6
+OK    | cargada y con el tamano logico de TAMANOS.md: Explosion chica (cuadro) | 576x96 -> 24x24
+OK    | cargada y con el tamano logico de TAMANOS.md: Explosion grande (cuadro) | 912x152 -> 38x38
+OK    | cargada y con el tamano logico de TAMANOS.md: Item | 64x64 -> 16x16
+OK    | sin fondo opaco ni halo: jugador.png | esquinas=0 anillo=4.4 % corrida=11 px semi=0
+OK    | sin fondo opaco ni halo: zero.png | esquinas=0 anillo=4.9 % corrida=7 px semi=0
+OK    | sin fondo opaco ni halo: zero-rojo.png | esquinas=0 anillo=4.9 % corrida=7 px semi=0
+OK    | sin fondo opaco ni halo: zero-nocturno.png | esquinas=0 anillo=4.9 % corrida=7 px semi=0
+OK    | sin fondo opaco ni halo: med.png | esquinas=0 anillo=1.1 % corrida=4 px semi=0
+OK    | sin fondo opaco ni halo: jefe.png | esquinas=0 anillo=0.3 % corrida=7 px semi=0
+OK    | sin fondo opaco ni halo: bala-jugador.png | esquinas=0 anillo=69.6 % corrida=28 px semi=0
+OK    | sin fondo opaco ni halo: bala-enemiga.png | esquinas=0 anillo=69.6 % corrida=16 px semi=0
+OK    | sin fondo opaco ni halo: bala-jefe.png | esquinas=0 anillo=34.8 % corrida=8 px semi=0
+OK    | sin fondo opaco ni halo: explosion-grande.png | esquinas=0 anillo=0 % corrida=0 px semi=0
+OK    | sin fondo opaco ni halo: explosion-chica.png | esquinas=0 anillo=0 % corrida=0 px semi=0
+OK    | sin fondo opaco ni halo: item.png | esquinas=0 anillo=42.9 % corrida=32 px semi=0
+OK    | sin fondo opaco ni halo: item-m.png | esquinas=0 anillo=0 % corrida=0 px semi=0
+OK    | sin fondo opaco ni halo: item-c.png | esquinas=0 anillo=0 % corrida=0 px semi=0
+OK    | sin fondo opaco ni halo: item-l.png | esquinas=0 anillo=0 % corrida=0 px semi=0
+OK    | sin fondo opaco ni halo: destructor.png | esquinas=0 anillo=1.8 % corrida=14 px semi=0
+OK    | sin fondo opaco ni halo: barco.png | esquinas=0 anillo=3.5 % corrida=20 px semi=0
+OK    | sin fondo opaco ni halo: portaaviones.png | esquinas=0 anillo=3.4 % corrida=73 px semi=0
+OK    | sin fondo opaco ni halo: torreta.png | esquinas=0 anillo=5.2 % corrida=5 px semi=0
+OK    | sin fondo opaco ni halo: jefe-b2.png | esquinas=0 anillo=2.1 % corrida=16 px semi=0
+OK    | sin fondo opaco ni halo: jefe-b5.png | esquinas=0 anillo=2.2 % corrida=44 px semi=0
+OK    | sin fondo opaco ni halo: jefe-b3.png | esquinas=0 anillo=0.8 % corrida=16 px semi=0
+OK    | sin fondo opaco ni halo: jefe-b4.png | esquinas=0 anillo=1.7 % corrida=28 px semi=0
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] ARCHIPIELAGO
+[log] [song] COSTA EN LLAMAS
+[log] [song] TORMENTA NOCTURNA
+[log] [song] LA GRAN FLOTA
+OK    | nivel 1 (15 s de bot) + los 5 jefes (10 s cada uno) sin excepciones | {"errores":0,"err":"","jefes":[{"k":"b1","w":150,"h":110,"fases":4,"eng":0},{"k":"b2","w":198,"h":140,"fases":4,"eng":4},{"k":"b3","w":216,"h":143,"fases":4,"eng":4},{"k":"b4","w":232,"h":118,"fases":4,"eng":4},{"k":"b5","w":240,"h":132,"fases":4,"eng":8}]}
+OK    | HALCON VERDE dentro de la pantalla (256 de ancho) | x 15..242  y 15..125
+OK    | GIGANTE GRIS dentro de la pantalla (256 de ancho) | x 19..237  y 4..144
+OK    | CONDOR dentro de la pantalla (256 de ancho) | x 10.2..245.8  y 4.5..147.5
+OK    | ALA NEGRA dentro de la pantalla (256 de ancho) | x 27.6..228.4  y 11..129
+OK    | LEVIATAN dentro de la pantalla (256 de ancho) | x 3.2..253.8  y 18..150
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | ship: 1 logico DENTRO del dibujo -> pega | x=135.5 y=105.5 borde=135
+OK    | ship: 1 logico FUERA del dibujo -> no pega | x=137.50
+OK    | carrier: 1 logico DENTRO del dibujo -> pega | x=148.5 y=130.5 borde=148
+OK    | carrier: 1 logico FUERA del dibujo -> no pega | x=150.50
+OK    | aa: 1 logico DENTRO del dibujo -> pega | x=138.5 y=121.5 borde=138
+OK    | aa: 1 logico FUERA del dibujo -> no pega | x=140.50
+OK    | b1: 1 logico DENTRO del dibujo -> pega | x=193.5 y=71.5 borde=193
+OK    | b1: 1 logico FUERA del dibujo -> no pega | x=195.50
+OK    | b2: 1 logico DENTRO del dibujo -> pega | x=214.5 y=73.5 borde=214
+OK    | b2: 1 logico FUERA del dibujo -> no pega | x=216.50
+OK    | b3: 1 logico DENTRO del dibujo -> pega | x=232.5 y=80 borde=232
+OK    | b3: 1 logico FUERA del dibujo -> no pega | x=234.50
+OK    | b4: 1 logico DENTRO del dibujo -> pega | x=222.5 y=70.5 borde=222
+OK    | b4: 1 logico FUERA del dibujo -> no pega | x=224.50
+OK    | b5: 1 logico DENTRO del dibujo -> pega | x=248.5 y=80.5 borde=248
+OK    | b5: 1 logico FUERA del dibujo -> no pega | x=250.50
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x7b0400ecde00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x768c00888600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[log] [song] COSTA EN LLAMAS
+[log] [song] PUERTO EN CALMA
+[log] [song] LA GRAN FLOTA
+OK    | N3: grilla landAt/shoreAt identica antes y despues | 0 diferencias en 14058 puntos
+OK    | N3: ningun barco sobre tierra en 60 s simulados | 0 casos
+OK    | N5: grilla landAt/shoreAt identica antes y despues | 0 diferencias en 14058 puntos
+OK    | N5: ningun barco sobre tierra en 60 s simulados | 0 casos
+[log] [song] COSTA EN LLAMAS
+[log] [song] MAR DEL CORAL
+[log] [song] ARCHIPIELAGO
+[log] [song] COSTA EN LLAMAS
+[log] [song] TORMENTA NOCTURNA
+[log] [song] LA GRAN FLOTA
+OK    | torreta sobre la cubierta: DESTRUCTOR (0,-18)
+OK    | torreta sobre la cubierta: DESTRUCTOR (0,21)
+OK    | torreta sobre la cubierta: BARCO (0,-7)
+OK    | torreta sobre la cubierta: PORTAVIONES (-14,-71)
+OK    | torreta sobre la cubierta: PORTAVIONES (-8,44)
+OK    | torreta sobre la cubierta: PORTAVIONES (14,-58)
+OK    | torreta sobre la cubierta: PORTAVIONES (8,64)
+OK    | eng sobre el dibujo: b2 (-52,38)
+OK    | eng sobre el dibujo: b2 (52,38)
+OK    | eng sobre el dibujo: b2 (-28,38)
+OK    | eng sobre el dibujo: b2 (28,38)
+OK    | eng sobre el dibujo: b3 (-51,38)
+OK    | eng sobre el dibujo: b3 (51,38)
+OK    | eng sobre el dibujo: b3 (-30,38)
+OK    | eng sobre el dibujo: b3 (30,38)
+OK    | eng sobre el dibujo: b4 (-59,-36)
+OK    | eng sobre el dibujo: b4 (59,-36)
+OK    | eng sobre el dibujo: b4 (-30,-36)
+OK    | eng sobre el dibujo: b4 (30,-36)
+OK    | eng sobre el dibujo: b5 (-68,24)
+OK    | eng sobre el dibujo: b5 (68,24)
+OK    | eng sobre el dibujo: b5 (-46,28)
+OK    | eng sobre el dibujo: b5 (46,28)
+OK    | eng sobre el dibujo: b5 (-24,32)
+OK    | eng sobre el dibujo: b5 (24,32)
+OK    | eng sobre el dibujo: b5 (-115,-3)
+OK    | eng sobre el dibujo: b5 (115,-3)
+OK    | 4 fases de dano por pieza | zero=4 destructor=4 jefe=4
+OK    | cada fase de dano difiere del intacto | {"Zero":[0,104,532,1070],"Destructor":[0,860,2280,4396],"Jefe 1":[0,2968,7968,14741]}
+[log] [song] MAR DEL CORAL
+OK    | ms por frame no empeora mas de un 20 % respecto de la etapa 1: 20 enemigos + 100 balas | antes=9.234 ms, despues=9.284 ms, delta=0.5 %
+[log] [song] COSTA EN LLAMAS
+OK    | ms por frame no empeora mas de un 20 % respecto de la etapa 1: costa: portaaviones + 2 destructores + 6 torretas + 100 balas | antes=13.608 ms, despues=13.971 ms, delta=2.7 %
+[log] [song] LA GRAN FLOTA
+OK    | ms por frame no empeora mas de un 20 % respecto de la etapa 1: jefe 5 en fase 3 de dano + 100 balas | antes=10.899 ms, despues=10.946 ms, delta=0.4 %
+OK    | sin errores de consola

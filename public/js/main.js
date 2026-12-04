@@ -15,7 +15,8 @@ function frame(now) {
     fdt = raw*.55}   // hit-stop: el mundo se congela pero los efectos siguen (la explosion no queda a medias)
   try {
     update(dt);
-    render()}
+    render();
+    fxDraw()}
   catch(err) {
     console.error(err)}
   for(const k in KP)delete KP[k];
@@ -26,6 +27,8 @@ for(let i = 0;i<4;i++) {
 if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(() => {});
 setSong('title');          // el tema de puerto arranca en el titulo (suena al primer gesto)
 cv.focus();
+zonas();                 // zonas de choque desde el alfa de los sprites actuales
+cargarPiezas();          // piezas PNG a 4x: el juego no empieza hasta que estan (o fallaron)
 requestAnimationFrame(frame);
 (async() => {
   try {

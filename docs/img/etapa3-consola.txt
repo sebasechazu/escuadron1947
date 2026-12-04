@@ -1,0 +1,43 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x670c00961200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[log] [song] MAR DEL CORAL
+[log] [song] COSTA EN LLAMAS
+OK    | cargada con su tamano logico y con sombra: Nube 1 | 176x104 -> 44x26
+OK    | cargada con su tamano logico y con sombra: Nube 2 | 288x176 -> 72x44
+OK    | cargada con su tamano logico y con sombra: Nube 3 | 448x240 -> 112x60
+OK    | mar prerenderizado de 256x960 logicos con su capa de oleaje | {"w":256,"h":960,"hd":"512x1920","crest":true}
+OK    | 4 islas por nivel, cada una con su mascara de tierra | [{"w":108,"h":82,"land":"108x82","celdas":4926},{"w":65,"h":86,"land":"65x86","celdas":2209},{"w":129,"h":44,"land":"129x44","celdas":2373},{"w":69,"h":48,"land":"69x48","celdas":1649}]
+OK    | costa de 640 px de alto (sin costura vertical) | {"sh":640,"hd":"512x1280"}
+[log] [song] MAR DEL CORAL
+OK    | N1: grilla landAt/shoreAt identica antes y despues | 0 diferencias en 54990 puntos
+OK    | N1: la tierra dibujada coincide con la mascara anterior | tierra=11157 celdas, dibujada fuera de la mascara=0.00 %, mascara sin dibujo=0.00 %
+[log] [song] ARCHIPIELAGO
+OK    | N2: grilla landAt/shoreAt identica antes y despues | 0 diferencias en 54990 puntos
+OK    | N2: la tierra dibujada coincide con la mascara anterior | tierra=16621 celdas, dibujada fuera de la mascara=0.00 %, mascara sin dibujo=0.00 %
+[log] [song] COSTA EN LLAMAS
+OK    | N3: grilla landAt/shoreAt identica antes y despues | 0 diferencias en 54990 puntos
+OK    | N3: la tierra dibujada coincide con la mascara anterior | tierra=13138 celdas, dibujada fuera de la mascara=0.00 %, mascara sin dibujo=0.00 %
+[log] [song] TORMENTA NOCTURNA
+OK    | N4: grilla landAt/shoreAt identica antes y despues | 0 diferencias en 54990 puntos
+OK    | N4: la tierra dibujada coincide con la mascara anterior | tierra=15245 celdas, dibujada fuera de la mascara=0.00 %, mascara sin dibujo=0.00 %
+[log] [song] LA GRAN FLOTA
+OK    | N5: grilla landAt/shoreAt identica antes y despues | 0 diferencias en 54990 puntos
+OK    | N5: la tierra dibujada coincide con la mascara anterior | tierra=8792 celdas, dibujada fuera de la mascara=0.00 %, mascara sin dibujo=0.00 %
+[log] [song] MAR DEL CORAL
+[log] [song] ARCHIPIELAGO
+[log] [song] COSTA EN LLAMAS
+[log] [song] TORMENTA NOCTURNA
+[log] [song] LA GRAN FLOTA
+OK    | contorno dibujado de cada isla dentro de la mascara (< 2 %) | max fuera=0 %, max sin dibujo=0 %
+[log] [song] MAR DEL CORAL
+[log] [song] ARCHIPIELAGO
+[log] [song] COSTA EN LLAMAS
+[log] [song] TORMENTA NOCTURNA
+[log] [song] LA GRAN FLOTA
+[log] [song] COSTA EN LLAMAS
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | ms por frame no empeora mas de un 20 % respecto de la etapa 2: N1: 20 enemigos + 100 balas | antes=24.144 ms, despues=9.008 ms, delta=-62.7 %
+[log] [song] COSTA EN LLAMAS
+OK    | ms por frame no empeora mas de un 20 % respecto de la etapa 2: N3: 20 enemigos + 100 balas (costa) | antes=27.3 ms, despues=13.099 ms, delta=-52.0 %
+OK    | sin errores de consola

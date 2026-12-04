@@ -5,6 +5,110 @@ más un asset nuevo: `public/fonts/PressStart2P.woff2`.
 
 ## Qué se implementó
 
+### Etapa 1 — arte nuevo (PNG a 4x): jugador, cazas, jefe 1, balas, explosiones e ítem
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Piezas | `public/img/*.png` (12) | `tools/img-etapa1.mjs` las copia de `docs/img/maqueta/piezas/` y las recodifica como PNG indexado con paleta exacta (107 KB → 38 KB, sin pérdida) |
+| Cargador | `public/js/sprites.js` (`cargarPiezas`, `listo`) | `new Image()` + `decode()` de las 12 piezas antes de empezar; la pantalla de título dice `CARGANDO...` y el juego no arranca hasta que están. Si una pieza falla, queda el sprite viejo de esa pieza |
+| Sprites desde PNG | `public/js/sprites.js` (`setPNG`) | el sprite pasa a ser el PNG a 4x (`sc=4`, `hd` = él mismo) y siguen funcionando `ds()`, la sombra (`tint`), el flash blanco y las 4 fases de daño (`dmgSprites` sobre el PNG) |
+| Inclinación del jugador | `public/js/render.js` (`drawPlayer`) | sin arte por inclinación: los 7 frames son la misma imagen y el render angosta el avión (`bx = 1-|bk|/3·0,26`) |
+| Choques desde el dibujo | `public/js/sprites.js` (`maskOf`, `hitMask`), `public/js/game.js` | máscara binaria a resolución lógica desde el alfa de cada sprite; descarte por círculo + confirmación celda a celda. Bala vs enemigo, bala enemiga vs jugador, enemigo vs jugador, jugador vs ítem y bala vs jefe |
+| Zona del jugador | `public/js/sprites.js` (`ZONA_JUGADOR = 4.5`) | contra balas, enemigos y jefes cuenta la cabina (radio 4,5 lógicos, como antes); para recoger ítems cuenta el dibujo completo |
+| Modo `?choques` | `public/js/render.js` (`world`) | dibuja el contorno de la zona de choque de cada cosa |
+| Balas, explosiones e ítem | `public/js/render.js` | bala del jugador girada según su dirección, balas enemigas de 6x6, explosión por cuadros (tira de 6: 24x24 o 38x38 según lo que explota) e ítem `P` con la pieza nueva (M, C y L siguen por código); el aro y el parpadeo de caducidad siguen igual |
+| Precarga PWA | `public/sw.js` | `node tools/version.mjs` mete las 12 piezas en `ASSETS` |
+
+Verificación: `node tools/etapa1.mjs` (las 12 piezas cargadas con `naturalWidth > 0`, tamaños lógicos de `docs/img/maqueta/TAMANOS.md`, choques 1 lógico dentro/fuera para Zero, jugador y jefe, 4 fases de daño, capturas y rendimiento) + las pruebas existentes. Capturas: `docs/img/etapa1-juego.png`, `etapa1-jefe.png`, `etapa1-choques.png`, `etapa1-dano.png`.
+
+### Etapa 2 — barcos, portaaviones, torretas, jefes 2-5 y daño en pixel art
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Piezas | `public/img/` (8 más: `destructor`, `barco`, `portaaviones`, `torreta`, `jefe-b2`…`jefe-b5`) | `tools/img-etapa2.mjs`: las 4 de mar salen de `docs/img/maqueta/piezas/`; los jefes 2-5 se generan con `connector__matrix__generate_image` (estilo B, con `jefe.png` y el P-38 de referencia), se les saca el fondo, se reducen al tamaño lógico, se cuantizan a 48 colores con alfa binaria y se escalan x4 |
+| Tamaños lógicos | `docs/img/maqueta/TAMANOS.md` | destructor 30x80, barco 24x54, portaaviones 76x196, torreta 22x22; jefes 198x140 / 216x143 / 232x118 / 240x132 (tope 240 de ancho) |
+| Torretas | `public/js/enemies.js` (`ET.*.tur`) | mismas posiciones relativas, escaladas al tamaño nuevo y corregidas sobre la cubierta dibujada (portaaviones: `[-14,-71] [-8,44] [14,-58] [8,64]`) |
+| Rutas de mar | `public/js/enemies.js` (`MAR`, `seaHalfOf`, `PATHS.ship`, `avoidLand`) | carriles y geometría de ruta congelados en `MAR` (los de antes del arte nuevo). `avoidLand` muestrea el **casco dibujado completo** (`casco`: la máscara de alfa celda a celda, además del centro y ambos costados), así ningún barco queda sobre tierra; como el casco nuevo es más grande, corrige el rumbo más seguido que antes |
+| Motores de los jefes | `public/js/sprites.js` (`ENG`), `enemies.js` (patrón de `b5`) | `eng` queda donde el dibujo muestra las hélices (de ahí sale el humo y el origen de los disparos del LEVIATAN); el propulsor de código no se dibuja encima (`spr.arte`). `ENG.b5` tiene 8 puntos (6 góndolas + 2 hélices de las puntas de ala): el tridente sigue disparando 8 balas por tanda, como antes |
+| Estela | `public/js/render.js` (`wake`) | espuma de proa en la punta + dos brazos en V que se abren hacia atrás, en pixel art de 1 lógico, con huecos que se mueven |
+| Daño | `public/js/sprites.js` (`dmgVar`) | nuevo generador en celdas de 1/2 lógico: quemaduras oscuras de borde irregular, agujeros con el borde metálico claro, chapas dobladas, humo y fuego chicos y partes arrancadas en la fase 3 (sigue descomponiendo la pieza). Nunca fuera de la silueta |
+| Precarga PWA | `public/sw.js` | `node tools/version.mjs` mete las 8 piezas nuevas en `ASSETS` |
+
+Verificación: `node tools/etapa2.mjs` (20 piezas cargadas con su tamaño lógico, ninguna con fondo opaco ni halo, los 5 jefes dentro de pantalla, choque de 1 lógico dentro/fuera para destructor, portaaviones, torreta y los 5 jefes, grilla `landAt`/`shoreAt` idéntica antes y después, rutas de barcos y casco fuera de tierra en 60 s, montajes de torretas y `eng`, capturas y rendimiento). El bucle del juego se congela (`requestAnimationFrame` vacío + `update` con `dt` fijo) y cada nivel se mide en una página nueva con la misma semilla: dos corridas seguidas dan la misma salida. Capturas: `docs/img/etapa2-costa.png`, `etapa2-jefes.png`, `etapa2-dano.png`, `etapa2-montajes.png`.
+
+### Etapa 3 — escenario en pixel art (mar, islas, nubes y costa)
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Mar | `public/js/scenery.js` (`seaTile`), `public/js/render.js` (`drawSea`) | un solo lienzo prerenderizado de **256x960 lógicos** por nivel (2-3 pantallas, se envuelve sin costura): 6 tonos de `sea`/`s2`/`s3` con dither ordenado (`BAY`) y guiones de cresta sueltos, sin la grilla de 64x64. `.crest` es una segunda capa transparente solo con crestas que se dibuja con otro ritmo (`scroll*1.3`): es el oleaje. El tinte, la lluvia y los brillos siguen igual |
+| Islas | `public/js/scenery.js` (`island`) | el dibujo sale de `field()` — la misma forma que usa `landMask` — con el borde irregular de siempre: sombra al agua, dos bandas de agua baja turquesa, espuma, arena con dither, dosel de copas (`dosel`) y palmeras. La tierra dibujada es exactamente `v >= 2.5`, igual que la máscara: `landMask`, `field`, `landAt` y `shoreAt` no se tocaron |
+| Costa (N3) | `public/js/scenery.js` (`coast`) | selva con copas que se repiten cada 640 px (sin costura vertical), playa con espuma, agua baja turquesa con el borde dithered, rocas, camino de tierra, casas y fuego en pixel art. `shoreF`, `COAST.sh` y `shoreAt` sin cambios |
+| Nubes | `public/img/nube-1..3.png` (copiadas de `docs/img/maqueta/piezas/` con `tools/img-etapa3.mjs`), `public/js/sprites.js` (`setNube`) | las 3 de la maqueta (44x26 / 72x44 / 112x60 lógicos) repartidas en las 5 de `CLD`; misma lógica de aparición y de transparencia (`.88` bajas, `.42` altas) y sombra al agua de las bajas |
+| Rendimiento | `scenery.js`, `render.js` | mar, islas y costa se prerenderizan una vez por nivel en un canvas fuera de pantalla: por cuadro solo hay 4 `drawImage` grandes en vez de ~40 baldosas |
+| Precarga PWA | `public/sw.js` | `node tools/version.mjs` mete las 3 nubes en `ASSETS` |
+
+Verificación: `node tools/etapa3.mjs` (3 nubes cargadas con su tamaño lógico, mar 256x960 con capa de oleaje, 4 islas por nivel, costa de 640 px, grilla `landAt`/`shoreAt` de 54990 puntos idéntica antes y después en los 5 niveles, tierra dibujada contra la máscara de las 20 islas, capturas y rendimiento). Capturas: `docs/img/etapa3-niveles.png`, `etapa3-costa.png`, `etapa3-mar-zoom.png`.
+
+### Etapa 4a — interfaz en pixel art (HUD, título, menús, pausa y game over)
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Piezas | `public/img/emblema.png`, `panel.png` | `tools/img-etapa4a.mjs` las copia de `docs/img/maqueta/piezas/` (PNG a 4x); a `panel.png` se le saca la barra interior del borde de arriba (puntos, rayas y abrazaderas): las 25 filas lógicas de arriba son el espejo vertical de las 25 de abajo, así el borde superior queda igual a los otros tres. Los marcos del HUD ya no son piezas: se arman por código |
+| Cargador | `public/js/sprites.js` (`UI`, `RUTAS_UI`, `marco9`) | las 2 piezas se suman a `cargarPiezas()`: el título sigue diciendo `CARGANDO...` hasta que están. `marco9(im, w, h, b)` arma el marco de 9 trozos (borde a 1:1, interior estirado) y lo cachea por pieza y tamaño: nunca se arma por frame |
+| HUD | `public/js/hud.js` (`HUDP`, `marcoHud`, `hudTop`, `hudBottom`) | los marcos se arman por partes (tapas naranjas + borde de metal con dither + divisiones + pozos oscuros) **a partir de las columnas reales del texto**, no estirando la imagen de una línea de la maqueta: `HUDP` define los pozos de cada franja y `marcoHud(k)` los dibuja una sola vez (cacheado). Cada pozo contiene su columna con 2 px lógicos de aire por lado y arriba/abajo, y las divisiones caen entre columnas. Mismos datos, mismo alto de las barras (`HTOP` 29, `HBOT` 27) y mismas zonas táctiles. El nombre del jefe y el rótulo del centro nunca se ocultan: si a 8 px no entran en su pozo, se dibujan a 6 px (`GIGANTE GRIS` y `FURIA FINAL`) |
+| Título y menú | `public/js/hud.js` (`metal`, `render`) | `emblema.png` + logo de metal de la maqueta (bisel de 3 colores, degradado de acero y brillo diagonal, generado una vez por texto y tamaño a 4x y cacheado; se regenera si la fuente llega tarde). El bloque de logo se centra entre el HI-SCORE y el avión, así entra con H=320 y con H=480 |
+| Paneles y cursor | `public/js/hud.js` (`panelArte`, `drawMenu`) | menús, controles y pausa usan `panel.png` en 9 partes; el cursor es el P-38 de la maqueta. el marco interior es el real de `panel.png` (`PANEL_BORDE`: 8 arriba —el mismo marco de metal que abajo—, 8 abajo y 9 a cada lado) y las filas se colocan con `PANEL_BORDE.sup` + 10 para quedar con aire bajo el marco; las zonas táctiles siguen calculando con `menuY0()` |
+| Pausa y game over | `public/js/hud.js` (`panelArte`, `uiBtn`) | misma composición que `8-pausa-gameover.png`: `PAUSA` + panel con las 3 opciones; `GAME OVER` / `CONTINUAR?` / fichas / cuenta regresiva. Los botones CONTINUAR/TERMINAR van dentro de **un solo panel** (`panel.png` en 9 partes) como botones simples —rectángulo oscuro con borde, el elegido con fondo y borde naranja, como ACEPTAR/CANCELAR del nombre—, con el texto centrado en el botón y 4 px lógicos de aire alrededor; `NIVEL · PUNTAJE` queda 6 px lógicos bajo el panel. Las zonas táctiles salen de `FINB` (se mueven solas con los botones) y el teclado no cambia |
+| Botones táctiles | `public/js/input.js` | sin cambios: el disco translúcido con aro de color y el ícono ya son los de la maqueta (`10-efectos.png`), y las zonas táctiles no se tocaron |
+| Textos | `public/js/hud.js` | Press Start 2P sigue siendo la fuente. En la pantalla de controles táctil `MOVER Y DISPARAR / MANTENER DEDO` (16 + 13 caracteres) se pisa: quedó `MOVER / DEDO APOYADO` |
+| Precarga PWA | `public/sw.js` | `node tools/version.mjs` mete las 2 piezas en `ASSETS` |
+
+Verificación: `node tools/etapa4a.mjs --antes=<dir>` (2 piezas cargadas con su tamaño, marcos del HUD de 256x29 y 256x27, 0 errores de consola, capturas 390x844 DPR 3 y 375x667, y ms/frame con 20 enemigos + 100 balas contra la etapa 3). En 375 y 411 de ancho recorre 14 estados (título, menú, opciones, controles, pausa, juego, juego con cada uno de los 5 jefes, cartel de fase, furia final y game over) y mide **texto contra texto, texto contra el borde del lienzo y texto contra marco**: ningún rectángulo de texto puede pisar metal, división, borde de franja ni el borde de 12 px de un panel, con 2 px lógicos de aire. El `--antes` es una copia de `hud.js`, `sprites.js`, `input.js`, `config.js`, `menus.js` y `main.js` previa a esta etapa (las etapas 1-3 no están commiteadas, así que no se puede usar `git show HEAD`). Capturas: `docs/img/etapa4a-titulo.png`, `etapa4a-menu.png`, `etapa4a-hud.png`, `etapa4a-hud-b2.png`, `etapa4a-pausa.png`, `etapa4a-gameover.png` y las mismas con `-375`.
+
+### Etapa 4b — presentaciones de jefes y Kaneda en pixel art
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Retratos | `public/img/retrato-b1…b5.png`, `retrato-kaneda.png` | `tools/img-etapa4b.mjs` las copia de `docs/img/maqueta/piezas/` (PNG a 4x, sin procesar): 224×224 (56×56 lógicos) los 5 pilotos y 448×448 (112×112 lógicos) el de Kaneda |
+| Cargador | `public/js/sprites.js` (`RUTAS_UI`) | las 6 piezas se suman a `cargarPiezas()`; si una falla queda el retrato dibujado por código (`PORT`, `KAN_PORT`) |
+| Presentación de cada jefe | `public/js/intro.js` (`drawIntro`, `introRect`, `INTRO_CPL`) | el cartel pasa a ser el panel en pixel art de la maqueta (`panelArte`: `panel.png` en 9 partes con el marco real de `PANEL_BORDE`) con el retrato PNG a la izquierda, el nombre de la nave, `PILOTO …` y la frase en dos líneas centradas, como `6-presentacion.png`. El panel mide 80 + 11 por línea (el retrato y el nombre de la nave entran bajo el marco) y `INTRO_CPL` baja de 26 a 25 caracteres (200 px) para que la segunda línea quede con aire dentro del marco. Mismos tiempos (`INTRO_SHOW` 4 s, la mitad al repetir), misma secuencia, mismo sonido y misma forma de saltearlo |
+| Presentación de Kaneda | `public/js/intro.js` (`kanRetratos`, `drawSecretIntro`), `public/js/hud.js` (`hud`) | el retrato es el PNG de la maqueta y la silueta negra y la versión bajo luz roja se arman una sola vez sobre él (`kanRetratos()`). Durante los 6 s las franjas del HUD van a oscuro: la presentación queda a pantalla completa como `7-kaneda.png` |
+| HUD del duelo | `public/js/kaneda.js` (`hudDuel`) | **arreglo de la franja (STRIP) que la 4a dejó plana**: ahora usa el mismo marco por partes del HUD (`marcoHud('sup')`) con sus tres pozos. El reloj de 16 px va en el pozo central (base 20: la tinta queda en y 4-18, arriba de la barra), `KANEDA` + puntaje en el izquierdo, `PRACTICA` en el derecho y la barra de vida con sus dos marcas de etapa a lo ancho de la franja, como la del jefe |
+| Textos | `public/js/intro.js`, `public/js/kaneda.js` | ningún texto pegado, cortado ni sobre el marco a 375 y 411 de ancho; la fuente nunca baja de 8 px (mínimo 6 px, como el nombre del jefe en la 4a) |
+| Precarga PWA | `public/sw.js` | `node tools/version.mjs` mete las 6 piezas en `ASSETS` |
+
+Cierre de la 4a (hecho antes de esta etapa): tres retoques del HUD en `public/js/hud.js` — (1) "HI 0050000" con espacio (pozo central de 74 a 70 px), (2) 2 px más entre rótulo y números en la franja superior, (3) 7 px de aire bajo TERMINAR en game over — y el arreglo de `kaneda.js` (la constante `STRIP`, borrada del HUD nuevo, rompía `hudDuel` con un ReferenceError).
+
+Verificación: `node tools/etapa4b.mjs --antes=<dir>` (6 retratos cargados con su tamaño lógico, la presentación de Kaneda usa el PNG, 0 errores de consola, capturas 390×844 DPR 3 y 375×667, y duración de las presentaciones antes/después con el reloj del juego). En 375 y 411 de ancho recorre las presentaciones de los 5 jefes, la de Kaneda y el duelo, y mide **texto contra texto, texto contra el borde del lienzo y texto contra marco** (metal del HUD y borde de 12 px del panel, con 2 px lógicos de aire): todo en "ninguno". El `--antes` es una copia de `intro.js` y `kaneda.js` previa a esta etapa. Capturas: `docs/img/etapa4b-presentaciones.png` (los 5 jefes, uno por recuadro), `etapa4b-kaneda.png`, `etapa4b-duelo.png` y `etapa4b-presentacion-375.png`.
+
+### Etapa 5a — capa de efectos con PixiJS (explosiones, brillos y partículas)
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Pantalla final | `public/js/hud.js` (`render`, `st == 'final'`), `public/js/ranking.js`, `public/js/intro.js`, `public/js/kaneda.js` | las filas de los paneles quedan centradas con el mismo aire (≈4 px lógicos) contra el marco de `panel.png`: pantalla final, victoria, duelo de Kaneda, tabla del ranking (las franjas de las filas se recortan al interior del panel), carga de nombre (campo y botones), menú, pausa, controles y presentaciones de jefes. "TOCA UNA OPCION" queda a ≥6 px lógicos del borde inferior del botón MENU. La comprobación de texto de `tools/etapa4a/4b/4c.mjs` exige ahora 4 px lógicos de aire contra el marco de los paneles (los pozos del HUD siguen con 2 px) |
+| Capa de efectos | `public/js/fx.js` (nuevo), `public/js/main.js`, `public/js/config.js` | segundo `<canvas id="fx">` WebGL con PixiJS v8 encima del canvas del juego, del mismo tamaño y escala: `fx.js` escucha `resize` y `fullscreenchange` después del `fit()` de `config.js` y `fxFit()` copia el rectángulo exacto de `#g`, ajusta el renderer a `cv.width × cv.height`, pone la raíz en escala `QS` con `(0, HTOP*QS)` y una máscara del área de juego. `pointer-events: none` (`#fx` en `css/style.css`): no recibe ningún toque. Se dibuja en el mismo cuadro que el juego: `frame()` llama `fxDraw()` después de `render()` (un solo `requestAnimationFrame`) y con la pausa la capa se congela |
+| PixiJS local | `public/vendor/pixi.min.js` (891 KB) | build minificado de pixi.js 8.23.0 copiado a `public/vendor/`; `fx.js` lo carga con un `<script>` dinámico (no bloquea el arranque) y `node tools/version.mjs` lo suma al precache de `public/sw.js` |
+| Efectos | `public/js/fx.js` (`fxDraw`), `public/js/render.js` | chispas cuadradas que salen disparadas y caen (gravedad solo visual sobre los `fx` de tipo `p`), humo cuadrado que se expande y se desvanece, destello aditivo (`blendMode 'add'`) de 2-3 cuadros (0,05 s) en cada explosión, brillo aditivo en las balas del jugador y del jefe y en los ítems, y estelas de humo de los aviones en fase 2-3 de daño y del jefe dañado desde sus `eng`. Cuadrados de tamaño entero en px lógicos, `antialias: false`, textura de brillo con `scaleMode 'nearest'` y la paleta del juego; el azar de la capa es propio (`rng(1947)`) para no gastar el `Math.random` del juego. Con la capa prendida `render.js` deja de dibujar las chispas y el humo (los dibuja la capa) |
+| Fallback | `public/js/fx.js`, `public/js/menus.js` | sin WebGL (`fxWebGL()` lo comprueba antes de cargar PixiJS: sin WebGL PixiJS v8 caía a otro renderer y la capa igual arrancaba), si PixiJS no carga, si el promedio de cuadro supera 20 ms durante 3 s (reloj en `fxDraw`) o con la opción en BAJOS, la capa se apaga y el canvas 2D dibuja los efectos de siempre. Opción `EFECTOS: ALTOS / BAJOS` en OPCIONES (la de sonido pasó a `SONIDO SI/NO`), guardada en `localStorage['esc1947fx']`; `?fx=altos|bajos` fuerza el modo y apaga el reloj (para las pruebas) |
+| Espera de la carga de nombre | `public/js/ranking.js` (`rkAutoUpd`), `public/js/game.js` | los 2 s (`RK_AUTO`) antes de pedir el nombre solo se cuentan con `performance.now()` y no con el `dt` capado a 0,05 s por cuadro: con el cuadro lento (capa WebGL por software, muchas pestañas) la espera no se estira y el campo aparece a los 2 s reales |
+| Sin cambios de lógica | — | los efectos son solo visuales: choques, puntaje y tiempos no cambian |
+
+Verificación: `node tools/etapa5a.mjs` (la capa existe, mismo rectángulo que `#g` en 375x667, 390x844 y 411x914, `pointer-events: none`, 0 errores de consola; con WebGL deshabilitado el juego arranca y juega con los efectos viejos; capturas `docs/img/etapa5a-explosion.png`, `etapa5a-jefe.png` y `etapa5a-balas.png`; ms/frame con 20 enemigos + 100 balas + 10 explosiones, ALTOS contra BAJOS, con y sin CPU throttling x4) y las pruebas de regresión `etapa1`, `verificar`, `muerte`, `explosion`, `alarma`, `tactil`, `ranking` (con `--fx=altos` y `--fx=bajos`), `compartir` y `kaneda`.
+
+### Etapa 5b — agua y reflejos con la capa PixiJS
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Brillos del sol | `public/js/fx.js` (`fxAguaDraw`, `fxTierra`) | destellos de 1 px lógico (punto o cruz de 5 px) con `blendMode 'add'` y el tono más claro del mar del nivel mezclado con blanco; 55 por segundo en N1-N3, 22 en N5 y 5 en N4. Anclados al mar: `y = fila + scroll` (la misma cuenta que `drawSea`). Nunca sobre tierra: `fxTierra()` consulta `landAt` (solo lectura) al nacer y en cada cuadro |
+| Lluvia | idem | en N4, 26 gotas por segundo que pican el agua en anillos de pixel art (8 px que se abren de radio 1 a 5 y se apagan); tampoco sobre tierra |
+| Oleaje | idem (`fxEspumaCosta`, `fxEspumaIsla`) | banda de espuma de 3 px por fuera de la orilla de la costa (misma textura y desplazamiento `hp2(scroll % CH)` que el bitmap de la costa) y de la máscara de tierra de cada isla; entra y sale 1-2 px lógicos con `sin(T*1.7)` |
+| Reflejo del jefe | idem (`fxFilas`) | una textura por fila lógica del sprite del jefe, espejada y dibujada fila a fila debajo del avión con vaivén horizontal (`sin(T*3 + fila*.55)`), alfa 0,3 que se apaga en 46 px; además de la sombra que ya dibuja el canvas 2D |
+| Estelas | idem | cada barco (menos la torreta) suelta 24 partículas por segundo en los dos brazos de la V, ancladas al mar, que se abren y se disuelven; la V del canvas 2D sigue igual |
+| Estética | idem | cuadrados de tamaño entero, `scaleMode 'nearest'`, sin antialias, azar propio (`rng(1947)`) y paleta de cada nivel |
+| Sin cambios de lógica | — | `landAt` y `shoreAt` solo se leen; con EFECTOS: BAJOS, sin WebGL o con la capa apagada no se dibuja nada de esto |
+
+Verificación: `node tools/etapa5b.mjs` (60 s simulados de N1 a N5: 0 destellos ni anillos sobre tierra y desvío máximo con el scroll ≤ 1 px lógico; con BAJOS y sin WebGL no se crea nada; capturas `docs/img/etapa5b-agua.png` —N1, N3 costa y N4 noche, uno por recuadro—, `etapa5b-jefe.png` y `etapa5b-estela.png`; ms/frame con 20 enemigos + 100 balas + 10 explosiones + agua en N3, ALTOS contra BAJOS, con y sin CPU x4).
+
 ### Franjas del HUD fuera del área de juego
 
 | Qué | Dónde | Cómo |
@@ -995,6 +1099,20 @@ circular con una bomba: se leía como “recargar/volver” + bomba de caricatur
 | `node tools/intro.mjs` | en N1..N5 el cartel aparece con 0 enemigos y 0 balas enemigas, 1,5 s de calma y el jefe entra después; el cartel dura ~4 s y cabe en pantalla con H=320 y H=480; con un enemigo que no se va el jefe igual llega; al continuar con ficha el cartel dura 2 s; 0 errores de consola — FALLOS=0 |
 | `node tools/fase.mjs` | el cambio de fase sigue sin cartel a pantalla completa y el cartel de presentación es un panel acotado (< 40% del campo) — FALLOS=0 |undefined
 
+### Etapa 4c — pantallas finales, ranking, póster de compartir e ítems en pixel art
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Panel en pixel art en las pantallas finales | `public/js/hud.js` (st `final` y `win`), `public/js/kaneda.js` (`drawKdEnd`) | `panelArte` (`panel.png` en 9 partes) reemplaza al panel plano; mismos datos y mismos botones (`uiBtn`, `FINB` en el mismo orden: COMPARTIR, REINTENTAR, RANKING, MENU). En `win` las filas pasan a 12 px y los botones bajan 8 px para que entren con H=320 |
+| Tabla del ranking dentro del panel | `public/js/ranking.js` `rkDibujar` | `panelArte(14, 50, W-28, 222)`; encabezado en `Y0 = 50 + PANEL_BORDE.sup + 11`, filas cada 19 px, fila recién guardada resaltada igual que antes; la estrella de Kaneda y el aviso siguen fuera del panel |
+| Carga de nombre con panel | `public/js/ranking.js` `rkDibujaNombre` | `panelArte(24, 64, W-48, 154)` detrás del campo real `#rkn` (que arranca 4 px bajo el marco: `RK_CAMPO.y = 64 + PANEL_BORDE.sup + 4`) y de ACEPTAR/CANCELAR (mismas zonas táctiles) |
+| Ítems M, C y L en pixel art | `tools/img-etapa4c.mjs` → `public/img/item-m.png` (64x64), `item-c.png` (96x96), `item-l.png` (64x64); `public/js/sprites.js` (`RUTAS`, `SPI` por tipo), `public/js/render.js` (bucle `it`) | la misma moneda que `item.png` con otra letra/color: M oro con `$`, C violeta con el ícono de la acción única, L verde con el avión. Se mantienen el parpadeo, el aro de caducidad y el aura pulsante de C. Las zonas de choque (`ZONAS.item`) no cambian |
+| Póster de compartir | `public/js/share.js` | emblema del logo arriba, **un solo bloque de título** (`ESCUADRON 1947`) y el puntaje con la fuente reducida hasta entrar en 960 px (ya no se comprime ni se corta) |
+| Marco real de `panel.png` | `public/js/hud.js` (`PANEL_BORDE`), `tools/etapa4a.mjs`, `etapa4b.mjs`, `etapa4c.mjs` | el marco interior se midió sobre la imagen (8 arriba, 8 abajo y 9 a cada lado, en lógicos; el borde de arriba es el espejo del de abajo) y es el único valor que usan el dibujo del panel, la ubicación del contenido y la comprobación "texto sobre marco" de las tres pruebas; antes las pruebas asumían 12 px y por eso no veían el texto sobre la barra de remaches |
+| Destello de impacto de la maqueta | — | el juego **no usa** esa tira: los impactos son `ring`/`nova` (círculos vectoriales, `render.js`). No hay nada que corregir en el juego; el cuadro 3 cuadrado azul solo existe en `docs/img/maqueta/10-efectos.png` |
+
+Verificación: `node tools/etapa4c.mjs` (piezas cargadas, 0 errores de consola, capturas 390x844 DPR 3 y rectángulos de texto a 375 y 411) + las suites de la 4a/4b, ranking, compartir, items, kaneda, verificar y tactil.
+
 ## Ranking de los 10 mejores (entrega 4): Worker + D1
 
 ### Qué se implementó
@@ -1051,3 +1169,81 @@ circular con una bomba: se leía como “recargar/volver” + bomba de caricatur
 
 Capturas: `docs/img/ranking-tabla.png`, `ranking-nombre.png`, `ranking-final.png`
 (+ `ranking-h320.png` y `ranking-sin-red.png`).
+
+## 11. Alarma de fin de nivel: explotan todos los enemigos que quedan
+
+Al sonar la alarma del jefe ya no se espera a que la pantalla se vacíe: lo que queda
+explota en ese mismo frame y da sus puntos.
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Explotan todos al sonar la alarma | `public/js/game.js:189-199` (`introStart`) | cada enemigo vivo pasa por `kill(e)` de `public/js/enemies.js:168` — el mismo camino que una baja del jugador: puntos, explosión, ítems, 1UP y conteo de bajas. Los que todavía no entraron (`e.t < 0`) y los que ya se iban (`e.gone`) se descartan sin puntos |
+| Balas enemigas y destello | `public/js/game.js:196-198` | `eb = []` y `flashT = .2`; sin escalonado (no existía mecanismo para eso): explotan juntas |
+| El despeje ya no espera | `public/js/game.js:200-213` (`introUpd`) | con `en` y `eb` vacíos la fase pasa a `calm` en el frame siguiente; el tope de 18 s queda como red de seguridad |
+| Sin enemigos nuevos durante la presentación | `public/js/game.js:335-345` | el spawner y los grupos rojos solo corren con `!intro` (sin cambios) |
+
+Verificación: `node tools/alarma.mjs` — en N1 (mar), N3 (costa) y N5 (flota), en el frame de
+la alarma `en.length == 0`, `eb.length == 0` y el puntaje sube exactamente la suma de `D.sc`
+de los que estaban en pantalla; cada baja cuenta en `stKills`; la calma llega en 1 frame; no
+aparecen enemigos ni balas nuevas hasta el jefe y el jugador no recibe daño con un enemigo y
+una bala encima. FALLOS=0, 0 errores de consola. Captura: `docs/img/alarma-explosion.png`.
+
+## Nombre con el teclado del celular, ranking que se refresca y compartir con un toque
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Campo de nombre real | `public/index.html:19` (`#rkn`), `public/css/style.css:21-23` | `<input>` sobre el canvas: `maxlength=5`, `autocapitalize="characters"`, `autocomplete`/`autocorrect`/`spellcheck` off, `enterkeyhint="done"`, `inputmode="text"`; fondo oscuro, borde `#feae34`, Press Start 2P y `font-size` de 16 px o más (iOS no hace zoom) |
+| Ubicación y escala | `public/js/ranking.js:300` (`rkCampo`), `ranking.js:11` (`RK_CAMPO`) | cada frame, con el rect del canvas que fija `fit()` de `config.js`: la caja lógica del campo pasa a px CSS; se oculta al salir de la pantalla y el foco vuelve al canvas |
+| Foco | `public/js/ranking.js:314-318` | en PC `focus()` + `select()` al aparecer; en táctil no se enfoca solo (el teclado se abre al tocarlo). El toque en el input no llega al canvas: no dispara ACEPTAR ni CANCELAR |
+| Filtro y teclas | `public/js/ranking.js:292`, `ranking.js:295` | al escribir: mayúsculas y solo `A-Z0-9` (lo mismo que `rkNombreGuardado`); Enter = ACEPTAR, Escape = CANCELAR; `e.repeat` se ignora (la tecla que venía apretada no confirma) |
+| El juego no reacciona al escribir | `public/js/input.js:8` | el `keydown` de `window` se corta si el destino es un `INPUT`: no se cargan `K` ni `KP` |
+| Rótulos y botones | `public/js/ranking.js:278` (`rkDibujaNombre`) | "TU NOMBRE", "TOCA EL CAMPO Y ESCRIBI" / "ESCRIBI TU NOMBRE", ACEPTAR y CANCELAR grandes (176×40); ACEPTAR apagado con el nombre vacío. Se sacaron las casillas, las flechas y "LETRA" |
+| La tabla se pide después de guardar | `public/js/ranking.js:185` (`rkAceptar`), `ranking.js:113` (`rkEnviar`), `ranking.js:87` y `ranking.js:100` | al aceptar se muestra "GUARDANDO..." y `rkTraer()` corre en el `ok` del `/submit` (o en el `no`, si el envío se descarta): la tabla nunca llega vieja. La fila recién guardada se resalta (`ranking.js:263`) |
+| COMPARTIR dentro del gesto | `public/js/input.js:46`, `input.js:97`, `input.js:142` | en táctil el `pointerdown` solo marca `finTap`; `accionFinal(0)` corre en el `pointerup` del canvas, dentro del manejador (no en el bucle). Vale para las cuatro pantallas finales (`hud.js` final/win y `kaneda.js:306`) |
+| PNG listo antes del toque | `public/js/share.js:281` (`sharePreparar`), `public/js/game.js:290` | el póster 1080×1920 se genera al entrar a la pantalla final y queda en memoria: `navigator.share` se llama de inmediato |
+| Resultado real de `share` | `public/js/share.js:290` (`compartirPuntaje`, ahora `async`) | `await navigator.share`: COMPARTIDO solo al resolver; `AbortError` → CANCELADO sin plan B; otro error → plan B (PNG + WhatsApp / enlace copiado) |
+
+Verificación: `node tools/ranking.mjs` (campo en móvil y PC, "sebas 9!" → SEBAS, las teclas no
+llegan al juego, GUARDANDO... y tabla con SEBAS sin salir de la pantalla, cancelar, campo oculto)
+y `node tools/compartir.mjs` (un solo toque llama a `share` una vez, dentro del gesto y con
+activación; `AbortError` → CANCELADO; otro error → plan B). FALLOS=0, 0 errores de consola.
+Capturas: `docs/img/nombre-movil.png`, `docs/img/nombre-guardado.png`.
+
+Regresión final (2026-12-03): las 24 pruebas del rediseño (etapas 1-5b) en verde — FALLOS=0 y ERRORES_CONSOLA=0 en todas, salvo las 2 fallas conocidas de rutas N3/N5 de `tools/etapa2.mjs`.
+
+## Retoques tras la prueba del dueño
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Islas sueltas con claros | `public/js/scenery.js` (`island`, `claro`) | ruido suave por hash (celdas de 21 px, determinista, sin tocar el `rng`): donde supera 0,5 el interior es pasto —dos tonos claros del mismo verde del nivel, con dither `BAY` como la arena— en vez de dosel. La forma, la arena y `landMask` no cambian; las palmeras de N2 siguen saliendo del `rng` con el mismo consumo. El dosel pasó de ~97 % a ~46-58 % del interior (N1 46,2 %, N3 57,9 %, N4 46,6 %) |
+| Barcos: esquive suave | `public/js/enemies.js` (`avoidLand`, `CASCO`, `carrilLibre`, `VEV`, `OJO`) | se terminó el teletransporte: el casco mira hacia adelante (0/20/40/60 px de mundo que bajan sobre él) y deriva hacia el lado libre más cercano a 26 px/s como máximo (0,43 px por cuadro a 60 fps), sin rotar el sprite (`norot`). Nunca entra en tierra; `e.gone = 1` queda como último recurso |
+| Carril elegido al nacer | `public/js/enemies.js` (`seaX`) | el carril se descarta si el casco (con el vaivén de la lancha) toca tierra en esa misma mirada hacia adelante |
+| HUD superior con aire | `public/js/hud.js` (`HUDP.sup`, `hudTop`) | pozos `[10,88] [90,160] [162,246]` (divisiones de 2 px), filas en 11/21 y barra del jefe en 24-27: la tinta real (con la sombra del texto) queda a ≥ 2 px del marco y de la barra |
+| Presentaciones alineadas | `public/js/intro.js` (`introRect`, `secretLayout`, `drawIntro`) | retrato con 4 px de aire, título y nombre centrados en el espacio de la derecha a 11 px, frase centrada con 11 px de interlineado y 4 px contra el marco (panel de 88 + 11·n). Kaneda: 10 px entre rótulo, retrato, nombre y frase (medido 10 / 10 / 10 con la tinta real) |
+
+Verificación: `node tools/retoques.mjs` (islas antes/después, 60 s simulados de N1-N5, aire real del HUD en 375x667 / 390x844 / 411x914 y presentaciones de los 5 jefes + Kaneda). Capturas: `docs/img/retoque-islas.png`, `retoque-hud-375.png`, `retoque-hud-411.png`, `retoque-intro.png`. `tools/etapa2.mjs` ya no compara rutas de barcos: el esquive nuevo queda en las dos páginas y la página ANTES carga los sprites de código, así que las rutas no son comparables (el esquive se mide en `retoques`). Las capturas de `tools/etapa5b.mjs` usan timeout de 120 s: con la capa WebGL tardan 30-40 s en esta máquina.
+
+## Retoques 2
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Casas de la costa en claros | `public/js/scenery.js` (`CASAS`, `coast`) | las 14 casas/focos (12 casas + 2 fogatas) se colocan al costado del camino de tierra, a 2-4 lógicos de su borde y alternando lados, con toda la altura de la casa dentro de tierra y 8 px de separación entre vecinos: 0 px sobre el camino, la arena o el agua. Cada casa abre un claro de tierra (radio 3 lógicos) con un senderito hasta el camino y 0 px de copa dentro del claro. 3 variantes de techo y pared |
+| Jefe sin agua encima | `public/js/fx.js` (`FXC.hueco`, `fxDraw`) | causa: la máscara de `FXC.agua` no se aplicaba en PixiJS 8.23, así que la espuma, los destellos y el reflejo se dibujaban encima del sprite del jefe. Arreglo: un `Graphics` en `blendMode: 'erase'` entre el agua y el humo (`FXC.root.addChild(FXC.agua, FXC.hueco, FXC.base, FXC.add)`) borra lo pintado por el agua dentro del rectángulo del jefe; las explosiones siguen encima |
+
+Verificación: `node tools/retoques.mjs` — sección 5 (casas: 14, camino=0 arena=0 agua=0 copa=0, 5 a la izquierda y 9 a la derecha) y sección 6 (b1-b5 sobre isla y sobre costa con efectos altos: enJefe=0, enJefeTotal=0, reflejoTierra=0, sombraTierra=1 en los 10 casos). FALLOS=0 y ERRORES_CONSOLA=0. Capturas: `docs/img/retoque2-costa.png` (antes/después) y `docs/img/retoque2-jefe.png` (b1-b5 en isla y costa).
+
+En la sección 6 el jefe se pone sobre tierra (centro de la isla; en la costa 22 px adentro de la orilla) para que su sombra del canvas 2D caiga sobre la tierra, y `reflejoTierra` mide solo lo que el reflejo del jefe agrega a la capa de agua (diferencia con y sin jefe): contar la capa entera incluía 1-2 px de espuma de una isla vecina, que no es el reflejo.
+
+| Prueba | Resultado |
+|---|---|
+| `node tools/retoques.mjs` | FALLOS=0, ERRORES_CONSOLA=0 |
+| `node tools/etapa5b.mjs` | FALLOS=0, ERRORES_CONSOLA=0 |
+| `node tools/etapa5a.mjs` | FALLOS=0, ERRORES_CONSOLA=0 |
+| `node tools/etapa3.mjs` | FALLOS=0, ERRORES_CONSOLA=0 |
+| `node tools/etapa2.mjs` | FALLOS=0, ERRORES_CONSOLA=0 |
+| `node tools/etapa1.mjs` | FALLOS=0, ERRORES_CONSOLA=0 |
+| `node tools/kaneda.mjs` | FALLOS=0, ERRORES_CONSOLA=0 |
+| `node tools/verificar.mjs` | ERRORES_CONSOLA=0 |
+| `node tools/pwa-verificar.mjs` | `errores: []`, precache con `vendor/pixi.min.js` y `js/fx.js` (63 assets) |
+
+En `tools/etapa5a.mjs` (sección b, sin WebGL) el juego se da por jugado contando los enemigos aparecidos en los 4 s y no `en.length` en el instante final: con `pw=3` y el disparo apretado el jugador mata todo lo que aparece y `en` queda en 0 hasta la oleada siguiente.

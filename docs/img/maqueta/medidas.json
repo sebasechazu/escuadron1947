@@ -1,0 +1,145 @@
+{
+ "pantallas": [
+  [
+   "1-mar.png",
+   383724
+  ],
+  [
+   "1-mar-choques.png",
+   391564
+  ],
+  [
+   "2-costa.png",
+   629414
+  ],
+  [
+   "3-jefe.png",
+   344551
+  ]
+ ],
+ "hoja": 1823674,
+ "zero_vs_p38": "0.75 (zero 21 / p38 28 logicos)",
+ "choques": [
+  {
+   "id": "isla-1",
+   "ancho": 80,
+   "alto": 79,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "isla-2",
+   "ancho": 81,
+   "alto": 71,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "zero",
+   "ancho": 21,
+   "alto": 18,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "zero",
+   "ancho": 21,
+   "alto": 18,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "zero",
+   "ancho": 21,
+   "alto": 18,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "zero",
+   "ancho": 21,
+   "alto": 18,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "med",
+   "ancho": 32,
+   "alto": 30,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "bala-enemiga",
+   "ancho": 6,
+   "alto": 6,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "bala-enemiga",
+   "ancho": 6,
+   "alto": 6,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "bala-enemiga",
+   "ancho": 6,
+   "alto": 6,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "bala-enemiga",
+   "ancho": 6,
+   "alto": 6,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "explosion",
+   "ancho": 20,
+   "alto": 20,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "item",
+   "ancho": 16,
+   "alto": 16,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "jugador",
+   "ancho": 28,
+   "alto": 23,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "bala-jugador",
+   "ancho": 3,
+   "alto": 9,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "bala-jugador",
+   "ancho": 3,
+   "alto": 9,
+   "maxDev": 1,
+   "cobertura": 100
+  },
+  {
+   "id": "bala-jugador",
+   "ancho": 3,
+   "alto": 9,
+   "maxDev": 1,
+   "cobertura": 100
+  }
+ ],
+ "maxDevGlobal": 1,
+ "logs": []
+}

@@ -1,16 +1,20 @@
 [log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x18d403ba3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x18d403ba3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x18d403ba3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x18d403ba3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
 OK    | el item desaparece al cumplirse su duracion | items=0
 OK    | al caducar deja un destello pop
 OK    | un item caducado no se puede recoger | lvScore=0
 [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
-OK    | el item parpadea en los ultimos 2 s | nucleo max=858 min=91
-OK    | el aro de caducidad aparece alrededor del item | pixeles de aro por frame: 215,327,372,389,235,191,225,367,394,442,515,379,322,246
+OK    | el item parpadea en los ultimos 2 s | nucleo max=228 min=5
+OK    | el aro de caducidad aparece alrededor del item | pixeles de aro por frame: 21,28,70,29,3,14,19,27,20,24,95,32,20,18
 OK    | el item unificado suma +1 carga | cargas=3
-OK    | el 1UP aparece raramente (< 50 % de los niveles) | n=4/200
+OK    | el 1UP aparece raramente (< 50 % de los niveles) | n=0/200
 OK    | el 1UP no aparece con las vidas al tope | n=0
 OK    | el 1UP suma una vida | lives=2
 OK    | ningun item queda fuera de pantalla
 OK    | ningun item queda bajo el boton de accion
-OK    | ningun item queda bajo la franja del HUD
+OK    | ningun item sale del area de juego (el HUD esta fuera)
 OK    | ningun item queda bajo el boton de accion (margen de 10 px) | maxY=390
 OK    | la tabla de items tiene los 4 tipos | {"P":{"ttl":7,"vy":16},"M":{"ttl":6,"vy":16},"C":{"ttl":7,"vy":15},"L":{"ttl":9,"vy":14}}

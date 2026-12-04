@@ -95,6 +95,18 @@ const PUNT = `() => {                 // promedio 3x3: un solo pixel depende del
   for (let i = 0; i < d.length; i += 4) s += d[i]+d[i+1]+d[i+2];
   return Math.round(s/9)}`;
 
+/* el fondo (mar con oleaje, jefe y balas) se mueve bajo el disco translucido y tapa el cambio de opacidad
+   (medido: 150 -> 134 -> 116 en 240 ms sin tocar nada): se congela el bucle para esta pagina y cada lectura
+   redibuja el mismo estado, asi el unico cambio entre lecturas es el de tBtn */
+const FOTO = `() => {
+  window.requestAnimationFrame = () => 0;      // el bucle queda congelado hasta cerrar el contexto
+  render(); touchUI();
+  const q = cv.width/W, b = TB.act;
+  const d = cv.getContext('2d').getImageData(Math.round((b[0]-18)*q), Math.round((b[1]+4)*q), 3, 3).data;
+  let s = 0;
+  for (let i = 0; i < d.length; i += 4) s += d[i]+d[i+1]+d[i+2];
+  return Math.round(s/9)}`;
+
 const VIEWS = [
   {n: '411', w: 411, h: 850, movil: true},
   {n: '375', w: 375, h: 812, movil: true},
@@ -142,14 +154,16 @@ for (const V of VIEWS) {
     const pos = await page.evaluate(([X, Y]) => {
       const r = cv.getBoundingClientRect();
       return {x: r.left + X/W*r.width, y: r.top + Y/CT()*r.height}}, [b[0], b[1]]);
-    const antes = await page.evaluate(eval(PUNT));
+    await page.evaluate(() => { window.requestAnimationFrame = () => 0; });   // congela el bucle
+    await page.waitForTimeout(150);                                          // deja pasar el frame ya pedido
+    const antes = await page.evaluate(eval(FOTO));
     await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: pos.x, y: pos.y}]});
-    await page.waitForTimeout(120);
-    const pulsado = await page.evaluate(eval(PUNT));
+    await page.waitForTimeout(60);
+    const pulsado = await page.evaluate(eval(FOTO));
     const estado = await page.evaluate(() => tBtn);
     await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
-    await page.waitForTimeout(120);
-    const despues = await page.evaluate(eval(PUNT));
+    await page.waitForTimeout(60);
+    const despues = await page.evaluate(eval(FOTO));
     const estadoFin = await page.evaluate(() => tBtn);
     console.log('   pulsacion: pixel ' + antes + ' -> ' + pulsado + ' -> ' + despues + ' | tBtn ' + estado + ' -> ' + estadoFin);
     ok(estado == 'act', 'el boton pulsado queda marcado (tBtn)', 'tBtn=' + estado);

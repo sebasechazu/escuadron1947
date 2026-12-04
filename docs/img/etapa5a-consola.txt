@@ -1,0 +1,54 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x2f9c03dc5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2f9c03dc5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2f9c03dc5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2f9c03dc5800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+OK    | #fx con el mismo rectangulo que #g @375x667 | #g=16.83,8.17,341.33,650.66 #fx=16.83,8.17,341.33,650.66
+OK    | pointer-events: none y capa visible @375x667 | pe=none display=block on=true
+OK    | el renderer de PixiJS mide lo mismo que el canvas del juego @375x667 | 1024x1952 vs 1024x1952
+[log] [song] PUERTO EN CALMA
+OK    | #fx con el mismo rectangulo que #g @390x844 | #g=24.33,64.67,341.33,714.66 #fx=24.33,64.67,341.33,714.66
+OK    | pointer-events: none y capa visible @390x844 | pe=none display=block on=true
+OK    | el renderer de PixiJS mide lo mismo que el canvas del juego @390x844 | 1024x2144 vs 1024x2144
+[log] [song] PUERTO EN CALMA
+OK    | #fx con el mismo rectangulo que #g @411x914 | #g=34.83,99.67,341.33,714.66 #fx=34.83,99.67,341.33,714.66
+OK    | pointer-events: none y capa visible @411x914 | pe=none display=block on=true
+OK    | el renderer de PixiJS mide lo mismo que el canvas del juego @411x914 | 1024x2144 vs 1024x2144
+OK    | 0 errores de consola con la capa prendida | ninguno
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+OK    | getContext("webgl") devuelve null | webgl=false
+OK    | la capa PixiJS no arranca sin WebGL | FXC.on=false #fx=false PIXI=undefined
+OK    | el juego arranca y se juega (4 s con el disparo apretado) | st=play aparecidos=8 enemigos=1 balas=74 puntaje=700
+OK    | sin capa el canvas 2D dibuja el humo y las chispas | 21660 px distintos al dibujar 30 humos y 30 chispas
+OK    | 0 errores de consola sin WebGL | ninguno
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+OK    | la capa arranca prendida con el reloj activo | promedio medido antes de forzar=100 ms (9 cuadros)
+OK    | con 40 ms por cuadro la capa se apaga sola | FXC.on=false display=none opcion=ALTOS
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[warning] [.WebGL-0x480400a67000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.
+[warning] [.WebGL-0x480400a67000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.
+OK    | el jefe muere en cadena con efectos en la capa | {"dying":2.450000000000003,"fx":118,"humos":44,"chispas":35}
+[log] [song] MAR DEL CORAL
+OK    | balas e items con brillo aditivo en la capa | {"pb":12,"eb":12,"it":4,"sprites":28,"capa":true}
+[log] [song] MAR DEL CORAL
+OK    | con la capa prendida el canvas 2D no dibuja chispas ni humo: los dibuja la capa | px distintos en #g=0, sprites en la capa=90
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[warning] [.WebGL-0x6bfc00ab2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.
+[warning] [.WebGL-0x6bfc00ab2600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now. (this message will no longer repeat)
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | ALTOS no peor de +30 % que BAJOS: escritorio 1280x800 | BAJOS=3.79 ms, ALTOS=3.71 ms, delta=-2.3 %
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | ALTOS no peor de +30 % que BAJOS: escritorio con CPU x4 | BAJOS=24.07 ms, ALTOS=25.75 ms, delta=7.0 %
+OK    | sin errores de consola

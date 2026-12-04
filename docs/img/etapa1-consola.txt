@@ -1,0 +1,37 @@
+[log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x20cc00ee9800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x20cc00ee9800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x20cc00ee9800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x20cc00ee9800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+OK    | cargada y con el tamano logico de TAMANOS.md: Jugador P-38 | 112x104 -> 28x26
+OK    | cargada y con el tamano logico de TAMANOS.md: Zero | 84x72 -> 21x18
+OK    | cargada y con el tamano logico de TAMANOS.md: Zero rojo | 84x72 -> 21x18
+OK    | cargada y con el tamano logico de TAMANOS.md: Zero nocturno | 84x72 -> 21x18
+OK    | cargada y con el tamano logico de TAMANOS.md: MED | 144x120 -> 36x30
+OK    | cargada y con el tamano logico de TAMANOS.md: Jefe 1 | 600x440 -> 150x110
+OK    | cargada y con el tamano logico de TAMANOS.md: Bala del jugador | 12x36 -> 3x9
+OK    | cargada y con el tamano logico de TAMANOS.md: Bala enemiga | 24x24 -> 6x6
+OK    | cargada y con el tamano logico de TAMANOS.md: Bala de jefe | 24x24 -> 6x6
+OK    | cargada y con el tamano logico de TAMANOS.md: Explosion chica (cuadro) | 576x96 -> 24x24
+OK    | cargada y con el tamano logico de TAMANOS.md: Explosion grande (cuadro) | 912x152 -> 38x38
+OK    | cargada y con el tamano logico de TAMANOS.md: Item | 64x64 -> 16x16
+[log] [song] MAR DEL CORAL
+OK    | nivel 1 (25 s de bot) + jefe 1 (12 s) sin excepciones | {"bajas":40,"enNivel":3,"errores":0,"err":"","jefe":{"k":"b1","w":150,"h":110,"hp":40,"fases":4}}
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | zero: 1 logico DENTRO del dibujo -> pega | x=139 y=102.5 borde=138.5
+OK    | zero: 1 logico FUERA del dibujo -> no pega | x=141.00
+OK    | jugador: 1 logico DENTRO del dibujo -> pega | x=134 y=199 borde=132
+OK    | jugador: 1 logico FUERA del dibujo -> no pega | x=136.00
+OK    | jefe: 1 logico DENTRO del dibujo -> pega | x=196 y=71 borde=193
+OK    | jefe: 1 logico FUERA del dibujo -> no pega | x=198.00
+OK    | 4 fases de dano por pieza | zero=4 jefe=4
+OK    | cada fase de dano difiere del intacto (sobre el PNG) | zero=0/104/532/1070 jefe=0/2968/7968/14741
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+[log] [song] PUERTO EN CALMA
+[log] [song] MAR DEL CORAL
+[log] [song] MAR DEL CORAL
+OK    | ms por frame no empeora mas de un 20 % | antes=26.112 ms, despues=8.29 ms, delta=-68.3 %
+OK    | sin errores de consola

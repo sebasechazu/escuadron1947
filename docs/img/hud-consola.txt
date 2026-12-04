@@ -1,68 +1,72 @@
 [log] [song] PUERTO EN CALMA
+[warning] [.WebGL-0x2dcc008a9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2dcc008a9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2dcc008a9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[warning] [.WebGL-0x2dcc008a9600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
 [log] [song] ARCHIPIELAGO
-OK    | icono de carga (P-38 en aro de loop) >= 14 px css | 32 px
-OK    | mini-avion de vida >= 14 px css | 24 px
-OK    | barra de power >= 8 px css de alto | 16.5 px
+OK    | indicador de rizos (puntos) >= 14 px css | 28 px
+OK    | mini-avion de vida >= 14 px css | 27 px
+OK    | barra de power >= 8 px css de alto | 26 px
 OK    | la franja inferior no pisa los botones tactiles
 OK    | la franja inferior no pisa la nave en su posicion inicial
 OK    | ningun indicador del HUD pisa la nave | 
 OK    | contador de vidas (xN) legible | 21.5 px
-OK    | nivel de power legible | 21.5 px
+OK    | rotulo POWER legible | 43 px
 [log] [song] LA GRAN FLOTA
 [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
-OK    | icono de carga (P-38 en aro de loop) >= 14 px css | 32 px
-OK    | mini-avion de vida >= 14 px css | 24 px
-OK    | barra de power >= 8 px css de alto | 16.5 px
+OK    | indicador de rizos (puntos) >= 14 px css | 28 px
+OK    | mini-avion de vida >= 14 px css | 27 px
+OK    | barra de power >= 8 px css de alto | 26 px
 OK    | la franja inferior no pisa los botones tactiles
 OK    | la franja inferior no pisa la nave en su posicion inicial
 OK    | ningun indicador del HUD pisa la nave | 
 OK    | contador de vidas (xN) legible | 21.5 px
-OK    | nivel de power legible | 21.5 px
+OK    | rotulo POWER legible | 43 px
 OK    | el boton pulsado queda marcado (tBtn) | tBtn=act
 OK    | al soltar el boton se limpia el estado | tBtn=null
-OK    | pulsado: el disco se vuelve mas opaco | 198 -> 103
-OK    | suelto: el disco vuelve a su opacidad normal | 103 -> 143
+OK    | pulsado: el disco se vuelve mas opaco | 111 -> 71
+OK    | suelto: el disco vuelve a su opacidad normal | 71 -> 111
 [log] [song] PUERTO EN CALMA
 [log] [song] ARCHIPIELAGO
-OK    | icono de carga (P-38 en aro de loop) >= 14 px css | 21.5 px
-OK    | mini-avion de vida >= 14 px css | 16 px
-OK    | barra de power >= 8 px css de alto | 11 px
+OK    | indicador de rizos (puntos) >= 14 px css | 18 px
+OK    | mini-avion de vida >= 14 px css | 18 px
+OK    | barra de power >= 8 px css de alto | 17 px
 OK    | la franja inferior no pisa los botones tactiles
 OK    | la franja inferior no pisa la nave en su posicion inicial
 OK    | ningun indicador del HUD pisa la nave | 
 OK    | contador de vidas (xN) legible | 14 px
-OK    | nivel de power legible | 14 px
+OK    | rotulo POWER legible | 28.5 px
 [log] [song] LA GRAN FLOTA
 [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
-OK    | icono de carga (P-38 en aro de loop) >= 14 px css | 21.5 px
-OK    | mini-avion de vida >= 14 px css | 16 px
-OK    | barra de power >= 8 px css de alto | 11 px
+OK    | indicador de rizos (puntos) >= 14 px css | 18 px
+OK    | mini-avion de vida >= 14 px css | 18 px
+OK    | barra de power >= 8 px css de alto | 17 px
 OK    | la franja inferior no pisa los botones tactiles
 OK    | la franja inferior no pisa la nave en su posicion inicial
 OK    | ningun indicador del HUD pisa la nave | 
 OK    | contador de vidas (xN) legible | 14 px
-OK    | nivel de power legible | 14 px
+OK    | rotulo POWER legible | 28.5 px
 OK    | el boton pulsado queda marcado (tBtn) | tBtn=act
 OK    | al soltar el boton se limpia el estado | tBtn=null
-OK    | pulsado: el disco se vuelve mas opaco | 151 -> 125
-OK    | suelto: el disco vuelve a su opacidad normal | 125 -> 152
+OK    | pulsado: el disco se vuelve mas opaco | 103 -> 68
+OK    | suelto: el disco vuelve a su opacidad normal | 68 -> 103
 [log] [song] PUERTO EN CALMA
 [log] [song] ARCHIPIELAGO
-OK    | icono de carga (P-38 en aro de loop) >= 14 px css | 43 px
-OK    | mini-avion de vida >= 14 px css | 32 px
-OK    | barra de power >= 8 px css de alto | 22 px
+OK    | indicador de rizos (puntos) >= 14 px css | 36 px
+OK    | mini-avion de vida >= 14 px css | 36 px
+OK    | barra de power >= 8 px css de alto | 34 px
 OK    | la franja inferior no pisa los botones tactiles
 OK    | la franja inferior no pisa la nave en su posicion inicial
 OK    | ningun indicador del HUD pisa la nave | 
 OK    | contador de vidas (xN) legible | 28 px
-OK    | nivel de power legible | 28 px
+OK    | rotulo POWER legible | 57 px
 [log] [song] LA GRAN FLOTA
 [warning] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
-OK    | icono de carga (P-38 en aro de loop) >= 14 px css | 43 px
-OK    | mini-avion de vida >= 14 px css | 32 px
-OK    | barra de power >= 8 px css de alto | 22 px
+OK    | indicador de rizos (puntos) >= 14 px css | 36 px
+OK    | mini-avion de vida >= 14 px css | 36 px
+OK    | barra de power >= 8 px css de alto | 34 px
 OK    | la franja inferior no pisa los botones tactiles
 OK    | la franja inferior no pisa la nave en su posicion inicial
 OK    | ningun indicador del HUD pisa la nave | 
 OK    | contador de vidas (xN) legible | 28 px
-OK    | nivel de power legible | 28 px
+OK    | rotulo POWER legible | 57 px
