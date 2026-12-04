@@ -1246,4 +1246,21 @@ En la sección 6 el jefe se pone sobre tierra (centro de la isla; en la costa 22
 | `node tools/verificar.mjs` | ERRORES_CONSOLA=0 |
 | `node tools/pwa-verificar.mjs` | `errores: []`, precache con `vendor/pixi.min.js` y `js/fx.js` (63 assets) |
 
+## Toques táctiles tras el rediseño
+
+`tools/toques.mjs` audita cada control tocable: toca el centro y las 4 esquinas (2 lógicos hacia adentro) del rectángulo dibujado y 2 puntos 2 lógicos hacia afuera, y verifica que el toque active ese control y no otro, en 375x667, 390x844 y 411x914. En la versión publicada fallaban 19 comprobaciones; las causas eran 6, todas del hit-test:
+
+| Causa | Dónde (versión publicada) | Arreglo |
+|---|---|---|
+| Filas del menú: la zona de toque salía de `Math.floor((Y-HTOP-(y0-8))/20)`, 10 lógicos por debajo de la fila dibujada (`Y0 = y0-26+PANEL_BORDE.sup+11`): el toque en la mitad de abajo de una fila activaba la siguiente | `public/js/input.js:82` | `MENU_B` (`public/js/hud.js:7-8`) guarda el rectángulo de cada fila al dibujarse (`public/js/hud.js:340`) y el toque usa `hitRects(MENU_B, X, Y)` (`public/js/input.js:90`). `MENU_FILA = 20` lógicos: la fila dibujada es la zona de toque |
+| Pantallas finales: `hitFin` devolvía el primer rectángulo cuyo margen (44 px CSS) contenía el punto; con los márgenes solapados, un toque cerca de un botón activaba el de arriba | `public/js/input.js:39-45` | un solo `hitRects` (`public/js/input.js:41-51`): margen de 44 px CSS como mínimo y, si los márgenes se solapan, gana el rectángulo cuyo centro está más cerca |
+| Ranking: ACEPTAR/CANCELAR con 4 lógicos de margen y primera coincidencia | `public/js/ranking.js:210` | `hitRects(RK_BTN, Y-HTOP)` (`public/js/ranking.js:208`) |
+| Toque fuera de los botones de las pantallas finales: hacía `KP.Enter` y activaba la opción elegida con el teclado | `public/js/input.js:104` | el toque fuera de los botones no activa nada (`public/js/input.js:109-112`) |
+| Disco de acción: la zona táctil seguía activa en la presentación de Kaneda, donde el disco no se dibuja | `public/js/input.js:116` | `actOn()` (`public/js/input.js:67`): si no se dibuja, no toca (`public/js/input.js:123`) |
+| Aviso de nueva versión en `bottom:26px`: tapaba la zona del disco de acción | `public/css/style.css:27` | `top:26px` (misma línea): no tapa los discos de silencio ni de pausa |
+
+Verificación: `node tools/toques.mjs --url=http://localhost:5080/ --out=<carpeta>` → FALLOS=0 y ERRORES_CONSOLA=0 en los 3 viewports (44 controles por viewport). `node tools/tactil.mjs` toca el centro de `MENU_B[0]` para COMENZAR: antes tocaba una posición fija que hoy cae sobre la fila CONTROLES. Captura: `docs/img/toques-aviso.png`.
+
+En pantalla completa (`#stage:fullscreen`, capa superior) el aviso de versión queda debajo del juego; la prueba sale de pantalla completa antes de medirlo.
+
 En `tools/etapa5a.mjs` (sección b, sin WebGL) el juego se da por jugado contando los enemigos aparecidos en los 4 s y no `en.length` en el instante final: con `pw=3` y el disparo apretado el jugador mata todo lo que aparece y `en` queda en 0 hasta la oleada siguiente.

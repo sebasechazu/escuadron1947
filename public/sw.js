@@ -3,7 +3,7 @@
    antes de cada deploy), network-first para html/js/css y cache-first para
    fuentes e iconos. Se actualiza solo: skipWaiting + clients.claim. */
 
-const VERSION = '8bcee6ae2932';
+const VERSION = '7f1b72e55f0a';
 const ASSETS = ["css/style.css","fonts/PressStart2P.woff2","icons/apple-touch-icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","img/bala-enemiga.png","img/bala-jefe.png","img/bala-jugador.png","img/barco.png","img/destructor.png","img/emblema.png","img/explosion-chica.png","img/explosion-grande.png","img/item-c.png","img/item-l.png","img/item-m.png","img/item.png","img/jefe-b2.png","img/jefe-b3.png","img/jefe-b4.png","img/jefe-b5.png","img/jefe.png","img/jugador.png","img/med.png","img/nube-1.png","img/nube-2.png","img/nube-3.png","img/panel.png","img/portaaviones.png","img/retrato-b1.png","img/retrato-b2.png","img/retrato-b3.png","img/retrato-b4.png","img/retrato-b5.png","img/retrato-kaneda.png","img/torreta.png","img/zero-nocturno.png","img/zero-rojo.png","img/zero.png","index.html","js/audio.js","js/bosses.js","js/config.js","js/enemies.js","js/fx.js","js/game.js","js/hud.js","js/input.js","js/intro.js","js/kaneda.js","js/main.js","js/menus.js","js/player.js","js/pwa.js","js/ranking.js","js/render.js","js/scenery.js","js/share.js","js/songs.js","js/sprites.js","manifest.webmanifest","vendor/pixi.min.js"];
 
 const CACHE = 'esc1947-' + VERSION;

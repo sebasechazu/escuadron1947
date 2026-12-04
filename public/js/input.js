@@ -35,13 +35,19 @@ document.addEventListener('visibilitychange', () => {
    mas 6 px logicos de margen, en cualquier pantalla. */
 const tscl = () => (cv.clientWidth||W)/W;
 const hitB = (b, X, Y) => Math.hypot(X-b[0], Y-b[1]) < Math.max(b[2]+6, 22/tscl());
-/* hit-test de los botones de las pantallas finales (margen tactil de 44 px CSS) */
-function hitFin(X, Y) {
+/* hit-test de rectangulos dibujados (botones de las pantallas finales, filas del menu y botones del
+   ranking): margen tactil de 44 px CSS como minimo; si los margenes se solapan gana el rectangulo
+   cuyo centro esta mas cerca (el que se ve). */
+function hitRects(R, X, Y) {
   const m = Math.max(6, 22/tscl());
-  for(let i = 0; i < FINB.length; i++) {
-    const b = FINB[i];
-    if(X >= b.x-m && X <= b.x+b.w+m && Y >= b.y-m && Y <= b.y+b.h+m)return i}
-  return -1}
+  let b = -1, d = 1e9;
+  for(let i = 0; i < R.length; i++) {
+    const r = R[i];
+    if(X < r.x-m || X > r.x+r.w+m || Y < r.y-m || Y > r.y+r.h+m)continue;
+    const dd = Math.abs(Y-(r.y+r.h/2));
+    if(dd < d) {d = dd; b = i}}
+  return b}
+const hitFin = (X, Y) => hitRects(FINB, X, Y);
 let tBtn = null;                       // boton tactil pulsado (feedback de pulsacion)
 let finTap = 0;                        // COMPARTIR tocado: se ejecuta en pointerup (navigator.share exige activacion de usuario)
 /* Una sola accion tactil: RIZO + BOMBA (esquina inferior derecha, la mas comoda
@@ -57,6 +63,8 @@ function lp(e) {
   return[(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*CT()]}
 function menuY0() {
   return st == 'menu' ? 150: 140}
+/* el disco de accion se dibuja solo en este caso: la zona de toque es la misma (si no se ve, no toca) */
+const actOn = () => st == 'play' && !(intro && intro.k == 'kaneda');
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   initAudio();
@@ -79,8 +87,8 @@ cv.addEventListener('pointerdown', e => {
     if(menuScr == 'ctrl') {
       KP.Escape = 1;
       return}
-    const L = items(), y0 = menuY0(), i = Math.floor((Y-HTOP-(y0-8))/20);
-    if(X>30&&X<W-30&&i >= 0&&i<L.length) {
+    const L = items(), i = hitRects(MENU_B, X, Y);     // rectangulos que fijo drawMenu al dibujar
+    if(i >= 0) {
       menuI = i;
       if(L[i] == 'PANTALLA COMPLETA') {
         toggleFS();
@@ -101,8 +109,7 @@ cv.addEventListener('pointerdown', e => {
         if(b == 0)continuar();
         else terminar()} else accionFinal(b);
       return}
-    KP.Enter = 1;
-    return}
+    return}                              // un toque fuera de los botones no activa la opcion elegida con ENTER
   if(st == 'clear') {
     KP.Enter = 1;
     return}
@@ -113,7 +120,7 @@ cv.addEventListener('pointerdown', e => {
         pause();
         return}
     }
-    if(hitB(TB.act, X, Y)) {          // con dedo o con mouse
+    if(actOn()&&hitB(TB.act, X, Y)) {          // con dedo o con mouse
       tBtn = 'act';
       KP.KeyX = 1;      // misma accion unica que las teclas X y C
       return}
@@ -209,7 +216,7 @@ function icoMute(X, Y, r, muted) {        // altavoz (tachado si esta silenciado
       x.arc(X+1*s, Y, q*s, -.85, .85);
       x.stroke()}}}
 function touchUI() {
-  if(st == 'play'&&!(intro && intro.k == 'kaneda')) {   // rizos: tambien en escritorio
+  if(actOn()) {                       // rizos: tambien en escritorio
     const r = TB.act, o = btnA('act', cargas <= 0);
     btnDisc(r, '#3fa9e0', o);
     x.globalAlpha = cargas > 0 ? .92: .45;

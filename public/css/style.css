@@ -24,6 +24,6 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;box-s
 #rkn:focus{animation:none;border-color:#fff;background:rgba(8,10,26,.98)}
 @keyframes rkn-blink{50%{border-color:#5a6488}}
 /* aviso de nueva version (service worker) */
-#pwa-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:50;max-width:86vw;padding:12px 14px;text-align:center;font-size:10px;line-height:1.8;color:#ffe478;background:rgba(8,10,26,.94);border:2px solid #feae34;box-shadow:0 0 0 2px #14101e,0 10px 30px #000;cursor:pointer;animation:pwa-blink 1.2s steps(2,end) infinite}
+#pwa-toast{position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:50;max-width:86vw;padding:12px 14px;text-align:center;font-size:10px;line-height:1.8;color:#ffe478;background:rgba(8,10,26,.94);border:2px solid #feae34;box-shadow:0 0 0 2px #14101e,0 10px 30px #000;cursor:pointer;animation:pwa-blink 1.2s steps(2,end) infinite}
 #pwa-toast b{color:#fff}
 @keyframes pwa-blink{50%{border-color:#fff}}

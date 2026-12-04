@@ -205,13 +205,11 @@ function rkUpd(dt) {
 /* ---------- toque ---------- */
 function rkToque(X, Y) {              // el campo es un input real: el toque en el no llega al canvas
   if(rkSub != 'nombre') { rkSalir(); return}
-  const SY = Y-HTOP;                   // los botones viven dentro del area de juego
-  for(const b of RK_BTN) {
-    if(X >= b.x-4 && X <= b.x+b.w+4 && SY >= b.y-4 && SY <= b.y+b.h+4) {
-      sfx('ok');
-      if(b.a == 'ok')rkAceptar();
-      else rkSalir();                  // cancelar: vuelve a la pantalla final
-      return}}
+  const i = hitRects(RK_BTN, X, Y-HTOP);   // los botones viven dentro del area de juego
+  if(i >= 0) {
+    sfx('ok');
+    if(RK_BTN[i].a == 'ok')rkAceptar();
+    else rkSalir()}                    // cancelar: vuelve a la pantalla final
 }
 
 /* ---------- dibujo ---------- */

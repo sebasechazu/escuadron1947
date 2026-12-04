@@ -66,7 +66,11 @@ for (const V of VIEWPORTS) {
   /* --- arranca la partida con toques reales: title -> menu -> COMENZAR --- */
   await tapLog(page, 128, 160);
   await page.waitForTimeout(350);
-  const menu0 = await atMundo(page, 128, 156);        // 'COMENZAR' (dentro del area de juego)
+  /* 'COMENZAR': el centro de la fila dibujada (MENU_B, en coords del canvas), no una posicion fija:
+     la zona de toque paso a ser la fila dibujada (20 logicos) y la fila 0 quedo 10 logicos mas arriba */
+  const fila0 = await page.evaluate(() => MENU_B[0] && {x: MENU_B[0].x + MENU_B[0].w / 2, y: MENU_B[0].y + MENU_B[0].h / 2});
+  ok(!!fila0, 'el menu dibuja la fila COMENZAR (MENU_B)');
+  const menu0 = await at(page, fila0.x, fila0.y);
   await page.touchscreen.tap(menu0.x, menu0.y);
   await page.waitForTimeout(700);
   ok(await page.evaluate(() => st) === 'play', 'partida arrancada con toques', 'st=' + await page.evaluate(() => st));

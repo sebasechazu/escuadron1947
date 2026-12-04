@@ -4,6 +4,8 @@
 
 const pad = v => String(Math.floor(v)).padStart(7, '0');
 const FINB = [];                            // rectangulos de los botones de las pantallas finales
+const MENU_B = [];                           // rectangulos de las filas del menu (los fija drawMenu al dibujar)
+const MENU_FILA = 20;                        // alto de cada fila del menu (px logicos): dibujo y zona de toque
 function uiBtn(X, Y, w, h, label, sel, col) {
   x.fillStyle = sel ? 'rgba(254,174,52,.22)': 'rgba(8,10,26,.74)';
   x.fillRect(X, Y, w, h);
@@ -192,6 +194,7 @@ function render() {
   x.setTransform(QS, 0, 0, QS, 0, 0);
   x.imageSmoothingEnabled = false;
   FINB.length = 0;                          // botones de las pantallas finales (se recalculan cada frame)
+  MENU_B.length = 0;                         // filas del menu (idem)
   world();
   if(st == 'title') {
     x.save();
@@ -324,14 +327,15 @@ function drawMenu(y0) {
     );
     tx('> VOLVER', W/2, y0+122, '#feae34', 8);
     return}
-  const h = L.length*20+13, Y0 = y0-26+PANEL_BORDE.sup+11;   // 4 px de aire arriba y abajo contra el marco
+  const h = L.length*MENU_FILA+13, Y0 = y0-26+PANEL_BORDE.sup+11;   // 4 px de aire arriba y abajo contra el marco
   panelArte(30, y0-26, W-60, h);
   L.forEach((s, i) => {
     const sel = i == menuI;
     if(sel) {                                // cursor: el P-38 de la maqueta
       x.imageSmoothingEnabled = true;
-      x.drawImage(PF[3].hd, 50, y0+i*20-20+(Math.floor(T*6)%2), 14, 13);
+      x.drawImage(PF[3].hd, 50, y0+i*MENU_FILA-20+(Math.floor(T*6)%2), 14, 13);
       x.imageSmoothingEnabled = false;
     }
-    tx(s, W/2+6, Y0+i*20, sel ? '#feae34': '#b8c4e0', 8)}
+    tx(s, W/2+6, Y0+i*MENU_FILA, sel ? '#feae34': '#b8c4e0', 8);
+    MENU_B.push({x: 30, y: HTOP+y0-26+PANEL_BORDE.sup+i*MENU_FILA, w: W-60, h: MENU_FILA})}   // la fila dibujada es la zona de toque
 )}
